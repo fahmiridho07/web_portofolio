@@ -78,3 +78,6 @@ jobs:
 
       - name: Run Lighthouse CI
         run: npx --yes @lhci/cli@0.14.0 autorun
+
+      - name: Check every mobile homepage run
+        run: node scripts/check-home-performance.mjs

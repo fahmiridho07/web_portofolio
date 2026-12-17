@@ -3,7 +3,6 @@ import SiteFooter from "@components/SiteFooter.astro";
 import SiteHeader from "@components/SiteHeader.astro";
 import { profile } from "@data/profile";
 
-import { ClientRouter } from "astro:transitions";
 import { defaultOg, formatDocumentTitle, siteBrand } from "@data/seo";
 import {
   getOpenGraphImage,
@@ -12,7 +11,8 @@ import {
   serializeJsonLd,
 } from "@lib/seo";
 import interLatin400 from "@fontsource/inter/files/inter-latin-400-normal.woff2?url";
-import interLatin500 from "@fontsource/inter/files/inter-latin-500-normal.woff2?url";
+import homeRegular from "../assets/home-fonts/fraunces-400-normal.woff2?url";
+import homeItalic from "../assets/home-fonts/fraunces-400-italic.woff2?url";
 import frauncesLatin from "@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2?url";
 import "../styles/global.css";
 import "../styles/portfolio.css";
@@ -42,6 +42,7 @@ const {
   ogType = defaultOg.type,
   articlePublishedTime,
 } = Astro.props;
+const isHome = Astro.url.pathname === "/";
 const pageTitle = formatDocumentTitle(title);
 const siteUrl = Astro.site?.href ?? Astro.url.origin;
 const canonicalUrl = Astro.site
@@ -63,15 +64,20 @@ const structuredData = [
 ---
 
 <!doctype html>
-<html lang="en" transition:animate="none">
+<html lang="en">
   <head>
-    <ClientRouter />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="author" content={profile.name} />
     {robots ? <meta name="robots" content={robots} /> : null}
     <meta name="generator" content={Astro.generator} />
+    <script is:inline>
+      // Navigation may interrupt the incoming fade before pagereveal fires.
+      document.activeViewTransition?.ready.catch((reason) => {
+        if (reason.name !== "AbortError") throw reason;
+      });
+    </script>
     <meta name="color-scheme" content="light" />
     <link rel="canonical" href={canonicalUrl} />
     <link
@@ -115,16 +121,20 @@ const structuredData = [
       type="font/woff2"
       crossorigin
     />
+    {
+      isHome && (
+        <link
+          rel="preload"
+          href={homeItalic}
+          as="font"
+          type="font/woff2"
+          crossorigin
+        />
+      )
+    }
     <link
       rel="preload"
-      href={interLatin500}
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href={frauncesLatin}
+      href={isHome ? homeRegular : frauncesLatin}
       as="font"
       type="font/woff2"
       crossorigin
@@ -143,16 +153,11 @@ const structuredData = [
       set:html={serializeJsonLd(structuredData)}
     />
   </head>
-  <body>
+  <body class:list={[{ "home-page": isHome }]}>
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="site-shell">
       <SiteHeader />
-      <main
-        id="main"
-        class="content-frame"
-        tabindex="-1"
-        transition:name="main-content"
-      >
+      <main id="main" class="content-frame" tabindex="-1">
         <slot />
       </main>
       {Astro.url.pathname !== "/" && <SiteFooter />}

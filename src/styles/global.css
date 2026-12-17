@@ -4,6 +4,41 @@
 @import "@fontsource/inter/latin-600.css";
 @import "@fontsource-variable/fraunces/opsz.css";
 @import "@fontsource-variable/fraunces/opsz-italic.css";
+/* The home display uses only weight 400. Preserve the optical size axis. */
+@font-face {
+  font-family: "Home Fraunces";
+  font-display: swap;
+  font-weight: 400;
+  src: url("../assets/home-fonts/fraunces-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Home Fraunces";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url("../assets/home-fonts/fraunces-400-italic.woff2") format("woff2");
+}
+.home-page :is(.brand, h1, h2) {
+  font-family: "Home Fraunces", "Fraunces Variable", Georgia, serif;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  .content-frame {
+    view-transition-name: main-content;
+  }
+  ::view-transition-group(main-content) {
+    animation-duration: 180ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
 * {
   box-sizing: border-box;
 }
@@ -241,6 +276,8 @@ h1 svg {
 .copy {
   width: 38vw;
   pointer-events: auto;
+}
+.animated .copy {
   will-change: transform;
 }
 .copy h2 {

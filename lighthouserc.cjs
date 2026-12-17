@@ -19,13 +19,11 @@ module.exports = {
         },
         throttlingMethod: "simulate",
       },
-      numberOfRuns: 1,
+      numberOfRuns: 3,
     },
     assert: {
       assertions: {
-        // Measured mobile baseline: perf 0.93, a11y/BP/SEO 1.0. Budgets sit a
-        // little under that so a real regression trips the warning instead
-        // of hiding inside a permissive threshold.
+        // The homepage check verifies each cold run, including outliers.
         "categories:performance": ["warn", { minScore: 0.90 }],
         "categories:accessibility": ["warn", { minScore: 0.98 }],
         "categories:best-practices": ["warn", { minScore: 0.95 }],

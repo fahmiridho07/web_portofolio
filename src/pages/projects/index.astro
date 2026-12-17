@@ -104,6 +104,7 @@ const categories = projectCategories.filter((c) =>
         );
       const last = rows.find((a) => a.id === history.state?.projectFocus);
       if (last && !last.hidden) last.focus({ preventScroll: true });
+      window.addEventListener("pageshow", update, { signal: abort.signal });
       window.addEventListener("popstate", update, { signal: abort.signal });
       return () => abort.abort();
     });
