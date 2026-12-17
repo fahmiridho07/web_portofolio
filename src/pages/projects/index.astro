@@ -13,7 +13,7 @@ const categories = projectCategories.filter((c) =>
 <BaseLayout {...pageSeo.projects}>
   <section class="archive">
     <h1>Selected <em>work.</em></h1>
-    <div class="filters" hidden>
+    <div class="filters">
       <div role="group" aria-label="Filter by discipline">
         <button data-filter="" aria-pressed="true">All</button>
         {
@@ -35,6 +35,7 @@ const categories = projectCategories.filter((c) =>
             id={"item-" + data.slug}
           >
             <img
+              style={`view-transition-name: art-${data.slug}`}
               src={"/miniatures/" + sceneFor(data) + ".webp"}
               width="512"
               height="512"
@@ -44,11 +45,15 @@ const categories = projectCategories.filter((c) =>
             <div>
               <>
                 <h2>{data.displayTitle ?? data.title}</h2>
-                <p>{data.shortDescription ?? data.summary}</p>
+                <p>
+                  {data.story?.summary ?? data.shortDescription ?? data.summary}
+                </p>
                 <small>{data.stack.slice(0, 3).join(" · ")}</small>
               </>
             </div>
-            <span>{data.year} ↗</span>
+            <span class="year">
+              {data.year} <b>↗</b>
+            </span>
           </a>
         ))
       }
@@ -79,8 +84,42 @@ const categories = projectCategories.filter((c) =>
         controls.querySelector("[data-count]")!.textContent =
           n === 1 ? "1 project" : n + " projects";
       };
-      controls.hidden = false;
-      update();
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const reveal = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            reveal.unobserve(entry.target);
+            if (
+              scrollY > 0 &&
+              entry.boundingClientRect.top > innerHeight * 0.64
+            )
+              entry.target.animate(
+                [
+                  { opacity: 0.6, translate: "0 10px" },
+                  { opacity: 1, translate: "0 0" },
+                ],
+                { duration: 410, easing: "ease-out" },
+              );
+          }
+        });
+        abort.signal.addEventListener("abort", () => reveal.disconnect());
+        for (const row of rows) {
+          reveal.observe(row);
+          row.addEventListener(
+            "pointermove",
+            (e) => {
+              if (e.pointerType !== "mouse") return;
+              const b = row.getBoundingClientRect();
+              row.style.setProperty(
+                "--tilt",
+                (12 * (e.clientX - b.left)) / b.width - 6 + "deg",
+              );
+            },
+            { signal: abort.signal },
+          );
+        }
+      }
+      if (location.search) update();
       for (const b of buttons)
         b.addEventListener(
           "click",

@@ -2,6 +2,7 @@
 import CaseSnapshotHero from "@components/CaseSnapshotHero.astro";
 import ContentImage from "@components/ContentImage.astro";
 import BaseLayout from "@layouts/BaseLayout.astro";
+import "../../styles/story.css";
 import { getImageMeta } from "@lib/images";
 import {
   getBreadcrumbSchema,
@@ -79,6 +80,7 @@ const articlePublishedTime = `${project.data.year}-01-01T00:00:00.000Z`;
   ogImageHeight={projectOgImage?.height}
 >
   <article class="case">
+    <div id="readline" aria-hidden="true"></div>
     <CaseSnapshotHero project={project} />
     <div class="narrative"><Content components={{ img: ContentImage }} /></div>
     <section class="more">
@@ -90,5 +92,10 @@ const articlePublishedTime = `${project.data.year}-01-01T00:00:00.000Z`;
         ))
       }<a href="/projects/">All projects →</a>
     </section>
-  </article></BaseLayout
+  </article>
+  <script>
+    import { initOnPageLoad } from "@lib/page-script";
+    import { initStory } from "@lib/story";
+    initOnPageLoad(initStory);
+  </script></BaseLayout
 >

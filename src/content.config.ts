@@ -34,6 +34,16 @@ const projects = defineCollection({
     shortDescription: z.string().trim().min(1).optional(),
     scene: z.enum(scenes).optional(),
     featuredOrder: z.number().int().positive().optional(),
+    story: z
+      .object({
+        summary: z.string().min(1),
+        question: z.string().min(1),
+        highlight: z.string().min(1),
+        outcome: z.string().min(1),
+        action: z.string().min(1),
+        target: z.enum(["chapter-1", "chapter-2"]).default("chapter-2"),
+      })
+      .optional(),
     priority: z.number(),
   }),
 });

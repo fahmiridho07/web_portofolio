@@ -16,18 +16,36 @@ const scene = sceneFor(data);
       {getCategoryMeta(data.category).title} · {data.year}
     </p>
     <h1>{data.displayTitle ?? data.title}</h1><p class="desc">
-      {data.shortDescription ?? data.summary}
+      {data.story?.question ?? data.shortDescription ?? data.summary}
     </p>
     <p class="byline">{data.role} · {data.stack.slice(0, 3).join(" · ")}</p>
     {
-      (data.result || data.metric) && (
-        <p class="outcome">{data.result ?? data.metric}</p>
+      data.story ? (
+        <p class="outcome">
+          <strong>{data.story.highlight}</strong> {data.story.outcome}
+        </p>
+      ) : (
+        (data.result || data.metric) && (
+          <p class="outcome">{data.result ?? data.metric}</p>
+        )
       )
     }
     <div class="actions">
       {
+        data.story && (
+          <a class="pill" href={`#${data.story.target}`}>
+            {data.story.action} ↓
+          </a>
+        )
+      }
+      {
         data.demoUrl && (
-          <a class="pill" href={data.demoUrl} target="_blank" rel="noopener">
+          <a
+            class={data.story ? undefined : "pill"}
+            href={data.demoUrl}
+            target="_blank"
+            rel="noopener"
+          >
             Try demo ↗
           </a>
         )
@@ -40,7 +58,11 @@ const scene = sceneFor(data);
       }
     </div>
   </div>
-  <div class="exhibit" aria-hidden="true">
+  <div
+    class="exhibit"
+    style={`view-transition-name: art-${data.slug}`}
+    aria-hidden="true"
+  >
     <img
       src={"/miniatures/" + scene + ".webp"}
       alt=""

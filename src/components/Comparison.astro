@@ -1,0 +1,45 @@
+---
+interface Props {
+  label: string;
+  rows: [
+    label: string,
+    value: string,
+    widthPercent: number,
+    explanation: string,
+  ][];
+  initial?: number;
+  clock?: boolean;
+}
+const { rows, label, initial = 0, clock = false } = Astro.props;
+---
+
+<div class:list={["week", { clock }]} role="group" aria-label={label}>
+  {
+    clock && (
+      <div class="axis">
+        <>
+          <span>9 am</span>
+          <span>1 pm</span>
+          <span>5 pm</span>
+        </>
+      </div>
+    )
+  }
+  {
+    rows.map(([name, value, width, detail], i) => (
+      <div>
+        <button type="button" disabled aria-pressed={i === initial}>
+          <>
+            <span>{name}</span>
+            <i aria-hidden="true">
+              <b style={`width:${width}%`} />
+            </i>
+            <span>{value}</span>
+          </>
+        </button>
+        <small>{detail}</small>
+      </div>
+    ))
+  }
+  <output aria-live="polite"></output>
+</div>

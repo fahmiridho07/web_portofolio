@@ -34,6 +34,20 @@ for (const filename of readdirSync(projectsDir).filter((name) =>
     const page = join(distDir, "projects", slug, "index.html");
     if (existsSync(page)) {
       const html = readFileSync(page, "utf8");
+      if (/^story:/m.test(source)) {
+        const target =
+          source.match(/^  target:\s*["']?(chapter-[12])/m)?.[1] ?? "chapter-2";
+        if (
+          !html.includes('href="#' + target + '"') ||
+          !html.includes('id="' + target + '"')
+        )
+          errors.push("Broken story entry point for " + slug);
+        const steps = [...html.matchAll(/data-step="([^"]+)"/g)];
+        if (html.includes("data-gallery") && steps.length < 2)
+          errors.push("Expected multiple gallery views for " + slug);
+        for (const [, path] of html.matchAll(/href="(\/assets\/[^"]+)"/g))
+          expectFile(path, slug + " evidence");
+      }
       const scene = html.match(/data-scene="([a-z]+)"/)?.[1];
       if (!scene || !html.includes("/miniatures/" + scene + ".webp"))
         errors.push("Missing scene or poster for " + slug);

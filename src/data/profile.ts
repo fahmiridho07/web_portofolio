@@ -6,14 +6,11 @@ export const profile = {
   email: "achmadridho.id@gmail.com",
   emailHref: "mailto:achmadridho.id@gmail.com",
   contactHref: "/#contact",
-  headline: "I build software and data systems.",
+  headline:
+    "I build data systems that turn messy information into something useful.",
   summary:
-    "I build software and data systems. I currently work as a Data Engineer.",
+    "I build data systems that turn messy information into something useful. I currently work as a Data Engineer.",
   links: [
-    {
-      label: "Email",
-      href: "mailto:achmadridho.id@gmail.com",
-    },
     {
       label: "LinkedIn",
       href: "https://id.linkedin.com/in/fahmiridho",

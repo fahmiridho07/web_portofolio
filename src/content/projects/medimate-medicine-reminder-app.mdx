@@ -28,16 +28,32 @@ proof:
   - "Local reminder scheduling that works completely offline"
   - "Verified debug build passing analyzer, screenshot tests, and runtime checks"
 priority: 10
+story:
+  summary: "I built a Flutter medication reminder that stores schedules and runs reminders offline."
+  question: "Can someone set and review a medication reminder without an internet connection?"
+  highlight: "A working Android debug build"
+  outcome: "supports local schedules and reminders in Flutter."
+  action: "Walk through the app"
 ---
 
-## Context
+<section id="chapter-1">
+<p class="tag">01 &nbsp; The constraint</p>
 
-The medication app is a personal prescription tracker designed to work reliably offline—giving users an easy way to log daily medications, dosages, pill photos, and scheduled reminders without relying on cloud servers or account logins.
+## A reminder has to work offline.
 
-## Evidence
+I kept the medication list and schedules on the device. The central task was to make a saved reminder easy to find, review and change.
 
-<div className="phone-gallery">
-  <figure data-artifact="Home screen">
+</section>
+
+<section id="chapter-2">
+<p class="tag">02 &nbsp; The interaction</p>
+
+## From an empty form to a schedule.
+
+Move between the list, the entry form and the saved details to see the flow in the debug build.
+
+<div data-gallery>
+<figure data-step="Find medicine" data-artifact="Home screen">
     <img
       src="/assets/projects/medimate-medicine-reminder-app/screenshots/01-home.webp"
       width="390"
@@ -46,9 +62,11 @@ The medication app is a personal prescription tracker designed to work reliably 
       decoding="async"
       alt="the medication app home screen showing medicine list, search field, and add medicine button"
     />
-    <figcaption>Home screen with searchable medicine list.</figcaption>
+    <figcaption>
+  Home screen with searchable medicine list. <a href="/assets/projects/medimate-medicine-reminder-app/screenshots/01-home.webp" target="_blank" rel="noopener">Full size ↗</a>
+</figcaption>
   </figure>
-  <figure data-artifact="Form flow">
+<figure data-step="Set reminder" data-artifact="Form flow">
     <img
       src="/assets/projects/medimate-medicine-reminder-app/screenshots/02-add-medicine.webp"
       width="390"
@@ -57,9 +75,11 @@ The medication app is a personal prescription tracker designed to work reliably 
       decoding="async"
       alt="the medication app add medicine form with name, dosage, time, image, cancel, and save controls"
     />
-    <figcaption>Add/edit form with dosage, time, and image fields.</figcaption>
+    <figcaption>
+  Add/edit form with dosage, time, and image fields. <a href="/assets/projects/medimate-medicine-reminder-app/screenshots/02-add-medicine.webp" target="_blank" rel="noopener">Full size ↗</a>
+</figcaption>
   </figure>
-  <figure data-artifact="Detail view">
+<figure data-step="Review details" data-artifact="Detail view">
     <img
       src="/assets/projects/medimate-medicine-reminder-app/screenshots/03-detail-medicine.webp"
       width="390"
@@ -68,9 +88,28 @@ The medication app is a personal prescription tracker designed to work reliably 
       decoding="async"
       alt="the medication app medicine detail screen showing selected medicine information and actions"
     />
-    <figcaption>Detail page for reviewing and managing an item.</figcaption>
+    <figcaption>
+  Detail page for reviewing and managing an item. <a href="/assets/projects/medimate-medicine-reminder-app/screenshots/03-detail-medicine.webp" target="_blank" rel="noopener">Full size ↗</a>
+</figcaption>
   </figure>
 </div>
+</section>
+
+<section id="chapter-3">
+<p class="tag">03 &nbsp; The next test</p>
+
+## Verify what happens overnight.
+
+I checked the build and captured the main screens in tests. I’d next check reminder delivery across device restarts and battery-saving modes.
+
+</section>
+
+<details class="technical">
+<summary>Technical notes and evidence</summary>
+
+## Context
+
+The medication app is a personal prescription tracker designed to work reliably offline—giving users an easy way to log daily medications, dosages, pill photos, and scheduled reminders without relying on cloud servers or account logins.
 
 ## Approach
 
@@ -87,3 +126,5 @@ Built and verified a working Android debug build that passed static analysis, sc
 ## What I'd Improve
 
 Migrate in-memory state to a typed SQLite database, add interaction tests for edge cases, and add dark theme support.
+
+</details>

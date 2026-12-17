@@ -17,7 +17,7 @@ stack:
   - Route Visualization
   - Constraint Modeling
 links:
-  - label: "Project link"
+  - label: "Open notebook"
     href: "https://its.id/m/OptimalisasiRutePantiAsuhan"
 coverImage: "/assets/projects/orphanage-inspection-route-optimization/screenshots/public-project-link.webp"
 logo: "/assets/logos/route.svg"
@@ -27,8 +27,84 @@ proof:
   - "Organized 24 inspection sites into 5 practical daily cluster routes"
   - "Cut total travel distance to 153.34 km (−38.3% versus baseline)"
   - "Factored in realistic on-site inspection times and strict working hours"
-priority: 8
+priority: 5
+story:
+  target: "chapter-1"
+  summary: "I planned 24 inspections across five days and cut projected driving distance by 38.3%."
+  question: "How do you visit 24 orphanages across three cities in five days, with time for every inspection?"
+  highlight: "38.3% less driving"
+  outcome: "in the model. All five routes fit between 9 am and 5 pm."
+  action: "Explore the week"
 ---
+
+import Comparison from "../../components/Comparison.astro";
+
+<section id="chapter-1">
+<p class="tag">01 &nbsp; The constraint</p>
+
+## Leave time for the visits.
+
+I grouped nearby sites in Surabaya, Sidoarjo and Gresik. For each group, I added the time spent on site to the drive. If a route ran past 5 pm, I ruled it out.
+
+<Comparison label="Choose a day to see the finish time" initial={2} clock rows={[
+["Day 1", "45.95 km", 48.986, "3h 55m 8s including visits. Finish at 12:55 pm."],
+["Day 2", "15.56 km", 41.389, "3h 18m 40s including visits. Finish at 12:18 pm."],
+["Day 3", "33.87 km", 64.715, "5h 10m 38s including visits. Finish at 2:10 pm."],
+["Day 4", "36.04 km", 59.007, "4h 43m 14s including visits. Finish at 1:43 pm."],
+["Day 5", "21.92 km", 49.226, "3h 56m 17s including visits. Finish at 12:56 pm."],
+]}/>
+</section>
+
+<section id="chapter-2">
+<p class="tag">02 &nbsp; The search</p>
+
+## The drop at iteration 3,292.
+
+For the largest group, I used Ant Colony Optimization. Simulated ants tried different orders of stops. Shorter routes left stronger trails for the next round.
+
+<figure class="convergence">
+  <div class="plot">
+    <img
+      src="/assets/projects/orphanage-inspection-route-optimization/screenshots/aco-convergence-cluster0.webp"
+      width="989"
+      height="590"
+      loading="lazy"
+      decoding="async"
+      alt="Notebook convergence plot for cluster 0: best route distance drops from 52.06 km to 45.95 km, with the final improvement found at iteration 3,292"
+    />
+  </div>
+  <div class="scrub" hidden>
+    <span>Start</span>
+    <input
+      aria-label="Reveal notebook chart by iteration"
+      type="range"
+      min="1"
+      max="4189"
+      value="4189"
+    />
+    <span>4,189</span>
+  </div>
+  <figcaption>
+    <strong>Iteration 4,189</strong>
+    <span>The best route held at 45.95 km.</span>
+  </figcaption>
+</figure>
+
+The first route was 52.06 km. The best was 6.11 km shorter. After a few early gains, the line stayed flat for thousands of attempts. Stopping there would have missed the drop at iteration 3,292.
+
+</section>
+
+<section id="chapter-3">
+<p class="tag">03 &nbsp; The result</p>
+
+## 153.34 km for the week.
+
+That’s 38.3% shorter than the baseline across all five routes. The longest day still left nearly three hours. I’d test that margin against rush-hour traffic before sending a team out.
+
+</section>
+
+<details class="technical">
+<summary>Technical notes and evidence</summary>
 
 ## Problem
 
@@ -39,25 +115,6 @@ Planning field inspections for 24 orphanages across Surabaya, Sidoarjo, and Gres
 I modeled the operational time constraints, implemented the Ant Colony Optimization (ACO) heuristic, and built interactive route maps to compare feasibility.
 
 ## Evidence
-
-<figure
-  className="evidence-panel"
-  data-artifact="ACO convergence (notebook output)"
->
-  <img
-    src="/assets/projects/orphanage-inspection-route-optimization/screenshots/aco-convergence-cluster0.webp"
-    width="989"
-    height="590"
-    loading="lazy"
-    decoding="async"
-    alt="Notebook convergence plot for cluster 0: best route distance drops from 52.06 km to 45.95 km, with the final improvement found at iteration 3,292"
-  />
-  <figcaption>
-    Notebook output: ACO convergence for the largest cluster, where the best
-    route drops from 52.06 km to 45.95 km, with the winning move found deep in
-    the search at iteration 3,292.
-  </figcaption>
-</figure>
 
 Per-cluster results as printed by the optimization run:
 
@@ -103,3 +160,5 @@ ACO generated feasible routes across all five clusters totaling 153.34 km (−38
 ## What I'd Improve
 
 Add multi-vehicle fleet routing scenarios, realistic traffic buffer times, and variable starting depot locations.
+
+</details>
