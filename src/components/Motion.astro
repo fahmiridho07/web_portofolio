@@ -1,6 +1,5 @@
 <script>
-  import { initOnPageLoad } from "@lib/page-script";
-  initOnPageLoad(() => {
+  function setupMotion() {
     const root = document.querySelector<HTMLElement>("[data-motion]");
     if (!root) return;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -64,11 +63,13 @@
         });
       }
     reduced.addEventListener("change", start);
-    return () => {
+    window.addEventListener("pagehide", (event) => {
+      if (event.persisted) return;
       generation++;
       intent.abort();
       reduced.removeEventListener("change", start);
       stop?.();
-    };
-  });
+    });
+  }
+  setupMotion();
 </script>

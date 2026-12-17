@@ -13,6 +13,11 @@ const headlines: Record<string, [string, string]> = {
   "orphanage-inspection-route-optimization": ["A shorter", "way around."],
   "kpc-power-automate-po-automation": ["Less", "paperwork."],
 };
+// Only request a smaller preview when the display size allows it.
+const posterSources = (scene: string) =>
+  scene === "computer" || scene === "town"
+    ? `/miniatures/${scene}-256.webp 256w, /miniatures/${scene}.webp 512w`
+    : undefined;
 const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
 ---
 
@@ -58,6 +63,9 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
               height="512"
               alt=""
               src={"/miniatures/" + sceneFor(data) + ".webp"}
+              decoding="async"
+              sizes="(max-width: 600px) 34vw, min(26vw, 35svh)"
+              srcset={posterSources(sceneFor(data))}
             />
             {data.scene === "computer"
               ? "see the data"
@@ -83,6 +91,9 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
               <img
                 class="still"
                 src={"/miniatures/" + scene + ".webp"}
+                decoding="async"
+                sizes="(max-width: 600px) 65vw, 40vw"
+                srcset={posterSources(scene)}
                 width="512"
                 height="512"
                 loading="lazy"
