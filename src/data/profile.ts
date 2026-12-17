@@ -6,9 +6,6 @@ export const profile = {
   email: "achmadridho.id@gmail.com",
   emailHref: "mailto:achmadridho.id@gmail.com",
   contactHref: "/#contact",
-  resumeRequestHref:
-    "mailto:achmadridho.id@gmail.com?subject=Resume%20request%20-%20Achmad%20Fahmi%20Ainur%20Ridho",
-  resumePdfHref: "/resume.pdf",
   headline: "I build software and data systems.",
   summary:
     "I build software and data systems. I currently work as a Data Engineer.",
