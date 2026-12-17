@@ -27,8 +27,47 @@ proof:
   - "Modeled 120 monthly observations from 2014 to 2023"
   - "Random Forest achieved the best fit at R² 0.869 on test data"
   - "Benchmarked error rates (MAE ~48k) across pre- and post-lockdown trends"
-priority: 6
+priority: 7
+story:
+  summary: "I compared three forecasts for monthly airport traffic. Random Forest had the smallest average error."
+  question: "How well can past passenger counts predict the next month after a collapse in travel?"
+  highlight: "48,156 passengers"
+  outcome: "was the average absolute error of the strongest forecast on the 80/20 split."
+  action: "Compare forecasts"
 ---
+
+import Comparison from "../../components/Comparison.astro";
+
+<section id="chapter-1">
+<p class="tag">01 &nbsp; The disruption</p>
+
+## A break in the pattern.
+
+The 120 monthly observations at Juanda Airport include the 2020 collapse and a partial recovery. I compared a linear model, a tree ensemble and a neural network on the same split.
+
+</section>
+
+<section id="chapter-2">
+<p class="tag">02 &nbsp; The comparison</p>
+
+## How far off was each forecast?
+
+These bars show mean absolute error in passengers. Shorter is better. Select a model to see how much variation it explained.
+
+<Comparison label="Mean absolute error in passengers on a scale to 120,000" rows={[["Random Forest", "48,156", 40.13, "R² 0.869 on the 80/20 split. Mean absolute error was 48,156 passengers."], ["CNN-LSTM", "54,063", 45.0525, "R² 0.347 on the 80/20 split. Mean absolute error was 54,063 passengers."], ["Linear regression", "114,285", 95.2375, "R² 0.415 on the 80/20 split. Mean absolute error was 114,285 passengers."]]}/>
+</section>
+
+<section id="chapter-3">
+<p class="tag">03 &nbsp; The choice</p>
+
+## The simpler forecast won.
+
+Random Forest had the lowest error and highest R² of the three on this split. I’d check the ranking across several rolling forecast windows before using it for planning.
+
+</section>
+
+<details class="technical">
+<summary>Technical notes and evidence</summary>
 
 ## Problem
 
@@ -103,3 +142,5 @@ Random Forest proved to be the most resilient model, reaching 0.869 R2 with an M
 ## What I'd Improve
 
 Switch from static train-test splits to rolling walk-forward validation, engineer calendar/holiday indicator features, and test SARIMAX or LightGBM with lag windows.
+
+</details>

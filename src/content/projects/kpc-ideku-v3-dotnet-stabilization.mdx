@@ -30,8 +30,104 @@ proof:
   - "Locked down role permissions across milestone and workflow edits"
   - "Shipped 7 capabilities including Help Hub, Guided Tour, and approval alerts"
   - "Delivered 7 performance fixes with Task.WhenAll and query tuning"
-priority: 1
+priority: 4
+story:
+  summary: "I fixed access controls and tuned database queries in an employee ideas platform."
+  question: "What happens when an employee submits an idea and the approval email never arrives?"
+  highlight: "Seven features and seven performance improvements"
+  outcome: "alongside access fixes in an ASP.NET Core application."
+  action: "Explore the changes"
 ---
+
+<section id="chapter-1">
+<p class="tag">01 &nbsp; The friction</p>
+
+## An idea could stall in review.
+
+An employee needed to understand the submission process, follow the review and recover from missed notifications. I worked on those steps alongside role permissions and database queries.
+
+</section>
+
+<section id="chapter-2">
+<p class="tag">02 &nbsp; The workflow</p>
+
+## From first visit to follow-up.
+
+Follow the changes from the help hub to the approval reminder and the reporting view.
+
+<div data-gallery>
+<figure data-step="Help hub" className="evidence-panel" data-artifact="Help hub">
+    <img
+      src="/assets/projects/kpc-ideku-v3-dotnet-stabilization/screenshots/01-help-hub.webp"
+      width="1386"
+      height="665"
+      loading="lazy"
+      decoding="async"
+      alt="the employee ideas platform Help Hub page with guide categories for idea submission, innovation exploration, and approval review"
+    />
+    <figcaption>
+  Help Hub grouped user guidance into business-process categories.
+     <a href="/assets/projects/kpc-ideku-v3-dotnet-stabilization/screenshots/01-help-hub.webp" target="_blank" rel="noopener">Full size ↗</a>
+</figcaption>
+  </figure>
+<figure data-step="Guided tour" className="evidence-panel" data-artifact="Guided tour">
+    <img
+      src="/assets/projects/kpc-ideku-v3-dotnet-stabilization/screenshots/02-guided-tour.webp"
+      width="1244"
+      height="597"
+      loading="lazy"
+      decoding="async"
+      alt="the employee ideas platform Guided Tour active on My Ideas page with contextual tooltip"
+    />
+    <figcaption>
+  Guided Tour highlighted UI elements with contextual step-by-step guidance.
+     <a href="/assets/projects/kpc-ideku-v3-dotnet-stabilization/screenshots/02-guided-tour.webp" target="_blank" rel="noopener">Full size ↗</a>
+</figcaption>
+  </figure>
+<figure data-step="Resend approval" className="evidence-panel" data-artifact="Resend approval">
+    <img
+      src="/assets/projects/kpc-ideku-v3-dotnet-stabilization/screenshots/03-resend-approval.webp"
+      width="1400"
+      height="673"
+      loading="lazy"
+      decoding="async"
+      alt="the employee ideas platform Resend Approval Notification page"
+    />
+    <figcaption>
+  Resend Approval gave users manual control over missed approval
+      notifications.
+     <a href="/assets/projects/kpc-ideku-v3-dotnet-stabilization/screenshots/03-resend-approval.webp" target="_blank" rel="noopener">Full size ↗</a>
+</figcaption>
+  </figure>
+<figure data-step="Analytics" className="evidence-panel" data-artifact="Embedded analytics">
+    <img
+      src="/assets/projects/kpc-ideku-v3-dotnet-stabilization/screenshots/04-power-bi-report.webp"
+      width="1257"
+      height="604"
+      loading="lazy"
+      decoding="async"
+      alt="the employee ideas platform Power BI report page embedded inside the application"
+    />
+    <figcaption>
+  Power BI Embedded added analytics pages directly inside the employee ideas
+      platform.
+     <a href="/assets/projects/kpc-ideku-v3-dotnet-stabilization/screenshots/04-power-bi-report.webp" target="_blank" rel="noopener">Full size ↗</a>
+</figcaption>
+  </figure>
+</div>
+</section>
+
+<section id="chapter-3">
+<p class="tag">03 &nbsp; The decision</p>
+
+## Keep the work in one place.
+
+I embedded Power BI inside the platform so people could review activity in the same application. The screens document what changed. Measuring time saved would require usage data.
+
+</section>
+
+<details class="technical">
+<summary>Technical notes and evidence</summary>
 
 ## Context
 
@@ -44,65 +140,6 @@ The system had several production-readiness issues: authorization gaps in milest
 ## My Role
 
 I worked as a full-stack .NET intern on the existing ASP.NET Core MVC codebase. My work covered controller, service, repository, view, JavaScript, RBAC validation, feature implementation, Power BI integration, and performance tuning.
-
-## Evidence
-
-<div className="evidence-grid evidence-grid-2">
-  <figure className="evidence-panel" data-artifact="Help hub">
-    <img
-      src="/assets/projects/kpc-ideku-v3-dotnet-stabilization/screenshots/01-help-hub.webp"
-      width="1386"
-      height="665"
-      loading="lazy"
-      decoding="async"
-      alt="the employee ideas platform Help Hub page with guide categories for idea submission, innovation exploration, and approval review"
-    />
-    <figcaption>
-      Help Hub grouped user guidance into business-process categories.
-    </figcaption>
-  </figure>
-  <figure className="evidence-panel" data-artifact="Guided tour">
-    <img
-      src="/assets/projects/kpc-ideku-v3-dotnet-stabilization/screenshots/02-guided-tour.webp"
-      width="1244"
-      height="597"
-      loading="lazy"
-      decoding="async"
-      alt="the employee ideas platform Guided Tour active on My Ideas page with contextual tooltip"
-    />
-    <figcaption>
-      Guided Tour highlighted UI elements with contextual step-by-step guidance.
-    </figcaption>
-  </figure>
-  <figure className="evidence-panel" data-artifact="Resend approval">
-    <img
-      src="/assets/projects/kpc-ideku-v3-dotnet-stabilization/screenshots/03-resend-approval.webp"
-      width="1400"
-      height="673"
-      loading="lazy"
-      decoding="async"
-      alt="the employee ideas platform Resend Approval Notification page"
-    />
-    <figcaption>
-      Resend Approval gave users manual control over missed approval
-      notifications.
-    </figcaption>
-  </figure>
-  <figure className="evidence-panel" data-artifact="Embedded analytics">
-    <img
-      src="/assets/projects/kpc-ideku-v3-dotnet-stabilization/screenshots/04-power-bi-report.webp"
-      width="1257"
-      height="604"
-      loading="lazy"
-      decoding="async"
-      alt="the employee ideas platform Power BI report page embedded inside the application"
-    />
-    <figcaption>
-      Power BI Embedded added analytics pages directly inside the employee ideas
-      platform.
-    </figcaption>
-  </figure>
-</div>
 
 ## Approach
 
@@ -119,3 +156,5 @@ Stabilized the employee ideas platform for 5,000+ active mining personnel across
 ## What I'd Improve
 
 Add integration tests for authorization boundaries, run automated load tests before major feature rollouts, and introduce APM telemetry for slow queries.
+
+</details>

@@ -31,8 +31,47 @@ proof:
   - "Turned 976k raw incident records into a balanced multi-class dataset"
   - "Benchmarked six classifier families on high-dimensional category data"
   - "SVM with RBF kernel reached top baseline accuracy (0.321) across 138 classes"
-priority: 5
+priority: 11
+story:
+  summary: "I compared six classifiers across 138 crime categories in Los Angeles police records."
+  question: "Can a classifier distinguish 138 reported crime types without ignoring the less common ones?"
+  highlight: "0.303 macro F1"
+  outcome: "for the strongest baseline, with 32.1% accuracy across 138 classes."
+  action: "Compare classifiers"
 ---
+
+import Comparison from "../../components/Comparison.astro";
+
+<section id="chapter-1">
+<p class="tag">01 &nbsp; The question</p>
+
+## Which categories get overlooked?
+
+Common labels can dominate accuracy. I used macro F1 to give every category the same weight and checked for overlapping location features before comparing models.
+
+</section>
+
+<section id="chapter-2">
+<p class="tag">02 &nbsp; The experiment</p>
+
+## Give every class a vote.
+
+Compare macro F1 on a scale from zero to one. Select a classifier to see its overall accuracy alongside that score.
+
+<Comparison label="Macro F1 by classifier" rows={[["SVM (RBF)", "0.303", 30.3, "Accuracy 32.1%. Macro F1 0.303 across 138 classes."], ["KNN", "0.252", 25.2, "Accuracy 27.9%. Macro F1 0.252 across 138 classes."], ["Logistic regression", "0.069", 6.9, "Accuracy 10.4%. Macro F1 0.069 across 138 classes."], ["Naive Bayes", "0.048", 4.8, "Accuracy 7.8%. Macro F1 0.048 across 138 classes."], ["Decision tree", "0.039", 3.9, "Accuracy 7.4%. Macro F1 0.039 across 138 classes."], ["BPNN", "0.000", 0, "Accuracy 0%. Macro F1 0.000 across 138 classes."]]}/>
+</section>
+
+<section id="chapter-3">
+<p class="tag">03 &nbsp; The boundary</p>
+
+## A benchmark with clear limits.
+
+The RBF support vector machine led this comparison, but it still missed most labels. These records reflect reporting and policing patterns. This analysis should never guide individual risk judgments or enforcement decisions.
+
+</section>
+
+<details class="technical">
+<summary>Technical notes and evidence</summary>
 
 ## Problem
 
@@ -127,3 +166,5 @@ Fix the BPNN output layer mapping, evaluate top-5/top-10 accuracy, benchmark gra
 ## Responsible Use Note
 
 This project should be read as an academic modeling exercise, not as an automated decision-making system for policing or legal action. Crime datasets can reflect reporting bias, location bias, and complex social context that model scores alone cannot resolve.
+
+</details>

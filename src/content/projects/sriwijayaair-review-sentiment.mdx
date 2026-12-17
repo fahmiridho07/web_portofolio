@@ -30,8 +30,106 @@ proof:
   - "Scored 0.852 test accuracy with Logistic Regression over TF-IDF n-grams"
   - "Mapped user complaints into an actionable product triage taxonomy"
   - "Analyzed mixed Indonesian-English slang, typos, and rating biases"
-priority: 3
+priority: 8
+story:
+  summary: "I analyzed 1,756 airline app reviews to find recurring complaints and test where sentiment labels fail."
+  question: "Which complaints are easy to spot, and which reviews does a sentiment model misread?"
+  highlight: "85.2% test accuracy"
+  outcome: "with TF-IDF and logistic regression across three sentiment labels."
+  action: "Inspect the evidence"
 ---
+
+<section id="chapter-1">
+<p class="tag">01 &nbsp; The imbalance</p>
+
+## Only 87 reviews were neutral.
+
+The other 1,669 reviews split between positive and negative ratings. I treated stars as imperfect labels because a single review can mix praise with a broken check-in experience.
+
+</section>
+
+<section id="chapter-2">
+<p class="tag">02 &nbsp; The evidence</p>
+
+## Where did the model struggle?
+
+Compare the model scores and confusion matrix, then look at common complaint terms and examples of classification errors.
+
+<div data-gallery>
+<figure data-step="Models" className="evidence-panel" data-artifact="Model comparison">
+    <img
+      src="/assets/projects/sriwijayaair-review-sentiment/model-performance.webp"
+      width="1400"
+      height="540"
+      loading="lazy"
+      decoding="async"
+      alt="Bar charts comparing Logistic Regression, Linear SVM, and Naive Bayes on accuracy, macro F1, and weighted F1, plus per-class F1 for the best model"
+    />
+    <figcaption>
+  Logistic Regression won on macro F1; per-class F1 exposes the weak neutral
+      class honestly.
+     <a href="/assets/projects/sriwijayaair-review-sentiment/model-performance.webp" target="_blank" rel="noopener">Full size ↗</a>
+</figcaption>
+  </figure>
+<figure data-step="Confusion matrix" className="evidence-panel" data-artifact="Confusion matrix">
+    <img
+      src="/assets/projects/sriwijayaair-review-sentiment/confusion-matrix.webp"
+      width="1400"
+      height="833"
+      loading="lazy"
+      decoding="async"
+      alt="Confusion matrix of the best model on the held-out test set"
+    />
+    <figcaption>
+  Held-out confusion matrix: negative and positive separate cleanly, neutral
+      gets absorbed by both.
+     <a href="/assets/projects/sriwijayaair-review-sentiment/confusion-matrix.webp" target="_blank" rel="noopener">Full size ↗</a>
+</figcaption>
+  </figure>
+<figure data-step="Complaint terms" className="evidence-panel" data-artifact="Complaint signals">
+    <img
+      src="/assets/projects/sriwijayaair-review-sentiment/negative-review-signals.webp"
+      width="1400"
+      height="846"
+      loading="lazy"
+      decoding="async"
+      alt="Bar chart of the most frequent terms in negative reviews: promo, tiket, member, buka, loading, and check-in related terms"
+    />
+    <figcaption>
+  Negative reviews cluster around promos, ticketing, membership, and the app
+      failing to open.
+     <a href="/assets/projects/sriwijayaair-review-sentiment/negative-review-signals.webp" target="_blank" rel="noopener">Full size ↗</a>
+</figcaption>
+  </figure>
+<figure data-step="Errors" className="evidence-panel" data-artifact="Error analysis">
+    <img
+      src="/assets/projects/sriwijayaair-review-sentiment/error-analysis.webp"
+      width="1400"
+      height="783"
+      loading="lazy"
+      decoding="async"
+      alt="Error analysis summary showing which classes the model confuses on the held-out test set"
+    />
+    <figcaption>
+  Error analysis on the held-out split: most mistakes involve the ambiguous
+      neutral class.
+     <a href="/assets/projects/sriwijayaair-review-sentiment/error-analysis.webp" target="_blank" rel="noopener">Full size ↗</a>
+</figcaption>
+  </figure>
+</div>
+</section>
+
+<section id="chapter-3">
+<p class="tag">03 &nbsp; The takeaway</p>
+
+## Turn criticism into a product question.
+
+I grouped negative feedback into topics such as check-in, promotions, ticketing and crashes. These are leads for investigation. The scarce neutral examples make mixed opinions especially hard to classify.
+
+</section>
+
+<details class="technical">
+<summary>Technical notes and evidence</summary>
 
 ## Problem
 
@@ -49,67 +147,6 @@ Sole author: scraped 1,756 Google Play reviews, engineered bilingual NLP pipelin
 - Protected test integrity: applied random oversampling strictly to the training split to assist the small neutral class without leaking into test data.
 - Built a rule-based aspect taxonomy to cluster negative reviews into product categories (check-in, promos, ticketing, crashes).
 
-## Evidence
-
-<div className="evidence-grid evidence-grid-2">
-  <figure className="evidence-panel" data-artifact="Model comparison">
-    <img
-      src="/assets/projects/sriwijayaair-review-sentiment/model-performance.webp"
-      width="1400"
-      height="540"
-      loading="lazy"
-      decoding="async"
-      alt="Bar charts comparing Logistic Regression, Linear SVM, and Naive Bayes on accuracy, macro F1, and weighted F1, plus per-class F1 for the best model"
-    />
-    <figcaption>
-      Logistic Regression won on macro F1; per-class F1 exposes the weak neutral
-      class honestly.
-    </figcaption>
-  </figure>
-  <figure className="evidence-panel" data-artifact="Confusion matrix">
-    <img
-      src="/assets/projects/sriwijayaair-review-sentiment/confusion-matrix.webp"
-      width="1400"
-      height="833"
-      loading="lazy"
-      decoding="async"
-      alt="Confusion matrix of the best model on the held-out test set"
-    />
-    <figcaption>
-      Held-out confusion matrix: negative and positive separate cleanly, neutral
-      gets absorbed by both.
-    </figcaption>
-  </figure>
-  <figure className="evidence-panel" data-artifact="Complaint signals">
-    <img
-      src="/assets/projects/sriwijayaair-review-sentiment/negative-review-signals.webp"
-      width="1400"
-      height="846"
-      loading="lazy"
-      decoding="async"
-      alt="Bar chart of the most frequent terms in negative reviews: promo, tiket, member, buka, loading, and check-in related terms"
-    />
-    <figcaption>
-      Negative reviews cluster around promos, ticketing, membership, and the app
-      failing to open.
-    </figcaption>
-  </figure>
-  <figure className="evidence-panel" data-artifact="Error analysis">
-    <img
-      src="/assets/projects/sriwijayaair-review-sentiment/error-analysis.webp"
-      width="1400"
-      height="783"
-      loading="lazy"
-      decoding="async"
-      alt="Error analysis summary showing which classes the model confuses on the held-out test set"
-    />
-    <figcaption>
-      Error analysis on the held-out split: most mistakes involve the ambiguous
-      neutral class.
-    </figcaption>
-  </figure>
-</div>
-
 ## Key Decisions
 
 - **Strict split discipline:** Oversampling was applied only to training data. Balancing before splitting leaks duplicate synthetic rows into the test set, creating artificially inflated metrics.
@@ -123,3 +160,5 @@ Logistic Regression delivered the strongest generalization on the held-out test 
 ## What I'd Improve
 
 Manually annotate 150 reviews to calibrate rating-derived weak labels against true sentiment, add k-fold cross validation, and benchmark IndoBERT once higher-quality ground truth is collected.
+
+</details>

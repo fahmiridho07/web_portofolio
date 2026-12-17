@@ -25,8 +25,47 @@ proof:
   - "Lifted transaction accuracy from 0.47 to 0.67 (category accuracy to 0.93) on a held-out probe"
   - "Built a frozen evaluation harness before training any models"
   - "Quantified generalization: rule baseline scored 1.00 on train but dropped to 0.47 on unseen data"
-priority: 1.5
+priority: 1
+story:
+  summary: "I turned informal Indonesian expense messages into records, improving accuracy from 47% to 67% on 15 unseen examples."
+  question: "What can a ledger learn from “kemarin beli kopi 25rb di gofood pake gopay”?"
+  highlight: "10 of 15 transactions parsed correctly"
+  outcome: "with a hybrid model, up from 7 with rules alone."
+  action: "Compare the fields"
 ---
+
+import Comparison from "../../components/Comparison.astro";
+
+<section id="chapter-1">
+<p class="tag">01 &nbsp; The message</p>
+
+## What does “25rb” mean?
+
+The amount is 25,000 rupiah. “Kemarin” means yesterday, and GoPay is the payment method. Rules can extract those details. Deciding what kind of expense this was proved harder.
+
+</section>
+
+<section id="chapter-2">
+<p class="tag">02 &nbsp; The experiment</p>
+
+## Change just one field.
+
+I kept the extraction rules and trained IndoBERT to assign categories. Select a field to compare the hybrid system with the rules alone on the same 15 held-out messages.
+
+<Comparison label="Hybrid accuracy by field" rows={[["Category", "93%", 93, "Rules alone scored 73%. Only the category classifier changed."], ["Amount", "93%", 93, "Rules and hybrid both scored 93% on amounts."], ["Date reference", "87%", 87, "Both systems used the same date rules and scored 87%."], ["Payment method", "100%", 100, "Both systems identified the payment method in all 15 examples."], ["Full transaction", "67%", 67, "Rules alone scored 47%. Every required field must be right for a transaction to count."]]}/>
+</section>
+
+<section id="chapter-3">
+<p class="tag">03 &nbsp; The limit</p>
+
+## A promising result on a small sample.
+
+Three more transactions were correct. With only 15 examples, one message moves the score by nearly seven percentage points. I’d test more merchants and writing styles before relying on that gain.
+
+</section>
+
+<details class="technical">
+<summary>Technical notes and evidence</summary>
 
 ## Problem
 
@@ -105,3 +144,5 @@ Current results use synthetic data flagged explicitly in reports; the next miles
 - Replace the AI-drafted probe with the human-written frozen golden set before quoting any number externally, because the probe measures generalization beyond the rules, but it shares authorship with the training generator's design.
 - Add the few-shot frontier-LLM baseline (B1) for the quality-ceiling and cost-per-1,000-parses comparison the project is designed around.
 - Distill or quantize the classifier (ONNX) and measure CPU latency to complete the on-device story.
+
+</details>

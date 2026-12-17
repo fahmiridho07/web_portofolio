@@ -117,7 +117,10 @@ body:not(:has(.journey)) .mast {
 .journey:not(.animated) .index {
   display: none;
 }
-#contact .desc {
+#contact .contact-email {
+  margin-block: 1.25rem 0.75rem;
+  font-size: clamp(14px, 1.35vw, 20px);
+  max-width: 100%;
   overflow-wrap: anywhere;
 }
 .copy em {
@@ -133,7 +136,9 @@ body:not(:has(.journey)) .mast {
   overflow-wrap: anywhere;
 }
 .mast .brand {
-  color: var(--ink);
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
 }
 .container,
 .archive,
@@ -157,6 +162,11 @@ body:not(:has(.journey)) .mast {
   gap: 24px;
   flex-wrap: wrap;
 }
+.site-foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
 .site-foot nav {
   font-size: 15px;
 }
@@ -171,6 +181,11 @@ body:not(:has(.journey)) .mast {
   gap: 15px;
   flex-wrap: wrap;
   margin-top: 42px;
+}
+@media (scripting: none) {
+  .filters {
+    display: none;
+  }
 }
 .filters [role="group"] {
   display: flex;
@@ -217,10 +232,32 @@ body:not(:has(.journey)) .mast {
 .rows img {
   height: auto;
   width: 100%;
-  transition: transform 0.32s var(--ease-out);
 }
-.rows a:is(:hover, :focus-visible) img {
-  transform: rotate(-6deg) scale(1.08);
+@media (prefers-reduced-motion: no-preference) {
+  .rows a img {
+    transition: transform 0.46s var(--ease-out);
+  }
+  .rows a:is(:hover, :focus-visible) img {
+    transform: perspective(600px) rotateY(var(--tilt, 0deg)) rotate(-3deg)
+      scale(1.065) translateY(-3px);
+  }
+  .rows h2,
+  .year b {
+    transition:
+      color 0.23s,
+      translate 0.34s var(--ease-out);
+  }
+  .rows a:is(:hover, :focus-visible) h2,
+  .rows a:is(:hover, :focus-visible) b {
+    color: var(--red);
+  }
+  .rows a:is(:hover, :focus-visible) b {
+    translate: 3px -3px;
+  }
+}
+.year b {
+  display: inline-block;
+  font-weight: inherit;
 }
 .rows p {
   max-width: 65ch;

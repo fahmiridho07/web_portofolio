@@ -31,10 +31,48 @@ proof:
   - "Reaches 0.856187 test PR-AUC, outperforming tuned LightGBM (0.854378)"
   - "Autoencoder synthesizes training examples; LightGBM scores live payments"
   - "Threshold locked on validation and tested across 118,108 held-out payments"
-priority: 0
+priority: 6
+story:
+  summary: "I compared fraud models on 118,108 held-out payments and measured how many alerts were false alarms."
+  question: "If a fraud detector flags a payment, how often should a reviewer trust it?"
+  highlight: "3,048 of 4,132 frauds caught"
+  outcome: "on the held-out test set, with 342 false alarms."
+  action: "Inspect the alerts"
 ---
 
 import research from "../../data/fraud-research.json";
+import Comparison from "../../components/Comparison.astro";
+
+<section id="chapter-1">
+<p class="tag">01 &nbsp; The imbalance</p>
+
+## Almost every payment is genuine.
+
+Only 3.5% of the IEEE-CIS transactions were labeled as fraud. A model could look accurate while missing every fraud. I measured both the alerts a reviewer would see and the frauds that slipped through.
+
+</section>
+
+<section id="chapter-2">
+<p class="tag">02 &nbsp; The review queue</p>
+
+## Two ways to count the same catches.
+
+I chose a threshold of 0.16 on validation data and kept it fixed for testing. Select a measure to see what goes into it.
+
+<Comparison label="Test results at threshold 0.16" rows={[["Precision", "89.9%", 89.9, "Of 3,390 alerts, 3,048 were fraud and 342 were genuine payments."], ["Recall", "73.8%", 73.8, "Of 4,132 frauds, the model flagged 3,048 and missed 1,084."]]}/>
+</section>
+
+<section id="chapter-3">
+<p class="tag">03 &nbsp; The trade-off</p>
+
+## 1,084 frauds went undetected.
+
+The selected model scored 0.856 average precision on the test set. Before choosing a threshold for a live queue, I’d weigh the cost of missed fraud against the time available for reviews.
+
+</section>
+
+<details class="technical">
+<summary>Technical notes and evidence</summary>
 
 ## Context
 
@@ -252,5 +290,7 @@ The tuned AE latent-oversampling pipeline reaches **0.8547 test PR-AUC (Average 
 - Run paired-bootstrap significance testing on this exact final checkpoint. An earlier iteration of the same method had a bootstrap-tested AE-vs-baseline gap (p&lt;0.001), but I didn't re-run that test on the final submitted numbers, and I'd rather say so than imply a stats test that wasn't done.
 - Add a temporal/chronological validation split to check for concept drift. Under a naive chronological split the baseline PR-AUC collapses to ~0.5, which I currently attribute to entity leakage across train/test under the stratified split rather than a real drift signal, but that's a limitation worth closing out properly.
 - Extend the latent oversampler with the clustering-enhanced variant from nDeepSMOTEc (Fan et al., 2025) rather than plain k=5 interpolation.
+
+</details>
 
 </details>

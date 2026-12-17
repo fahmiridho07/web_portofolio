@@ -141,16 +141,13 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
         />
         <div class="copy">
           <p class="tag">Have something in mind?</p><h2>Say <em>hello.</em></h2>
-          <p class="desc"><a href={profile.emailHref}>{profile.email}</a></p>
+          <a class="pill contact-email" href={profile.emailHref}
+            >{profile.email} ↗</a
+          >
           <div class="actions">
             {
               profile.links.map((link) => (
-                <a
-                  href={link.href}
-                  class:list={[{ pill: link.label === "Email" }]}
-                >
-                  {link.label} ↗
-                </a>
+                <a href={link.href}>{link.label} ↗</a>
               ))
             }
           </div>

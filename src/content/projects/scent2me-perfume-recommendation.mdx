@@ -36,20 +36,33 @@ proof:
   - "Matched scents using top, heart, and base note pyramid vectors"
   - "FastAPI service with JWT auth, wishlist management, and CORS policies"
   - "Deployed live backend on Railway connected to a Next.js frontend"
-priority: 7
+priority: 9
+story:
+  summary: "I built a fragrance search API that ranks perfumes by how closely their notes match a shopper’s preferences."
+  question: "How do you recommend a perfume to someone who has never bought one on the site?"
+  highlight: "A FastAPI service"
+  outcome: "ranks fragrances from preferences and saves favorites to a wishlist."
+  action: "Explore the journey"
 ---
 
-## Problem
+<section id="chapter-1">
+<p class="tag">01 &nbsp; The cold start</p>
 
-Fragrance shopping is subjective and overwhelming: customers often know the vibe they want (fresh citrus, evening date night) but struggle to match notes to specific bottles. The fragrance app solves this by translating structured olfactory preferences into ranked fragrance recommendations.
+## Begin with a scent.
 
-## My Role
+A new shopper has no purchase history. I used the notes they liked as the starting point and represented the catalog with TF-IDF, which gives more weight to distinctive terms.
 
-Backend and deployment engineer: designed the FastAPI REST API, recommendation logic, database persistence with SQLAlchemy & PostgreSQL, and Railway deployment for the Next.js frontend.
+</section>
 
-## Evidence
+<section id="chapter-2">
+<p class="tag">02 &nbsp; The experience</p>
 
-<figure className="evidence-panel" data-artifact="Landing artifact">
+## From preferences to a shortlist.
+
+Follow the interface from the landing page to the preference form and ranked results. The API uses cosine similarity to measure how closely the notes match.
+
+<div data-gallery>
+<figure data-step="Discover" className="evidence-panel" data-artifact="Landing artifact">
   <img
     src="/assets/projects/scent2me-perfume-recommendation/screenshots/01-home.webp"
     width="1400"
@@ -59,10 +72,63 @@ Backend and deployment engineer: designed the FastAPI REST API, recommendation l
     alt="the fragrance app homepage showing the perfume recommendation platform hero and navigation"
   />
   <figcaption>
-    Frontend evidence: the fragrance app homepage deployed on Vercel with
+  Frontend evidence: the fragrance app homepage deployed on Vercel with
     recommendation, explore, wishlist, and login navigation.
-  </figcaption>
+   <a href="/assets/projects/scent2me-perfume-recommendation/screenshots/01-home.webp" target="_blank" rel="noopener">Full size ↗</a>
+</figcaption>
 </figure>
+<figure data-step="Preferences" className="evidence-panel" data-artifact="Preference flow">
+    <img
+      src="/assets/projects/scent2me-perfume-recommendation/screenshots/02-preferences.webp"
+      width="1400"
+      height="826"
+      loading="lazy"
+      decoding="async"
+      alt="the fragrance app recommendation form with gender, fragrance family, time of day, occasion, favorite notes, and budget fields"
+    />
+    <figcaption>
+  Preference flow: users describe scent family, usage context, performance,
+      notes, and budget before requesting recommendations.
+     <a href="/assets/projects/scent2me-perfume-recommendation/screenshots/02-preferences.webp" target="_blank" rel="noopener">Full size ↗</a>
+</figcaption>
+  </figure>
+<figure data-step="Ranked matches" className="evidence-panel" data-artifact="Recommendation output">
+    <img
+      src="/assets/projects/scent2me-perfume-recommendation/screenshots/03-results.webp"
+      width="1400"
+      height="826"
+      loading="lazy"
+      decoding="async"
+      alt="the fragrance app recommendation results page showing perfume cards with ratings, notes, price, and save recommendation action"
+    />
+    <figcaption>
+  Recommendation output: ranked perfume cards with notes, rating, price,
+      product links, and wishlist-saving behavior.
+     <a href="/assets/projects/scent2me-perfume-recommendation/screenshots/03-results.webp" target="_blank" rel="noopener">Full size ↗</a>
+</figcaption>
+  </figure>
+</div>
+</section>
+
+<section id="chapter-3">
+<p class="tag">03 &nbsp; The handoff</p>
+
+## Keep the shortlist.
+
+I connected authentication and wishlist storage so shoppers could revisit their selections. I’d use later saves and skips to check whether a close text match predicts what people actually like.
+
+</section>
+
+<details class="technical">
+<summary>Technical notes and evidence</summary>
+
+## Problem
+
+Fragrance shopping is subjective and overwhelming: customers often know the vibe they want (fresh citrus, evening date night) but struggle to match notes to specific bottles. The fragrance app solves this by translating structured olfactory preferences into ranked fragrance recommendations.
+
+## My Role
+
+Backend and deployment engineer: designed the FastAPI REST API, recommendation logic, database persistence with SQLAlchemy & PostgreSQL, and Railway deployment for the Next.js frontend.
 
 ## Approach
 
@@ -76,37 +142,6 @@ Backend and deployment engineer: designed the FastAPI REST API, recommendation l
 
 Split-architecture design: hosting the FastAPI service on Railway and Next.js on Vercel allowed independent scaling of compute-heavy TF-IDF vector comparisons from UI rendering. Two-stage ranking was adopted: deterministic filters prune invalid options first, leaving cosine similarity to rank the remaining scent pyramids without unnecessary overhead.
 
-<div className="evidence-grid evidence-grid-2">
-  <figure className="evidence-panel" data-artifact="Preference flow">
-    <img
-      src="/assets/projects/scent2me-perfume-recommendation/screenshots/02-preferences.webp"
-      width="1400"
-      height="826"
-      loading="lazy"
-      decoding="async"
-      alt="the fragrance app recommendation form with gender, fragrance family, time of day, occasion, favorite notes, and budget fields"
-    />
-    <figcaption>
-      Preference flow: users describe scent family, usage context, performance,
-      notes, and budget before requesting recommendations.
-    </figcaption>
-  </figure>
-  <figure className="evidence-panel" data-artifact="Recommendation output">
-    <img
-      src="/assets/projects/scent2me-perfume-recommendation/screenshots/03-results.webp"
-      width="1400"
-      height="826"
-      loading="lazy"
-      decoding="async"
-      alt="the fragrance app recommendation results page showing perfume cards with ratings, notes, price, and save recommendation action"
-    />
-    <figcaption>
-      Recommendation output: ranked perfume cards with notes, rating, price,
-      product links, and wishlist-saving behavior.
-    </figcaption>
-  </figure>
-</div>
-
 ## API Surface
 
 Key backend endpoints included `/health`, `/search`, `/trending`, `/random`, `/brands`, `/recommend`, `/recommend/preference`, `/auth/register`, `/auth/login`, `/auth/wishlist/add`, `/auth/wishlist`, and `/auth/wishlist/clear`.
@@ -118,3 +153,5 @@ Delivered a responsive, production-deployed recommendation service with persiste
 ## What I'd Improve
 
 Add integration test suites for edge-case query combinations, implement fallback relaxation when filters are overly strict, and set up Prometheus latency monitoring.
+
+</details>

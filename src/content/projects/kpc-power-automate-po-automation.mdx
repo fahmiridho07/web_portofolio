@@ -29,8 +29,123 @@ proof:
   - "Intake via Microsoft Forms and OneDrive file requests without contractor logins"
   - "Automated multi-stage approvals using Power Automate and Adaptive Cards"
   - "Centralized requests in SharePoint with automatic delivery to the distribution system"
-priority: 2
+priority: 3
+story:
+  summary: "I automated supervisor appointment requests, from document checks to delivery of the signed letter."
+  question: "How do you stop an incomplete appointment request before it reaches the approver?"
+  highlight: "Three user tests"
+  outcome: "covered the workflow from digital intake to document distribution."
+  action: "Follow a request"
 ---
+
+<section id="chapter-1">
+<p class="tag">01 &nbsp; The handoff</p>
+
+## Check the paperwork first.
+
+The safety team coordinated supervisor appointments across forms, attachments and approvals. I moved intake into Microsoft Forms and made document matching an explicit step in Power Automate.
+
+</section>
+
+<section id="chapter-2">
+<p class="tag">02 &nbsp; The workflow</p>
+
+## Where does a request go?
+
+Follow the flow from submission through validation, approval, status tracking and distribution.
+
+<div data-gallery>
+<figure data-step="Intake" className="evidence-panel" data-artifact="Intake form">
+  <img
+    src="/assets/projects/kpc-power-automate-po-automation/screenshots/01-microsoft-forms-po-request.webp"
+    width="830"
+    height="466"
+    loading="lazy"
+    decoding="async"
+    alt="Microsoft Forms page for Pengajuan Personil Pengawas Operasional at the mining company"
+  />
+  <figcaption>
+  Microsoft Forms became the request entry point for internal personnel and
+    external contractors.
+   <a href="/assets/projects/kpc-power-automate-po-automation/screenshots/01-microsoft-forms-po-request.webp" target="_blank" rel="noopener">Full size ↗</a>
+</figcaption>
+</figure>
+<figure data-step="Document check" className="evidence-panel" data-artifact="Intake automation">
+    <img
+      src="/assets/projects/kpc-power-automate-po-automation/screenshots/04-power-automate-intake-document-check-flow.webp"
+      width="356"
+      height="773"
+      loading="lazy"
+      decoding="async"
+      alt="Power Automate flow for Microsoft Forms intake, SharePoint item creation, document matching, and invalid submission handling"
+    />
+    <figcaption>
+  Power Automate orchestrated form response intake, SharePoint item
+      creation, folder lookup, document matching, ZIP extraction, share-link
+      creation, and invalid-submission handling.
+     <a href="/assets/projects/kpc-power-automate-po-automation/screenshots/04-power-automate-intake-document-check-flow.webp" target="_blank" rel="noopener">Full size ↗</a>
+</figcaption>
+  </figure>
+<figure data-step="Approval" className="evidence-panel" data-artifact="Approval branch">
+    <img
+      src="/assets/projects/kpc-power-automate-po-automation/screenshots/05-power-automate-hse-approval-b-simpel-flow.webp"
+      width="352"
+      height="785"
+      loading="lazy"
+      decoding="async"
+      alt="Power Automate approval flow for HSE validation, Word template generation, PDF conversion, the distribution system routing, and email notification"
+    />
+    <figcaption>
+  The approval branch handled HSE decisions, generated Word/PDF appointment
+      documents, updated final status, routed approved folders to the
+      distribution system, and sent confirmation email.
+     <a href="/assets/projects/kpc-power-automate-po-automation/screenshots/05-power-automate-hse-approval-b-simpel-flow.webp" target="_blank" rel="noopener">Full size ↗</a>
+</figcaption>
+  </figure>
+<figure data-step="Status" className="evidence-panel" data-artifact="Status database">
+    <img
+      src="/assets/projects/kpc-power-automate-po-automation/screenshots/02-sharepoint-list-po-database.webp"
+      width="1400"
+      height="669"
+      loading="lazy"
+      decoding="async"
+      alt="SharePoint List used as the database for CMD operational supervisor appointment requests"
+    />
+    <figcaption>
+  SharePoint List stored request records, status fields, document links, and
+      generated identifiers.
+     <a href="/assets/projects/kpc-power-automate-po-automation/screenshots/02-sharepoint-list-po-database.webp" target="_blank" rel="noopener">Full size ↗</a>
+</figcaption>
+  </figure>
+<figure data-step="Delivery" className="evidence-panel" data-artifact="Distribution">
+    <img
+      src="/assets/projects/kpc-power-automate-po-automation/screenshots/03-b-simpel-document-distribution.webp"
+      width="1105"
+      height="525"
+      loading="lazy"
+      decoding="async"
+      alt="the distribution system SharePoint portal showing distributed operational supervisor appointment document and five attachments"
+    />
+    <figcaption>
+  Approved document folders were routed into the distribution system with
+      the appointment letter and required attachments.
+     <a href="/assets/projects/kpc-power-automate-po-automation/screenshots/03-b-simpel-document-distribution.webp" target="_blank" rel="noopener">Full size ↗</a>
+</figcaption>
+  </figure>
+</div>
+</section>
+
+<section id="chapter-3">
+<p class="tag">03 &nbsp; The outcome</p>
+
+## A traceable path to delivery.
+
+SharePoint kept the status for each request. After approval, the flow generated the letter and routed the paperwork for distribution. The tests verified the workflow. Turnaround time still needs measurement.
+
+</section>
+
+<details class="technical">
+<summary>Technical notes and evidence</summary>
 
 ## Context
 
@@ -43,87 +158,6 @@ Before the project, the PO appointment process was handled manually by Safety CM
 ## My Role
 
 I designed and implemented the workflow automation, translated the manual process into a Microsoft 365 flow, configured request intake, structured the SharePoint List data model, built Power Automate routing logic, and supported user testing with CMD and IT stakeholders.
-
-## Evidence
-
-<figure className="evidence-panel" data-artifact="Intake form">
-  <img
-    src="/assets/projects/kpc-power-automate-po-automation/screenshots/01-microsoft-forms-po-request.webp"
-    width="830"
-    height="466"
-    loading="lazy"
-    decoding="async"
-    alt="Microsoft Forms page for Pengajuan Personil Pengawas Operasional at the mining company"
-  />
-  <figcaption>
-    Microsoft Forms became the request entry point for internal personnel and
-    external contractors.
-  </figcaption>
-</figure>
-
-<div className="evidence-grid evidence-grid-2">
-  <figure className="evidence-panel" data-artifact="Intake automation">
-    <img
-      src="/assets/projects/kpc-power-automate-po-automation/screenshots/04-power-automate-intake-document-check-flow.webp"
-      width="356"
-      height="773"
-      loading="lazy"
-      decoding="async"
-      alt="Power Automate flow for Microsoft Forms intake, SharePoint item creation, document matching, and invalid submission handling"
-    />
-    <figcaption>
-      Power Automate orchestrated form response intake, SharePoint item
-      creation, folder lookup, document matching, ZIP extraction, share-link
-      creation, and invalid-submission handling.
-    </figcaption>
-  </figure>
-  <figure className="evidence-panel" data-artifact="Approval branch">
-    <img
-      src="/assets/projects/kpc-power-automate-po-automation/screenshots/05-power-automate-hse-approval-b-simpel-flow.webp"
-      width="352"
-      height="785"
-      loading="lazy"
-      decoding="async"
-      alt="Power Automate approval flow for HSE validation, Word template generation, PDF conversion, the distribution system routing, and email notification"
-    />
-    <figcaption>
-      The approval branch handled HSE decisions, generated Word/PDF appointment
-      documents, updated final status, routed approved folders to the
-      distribution system, and sent confirmation email.
-    </figcaption>
-  </figure>
-</div>
-
-<div className="evidence-grid evidence-grid-2">
-  <figure className="evidence-panel" data-artifact="Status database">
-    <img
-      src="/assets/projects/kpc-power-automate-po-automation/screenshots/02-sharepoint-list-po-database.webp"
-      width="1400"
-      height="669"
-      loading="lazy"
-      decoding="async"
-      alt="SharePoint List used as the database for CMD operational supervisor appointment requests"
-    />
-    <figcaption>
-      SharePoint List stored request records, status fields, document links, and
-      generated identifiers.
-    </figcaption>
-  </figure>
-  <figure className="evidence-panel" data-artifact="Distribution">
-    <img
-      src="/assets/projects/kpc-power-automate-po-automation/screenshots/03-b-simpel-document-distribution.webp"
-      width="1105"
-      height="525"
-      loading="lazy"
-      decoding="async"
-      alt="the distribution system SharePoint portal showing distributed operational supervisor appointment document and five attachments"
-    />
-    <figcaption>
-      Approved document folders were routed into the distribution system with
-      the appointment letter and required attachments.
-    </figcaption>
-  </figure>
-</div>
 
 ## Approach
 
@@ -141,3 +175,5 @@ Digitized the operational supervisor appointment lifecycle from intake to sign-o
 ## What I'd Improve
 
 Connect directly to the distribution system's backend API (when available) to trigger automated PDF merging and e-signature routing without manual handoffs.
+
+</details>
