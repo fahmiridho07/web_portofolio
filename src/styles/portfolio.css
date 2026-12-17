@@ -461,6 +461,9 @@ body:not(:has(.journey)) .mast {
 .case-intro:not(.animated) .exhibit canvas {
   display: none;
 }
+.copy .tag {
+  color: #b9391e;
+}
 .copy h2 em {
   display: block;
   font-size: 1.1em;
