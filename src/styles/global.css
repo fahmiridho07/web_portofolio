@@ -1,25 +1,23 @@
 @import "tailwindcss";
-@import "@fontsource/inter/latin-400.css";
-@import "@fontsource/inter/latin-500.css";
-@import "@fontsource/inter/latin-600.css";
-@import "@fontsource-variable/fraunces/opsz.css";
-@import "@fontsource-variable/fraunces/opsz-italic.css";
-/* The home display uses only weight 400. Preserve the optical size axis. */
 @font-face {
-  font-family: "Home Fraunces";
+  font-family: Jakarta;
+  font-style: normal;
+  font-weight: 200 800;
   font-display: swap;
-  font-weight: 400;
-  src: url("../assets/home-fonts/fraunces-400-normal.woff2") format("woff2");
+  src: url("@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2")
+    format("woff2");
 }
 @font-face {
-  font-family: "Home Fraunces";
-  font-style: italic;
+  font-family: Caveat;
+  font-style: normal;
+  font-weight: 400 700;
   font-display: swap;
-  font-weight: 400;
-  src: url("../assets/home-fonts/fraunces-400-italic.woff2") format("woff2");
+  src: url("@fontsource-variable/caveat/files/caveat-latin-wght-normal.woff2")
+    format("woff2");
 }
-.home-page :is(.brand, h1, h2) {
-  font-family: "Home Fraunces", "Fraunces Variable", Georgia, serif;
+:root {
+  --font-sans: Jakarta, Arial, sans-serif;
+  --font-hand: Caveat, cursive;
 }
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
@@ -54,14 +52,11 @@ html {
 }
 body {
   --paper: #fff5e3;
-  --ink: #221f1b;
-  --red: #bd341c;
+  --ink: #30231d;
+  --red: #c63e21;
   background: var(--paper);
   color: var(--ink);
-  font:
-    16px Inter,
-    Arial,
-    sans-serif;
+  font: 16px var(--font-sans);
 }
 button,
 a {
@@ -99,7 +94,8 @@ header.mast {
 .bar {
   max-width: 1540px;
   margin: auto;
-  padding: clamp(18px, 3.2vh, 38px) 6%;
+  padding: 2.5svh 6%;
+  font-weight: 600;
   font-size: clamp(13px, 1.25vw, 19px);
 }
 .bar > * {
@@ -109,16 +105,24 @@ nav {
   gap: clamp(15px, 3vw, 45px);
 }
 .brand {
-  font: clamp(25px, 3vw, 46px) "Fraunces Variable";
+  font: 800 clamp(24px, 2.45vw, 40px)/1 var(--font-sans);
   letter-spacing: -0.07em;
-  gap: 0.26em;
+  gap: 0.28em;
 }
-.star {
-  color: var(--red);
-  display: inline-block;
-  font: 1.06em Arial;
+.specs {
+  width: 1.55em;
+  height: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .specs {
+    transition: transform 0.38s;
+  }
+  .brand:is(:hover, :focus-visible) .specs {
+    transform: rotate(-12deg) scale(1.14);
+  }
 }
 .pill {
+  font-weight: 650;
   display: inline-flex;
   gap: 1em;
   align-items: center;
@@ -162,8 +166,7 @@ nav {
   transform-origin: 50% 100%;
 }
 #portrait img {
-  width: min(49vw, 66svh);
-  margin-left: max(-10vw, -13.5svh);
+  width: min(40vw, 41svh);
   margin-bottom: max(-2.5vw, -3.25svh);
   filter: drop-shadow(-3px 0 #fff) drop-shadow(3px 0 #fff)
     drop-shadow(0 -4px #fff);
@@ -181,12 +184,25 @@ nav {
 }
 h1,
 h2 {
-  font: normal min(10.6vw, 15.4svh)/0.98 "Fraunces Variable";
-  letter-spacing: -0.067em;
+  font: 650 min(9vw, 12.7svh)/0.98 var(--font-sans);
+  letter-spacing: -0.059em;
 }
-em {
+h1 em,
+.copy h2 em {
+  font: 650 1.18em/0.95 var(--font-hand);
+  letter-spacing: -0.05em;
   color: var(--red);
-  font-weight: 400;
+}
+#intro h1 {
+  white-space: nowrap;
+}
+#intro h1 em {
+  display: inline-block;
+  font-size: 1.38em;
+  line-height: 0.66;
+  letter-spacing: -0.064em;
+  transform: rotate(-6deg);
+  margin-right: 0.05em;
 }
 h1 em {
   position: relative;
@@ -194,14 +210,15 @@ h1 em {
 }
 h1 svg {
   position: absolute;
-  width: 100%;
-  bottom: -6%;
+  width: 95%;
+  bottom: -24%;
   left: 0;
 }
 #intro p {
-  margin-top: 3.3svh;
+  margin-top: 4.7svh;
+  font-weight: 550;
   font-size: clamp(16px, min(2.35vw, 3.25svh), 34px);
-  letter-spacing: -0.047em;
+  letter-spacing: -0.026em;
 }
 .desc {
   line-height: 1.55;
@@ -212,13 +229,9 @@ h1 svg {
   margin: 1.5em 0;
 }
 .tag {
-  font:
-    600 clamp(18px, min(2.5vw, 4svh), 38px)/1.1 "Ink Free",
-    "Segoe Print",
-    "Bradley Hand",
-    cursive;
+  font: 650 clamp(18px, min(2.5vw, 4svh), 38px)/1.1 var(--font-hand);
   color: var(--red);
-  letter-spacing: -0.045em;
+  letter-spacing: -0.023em;
   transform: rotate(-5deg);
   transform-origin: left;
   margin-bottom: 1em;
@@ -246,7 +259,7 @@ h1 svg {
   left: 19%;
   transform: translateX(-50%) rotate(-8deg);
   white-space: nowrap;
-  font-size: clamp(16px, 2.1vw, 31px);
+  font-size: clamp(18px, 2.3vw, 36px);
 }
 .pin.right {
   left: 81%;
@@ -337,22 +350,21 @@ h1 svg {
     padding-top: 19svh;
   }
   h1 {
-    font-size: 12.7vw;
+    font-size: 11.35vw;
   }
   #intro p {
-    margin-top: 2.5svh;
+    margin-top: 4.7svh;
     font-size: clamp(15px, 4.4vw, 28px);
   }
   #portrait img {
-    width: min(88vw, 55svh);
-    margin-left: max(-18vw, -11svh);
+    width: min(64vw, 31svh);
     margin-bottom: -4vw;
   }
   .pin,
   .pin.right {
     top: 54%;
     left: 20%;
-    font-size: clamp(15px, 4vw, 27px);
+    font-size: clamp(15px, 4.3vw, 25px);
   }
   .pin.right {
     left: 81%;
@@ -457,7 +469,7 @@ header.mast.moving {
 }
 @media (max-width: 600px), (max-aspect-ratio: 4/5) {
   .copy h2 {
-    font-size: min(9.2vw, 6svh);
+    font-size: min(8.7vw, 5.6svh);
   }
   .copy .actions {
     gap: 1.25em;
@@ -467,5 +479,18 @@ header.mast.moving {
   }
   .pin.right {
     top: 58%;
+  }
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .mast .bar {
+    font-size: clamp(11px, 3.3vw, 16px);
+    padding-block: 2.5svh;
+  }
+  .mast nav {
+    gap: 3.2vw;
+  }
+  .mast .brand {
+    font-size: clamp(19px, 5.75vw, 30px);
   }
 }

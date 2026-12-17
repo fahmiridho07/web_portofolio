@@ -21,11 +21,11 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
     <div id="world" aria-hidden="true">
       <canvas id="sky"></canvas><div id="portrait">
         <img
-          src="/assets/profile/photo-think-960.webp"
-          srcset="/assets/profile/photo-think-480.webp 480w, /assets/profile/photo-think-960.webp 960w"
-          sizes="(max-width:600px) 88vw, 49vw"
-          width="960"
-          height="1280"
+          src="/assets/profile/ridho-hero-600.webp"
+          srcset="/assets/profile/ridho-hero-360.webp 360w, /assets/profile/ridho-hero-600.webp 600w"
+          sizes="(max-width: 600px), (max-aspect-ratio: 4/5) min(64vw, 31svh), min(40vw, 41svh)"
+          width="600"
+          height="800"
           fetchpriority="high"
           alt=""
         />
@@ -148,7 +148,8 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
     </section>
     <div class="index">
       <a href="#intro">↑ Top</a><div class="meter"><b></b></div><a
-        href="/projects/">All projects ↗</a>
+        href="/projects/">All projects ↗</a
+      >
     </div>
     <Motion />
   </div></BaseLayout

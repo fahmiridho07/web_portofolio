@@ -12,7 +12,7 @@ export const defaultOg = {
 
 export const personEntity = {
   alternateNames: ["fahmiridho", "Fahmi Ridho"],
-  imagePath: "/assets/profile/profile_avatar-160.webp",
+  imagePath: "/assets/profile/ridho-hero-360.webp",
   description:
     "Achmad Fahmi Ainur Ridho builds software and data systems and works as a Data Engineer.",
   knowsAbout: [

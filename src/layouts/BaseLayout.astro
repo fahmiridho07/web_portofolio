@@ -10,10 +10,8 @@ import {
   getWebSiteSchema,
   serializeJsonLd,
 } from "@lib/seo";
-import interLatin400 from "@fontsource/inter/files/inter-latin-400-normal.woff2?url";
-import homeRegular from "../assets/home-fonts/fraunces-400-normal.woff2?url";
-import homeItalic from "../assets/home-fonts/fraunces-400-italic.woff2?url";
-import frauncesLatin from "@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2?url";
+import jakarta from "@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url";
+import caveat from "@fontsource-variable/caveat/files/caveat-latin-wght-normal.woff2?url";
 import "../styles/global.css";
 import "../styles/portfolio.css";
 
@@ -116,29 +114,12 @@ const structuredData = [
     <link rel="manifest" href="/site.webmanifest" />
     <link
       rel="preload"
-      href={interLatin400}
+      href={jakarta}
       as="font"
       type="font/woff2"
       crossorigin
     />
-    {
-      isHome && (
-        <link
-          rel="preload"
-          href={homeItalic}
-          as="font"
-          type="font/woff2"
-          crossorigin
-        />
-      )
-    }
-    <link
-      rel="preload"
-      href={isHome ? homeRegular : frauncesLatin}
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <link rel="preload" href={caveat} as="font" type="font/woff2" crossorigin />
     <noscript>
       <style>
         [data-reveal] {
