@@ -1,7 +1,10 @@
 ---
-title: "Juanda Airport Visitor Forecasting"
+title: "Airport Passenger Forecasting"
+displayTitle: "Airport Passenger Forecasting"
+shortDescription: "I compared Random Forest and CNN-LSTM models for monthly passenger forecasts."
+scene: "classifier"
 slug: "juanda-airport-visitor-forecasting"
-summary: "A time-series forecasting case study predicting monthly Juanda Airport visitor demand from 2014 to 2023 data."
+summary: "Predicting 10 years of monthly airport passenger volume, benchmarking Random Forest and CNN-LSTM models through pandemic mobility shocks."
 category: "machine-learning-data-science"
 status: "Completed"
 year: 2025
@@ -21,23 +24,19 @@ logo: "/assets/logos/forecast.svg"
 result: "Random Forest Regressor produced the strongest notebook result with R2 0.869 and MAE around 48k visitors on the 80-20 split."
 metric: "R2 0.869"
 proof:
-  - "120 monthly observations from 2014 to 2023"
-  - "Random Forest, Linear Regression, and CNN-LSTM comparison"
-  - "Evaluation with R2, MAE, MSE, and MAPE"
+  - "Modeled 120 monthly observations from 2014 to 2023"
+  - "Random Forest achieved the best fit at R² 0.869 on test data"
+  - "Benchmarked error rates (MAE ~48k) across pre- and post-lockdown trends"
 priority: 6
 ---
 
-## Context
-
-Airport visitor demand changes across time because of seasonality, travel patterns, and external operational factors. This academic forecasting case study used monthly Juanda Airport visitor data from 2014-2023 to compare baseline, ensemble, and hybrid deep learning approaches.
-
 ## Problem
 
-The core problem was to forecast future visitor counts from historical time-series data while keeping the comparison understandable and measurable. The data also contained a sharp mobility drop during the pandemic period, so preprocessing and model comparison mattered as much as the final score.
+Forecasting monthly passenger volume at Juanda International Airport (2014–2023) meant capturing both regular holiday seasonality and an extreme structural disruption: the 2020 COVID-19 travel collapse and subsequent recovery.
 
 ## My Role
 
-I handled data preparation, descriptive analysis, outlier handling, normalization, model setup, baseline comparison, and forecasting evaluation.
+Data science practitioner: cleaned 120 monthly observations, handled pandemic-era outlier boundaries, and benchmarked Linear Regression, Random Forest, and CNN-LSTM architectures.
 
 ## Evidence
 
@@ -61,15 +60,14 @@ I handled data preparation, descriptive analysis, outlier handling, normalizatio
 
 ## Approach
 
-- Cleaned the monthly visitor dataset and checked missing values, duplicates, and descriptive statistics.
-- Handled low outliers using a quantile-based rule, then normalized values with Min-Max Scaling.
-- Compared Linear Regression, Random Forest Regressor, and CNN-LSTM across multiple train-test split scenarios.
-- Evaluated model performance using R2, MAE, MSE, and MAPE.
-- Selected the strongest notebook result based on both explanatory power and error size.
+- Cleaned 10 years of monthly passenger data (120 observations) and handled distribution anomalies using quantile-based outlier treatment.
+- Normalized values with Min-Max scaling for sequence modeling.
+- Evaluated three split regimes (80:20, 70:30, 60:40) across Linear Regression, Random Forest, and CNN-LSTM.
+- Measured fit using R2, MAE, and MAPE to distinguish linear trend extrapolation from variance capture.
 
 ## Key Decisions
 
-The model selection stayed evidence-led. Although CNN-LSTM was included as the more complex sequence model, Random Forest produced the strongest result in the notebook and was easier to explain as a portfolio-ready baseline for non-linear demand behavior.
+Prioritizing evidence over model complexity: despite CNN-LSTM being a popular deep learning candidate for time series, Random Forest decisively outperformed it in test R2 (0.869 vs 0.347) and was far simpler to interpret and maintain.
 
 <figure
   className="evidence-panel"
@@ -100,8 +98,8 @@ Notebook results on the 80-20 split, quoted from the model summaries:
 | CNN-LSTM            | 0.347     | 54,063         |
 | Linear Regression   | 0.415     | 114,285        |
 
-Random Forest Regressor became the strongest model in the notebook, reaching R2 0.869 and MAE around 48k visitors on the 80-20 split. The result suggests that non-linear ensemble modeling was a better fit for this dataset than a simple linear baseline or the tested CNN-LSTM setup.
+Random Forest proved to be the most resilient model, reaching 0.869 R2 with an MAE of 48k visitors on the 80:20 split. Its decision trees handled the sharp non-linear drops and recoveries far better than linear regression or the small-sample CNN-LSTM.
 
 ## What I'd Improve
 
-I would replace random train-test splitting with chronological split or walk-forward validation, add seasonality features such as month and holiday periods, compare against ARIMA/SARIMA or boosting models, and visualize forecast intervals.
+Switch from static train-test splits to rolling walk-forward validation, engineer calendar/holiday indicator features, and test SARIMAX or LightGBM with lag windows.

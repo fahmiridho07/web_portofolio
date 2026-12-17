@@ -1,29 +1,155 @@
 ---
-// index.astro: Creative, Visual-First, Design-Forward Homepage Experience
-// Story Architecture:
-// Scene 0: Fullscreen 3D Rocket Launch Video Intro (RocketIntro.astro)
-// Scenes 1-4: Pinned Continuous Storytelling Stage (ScrollStoryStage.astro)
-// Scene 5: Apple-Style "Take a closer look." Interactive Inspector (CloserLookShowcase.astro)
-// Scene 6: Warm Minimalist Sign-off & Contact (FriendlyContact.astro)
-
+import { profile } from "@data/profile";
 import { pageSeo } from "@data/seo";
+import { sceneFor, replayLabels } from "@data/scenes";
+import { getSortedProjects } from "@lib/projects";
 import BaseLayout from "@layouts/BaseLayout.astro";
-import RocketIntro from "@components/RocketIntro.astro";
-import ScrollStoryStage from "@components/ScrollStoryStage.astro";
-import CloserLookShowcase from "@components/CloserLookShowcase.astro";
-import FriendlyContact from "@components/FriendlyContact.astro";
+import Motion from "@components/Motion.astro";
+const projects = (await getSortedProjects())
+  .filter((p) => p.data.featuredOrder !== undefined)
+  .sort((a, b) => a.data.featuredOrder! - b.data.featuredOrder!);
+const headlines: Record<string, [string, string]> = {
+  "bank-jatim-performance-dashboard": ["Four views,", "one bank."],
+  "orphanage-inspection-route-optimization": ["A shorter", "way around."],
+  "kpc-power-automate-po-automation": ["Less", "paperwork."],
+};
+const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
 ---
 
-<BaseLayout title={pageSeo.home.title} description={pageSeo.home.description}>
-  {/* SCENE 0: Fullscreen 3D Rocket Launch Video Intro */}
-  <RocketIntro />
+<BaseLayout {...pageSeo.home}>
+  <div class="journey" data-motion="home">
+    <div id="world" aria-hidden="true">
+      <canvas id="sky"></canvas><div id="portrait">
+        <img
+          src="/assets/profile/photo-think-960.webp"
+          srcset="/assets/profile/photo-think-480.webp 480w, /assets/profile/photo-think-960.webp 960w"
+          sizes="(max-width:600px) 88vw, 49vw"
+          width="960"
+          height="1280"
+          fetchpriority="high"
+          alt=""
+        />
+      </div><canvas id="art"></canvas>
+    </div>
+    <section id="intro">
+      <h1>
+        Hey, I’m <em
+          >Ridho<svg aria-hidden="true" viewBox="0 0 260 20"
+            ><path
+              d="M3 14Q110 -2 255 10Q183 8 82 18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3.6"
+              stroke-linecap="round"></path></svg
+          ></em
+        >.
+      </h1>
+      <p>{profile.headline}</p><p class="current">
+        Currently working as a {profile.role}.
+      </p>
+      {
+        projects.slice(0, 2).map(({ data }, i) => (
+          <a
+            href={"#" + chapterId(i)}
+            class:list={["tag", "pin", { right: i === 1 }]}
+          >
+            <img
+              width="512"
+              height="512"
+              alt=""
+              src={"/miniatures/" + sceneFor(data) + ".webp"}
+            />
+            {data.scene === "computer"
+              ? "see the data"
+              : data.scene === "town"
+                ? "take a detour"
+                : (data.displayTitle ?? data.title)}{" "}
+            ↗
+          </a>
+        ))
+      }
+      <a class="pill" href={projects.length ? "#work" : "/projects/"}
+        >Explore my work ↓</a
+      >
+    </section>
+    {
+      projects.map(({ data }, i) => {
+        const scene = sceneFor(data);
 
-  {/* SCENES 1 to 4: Pinned Scroll-Driven Storytelling Stage */}
-  <ScrollStoryStage />
-
-  {/* SCENE 5: Apple-Style "Take a closer look." Interactive Inspector */}
-  <CloserLookShowcase />
-
-  {/* SCENE 6: Warm Minimal Sign-off & Contact */}
-  <FriendlyContact />
-</BaseLayout>
+        const heading = headlines[data.slug];
+        return (
+          <section class="chapter" id={chapterId(i)} data-scene={scene}>
+            <div>
+              <img
+                class="still"
+                src={"/miniatures/" + scene + ".webp"}
+                width="512"
+                height="512"
+                loading="lazy"
+                alt=""
+              />
+              <div class="copy">
+                <p class="tag">
+                  {heading
+                    ? (data.displayTitle ?? data.title)
+                    : data.stack.slice(0, 2).join(" · ")}
+                </p>
+                <h2>
+                  {heading ? (
+                    <>
+                      {heading[0]} <em>{heading[1]}</em>
+                    </>
+                  ) : (
+                    (data.displayTitle ?? data.title)
+                  )}
+                </h2>
+                <p class="desc">{data.shortDescription ?? data.summary}</p>
+                <div class="actions">
+                  <>
+                    <a class="pill" href={"/projects/" + data.slug + "/"}>
+                      Read case study ↗
+                    </a>
+                    <button hidden>{replayLabels[scene]} ↻</button>
+                  </>
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      })
+    }
+    <section class="chapter end" id="contact" data-scene="mail">
+      <div>
+        <img
+          src="/miniatures/mail.webp"
+          alt=""
+          width="512"
+          height="512"
+          class="still"
+          loading="lazy"
+        />
+        <div class="copy">
+          <p class="tag">Have something in mind?</p><h2>Say <em>hello.</em></h2>
+          <p class="desc"><a href={profile.emailHref}>{profile.email}</a></p>
+          <div class="actions">
+            {
+              profile.links.map((link) => (
+                <a
+                  href={link.href}
+                  class:list={[{ pill: link.label === "Email" }]}
+                >
+                  {link.label} ↗
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="index">
+      <a href="#intro">↑ Top</a><div class="meter"><b></b></div><a
+        href="/projects/">All projects ↗</a>
+    </div>
+    <Motion />
+  </div></BaseLayout
+>

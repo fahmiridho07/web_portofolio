@@ -1,12 +1,12 @@
 {
   "name": "Achmad Fahmi Ainur Ridho Portfolio",
-  "short_name": "Fahmi Ridho",
-  "description": "Portfolio of Achmad Fahmi Ainur Ridho: production software engineering and machine learning, from ASP.NET Core systems to a fraud detection ML pipeline.",
+  "short_name": "Ridho",
+  "description": "Software and data engineering projects by Achmad Fahmi Ainur Ridho.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f7f7f6",
-  "theme_color": "#f7f7f6",
+  "background_color": "#fff5e3",
+  "theme_color": "#fff5e3",
   "lang": "en",
   "icons": [
     {

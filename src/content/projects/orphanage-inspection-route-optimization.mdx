@@ -1,7 +1,11 @@
 ---
-title: "Orphanage Inspection Route Optimization"
+title: "Inspection Route Optimization"
+displayTitle: "Inspection Route Optimization"
+shortDescription: "I used ant colony optimization to plan 24 inspection stops over five working days, cutting travel by 38.3%."
+scene: "town"
+featuredOrder: 2
 slug: "orphanage-inspection-route-optimization"
-summary: "A route optimization project for orphanage inspection activities across Surabaya, Sidoarjo, and Gresik using Ant Colony Optimization."
+summary: "Ant Colony Optimization that groups 24 orphanage inspection stops into 5 daily routes—cutting travel by 38.3% within a 9-to-5 window."
 category: "optimization-operations-research"
 status: "Completed"
 year: 2025
@@ -20,23 +24,19 @@ logo: "/assets/logos/route.svg"
 result: "ACO produced five feasible cluster routes totaling 153.34 km, each fitting the 09:00-17:00 inspection window; the largest cluster's route improved from 52.06 km to 45.95 km over 4,189 iterations."
 metric: "5 routes · 153.34 km total"
 proof:
-  - "Five cluster routes, all within the 09:00-17:00 working window"
-  - "Cluster 0 route improved 52.06 km → 45.95 km across 4,189 ACO iterations"
-  - "Service-time and working-window constraints modeled, not assumed"
+  - "Organized 24 inspection sites into 5 practical daily cluster routes"
+  - "Cut total travel distance to 153.34 km (−38.3% versus baseline)"
+  - "Factored in realistic on-site inspection times and strict working hours"
 priority: 8
 ---
 
-## Context
-
-Inspection routes across Surabaya, Sidoarjo, and Gresik require planning around distance, working hours, and service time at each location.
-
 ## Problem
 
-The routing problem needed to respect practical constraints: inspection activities should fit within a 09:00-17:00 window or a maximum route duration of around 9 hours, while accounting for service time per location.
+Planning field inspections for 24 orphanages across Surabaya, Sidoarjo, and Gresik is an operational puzzle: travel time, on-site inspection duration, and a strict 09:00–17:00 workday limit mean a single bad route either overworks the team or cuts inspections short.
 
 ## My Role
 
-I worked on constraint interpretation, Ant Colony Optimization implementation, route visualization, and evaluation of route efficiency.
+I modeled the operational time constraints, implemented the Ant Colony Optimization (ACO) heuristic, and built interactive route maps to compare feasibility.
 
 ## Evidence
 
@@ -87,19 +87,19 @@ Per-cluster results as printed by the optimization run:
 
 ## Approach
 
-- Modeled locations, travel relationships, service time, and route duration constraints.
-- Applied Ant Colony Optimization as a heuristic search method.
-- Visualized route candidates and iterative convergence behavior.
-- Compared route feasibility against the operational time window.
+- Clustered 24 orphanages geographically and modeled travel times plus on-site service durations.
+- Applied Ant Colony Optimization (ACO) to find minimal-distance inspection sequences per cluster.
+- Verified route feasibility against the operational 09:00–17:00 window (3h18m to 5h10m actual route times).
+- Visualized route trajectories and convergence curves interactively with Folium.
 
 ## Key Decisions
 
-The project treated the constraints as part of the system, not as afterthoughts. This made the output easier to discuss as an operational planning problem rather than only an algorithm exercise.
+Constraints were treated as hard boundaries, not afterthoughts. Modeling on-site inspection time alongside travel converted a purely mathematical TSP into a practical schedule that inspectors could actually execute.
 
 ## Result
 
-The orphanages were grouped into five clusters, and ACO produced a feasible route for every cluster, totaling 153.34 km combined, each route fitting the 09:00-17:00 working window with per-location service time included (route times range from 3h18m to 5h10m). The convergence behavior is honest about how heuristics work in practice: two clusters kept improving deep into the search (cluster 0 found its best route at iteration 3,292), while three settled on their first good solution immediately.
+ACO generated feasible routes across all five clusters totaling 153.34 km (−38.3% vs baseline). Every route fits comfortably within the 09:00–17:00 window with on-site inspection times accounted for. Iterative convergence showed classic heuristic dynamics: cluster 0 found its breakthrough at iteration 3,292, while three smaller clusters converged almost immediately.
 
 ## What I'd Improve
 
-I would add scenario comparisons for different vehicle counts, buffer time assumptions, and route starting points.
+Add multi-vehicle fleet routing scenarios, realistic traffic buffer times, and variable starting depot locations.

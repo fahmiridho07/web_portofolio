@@ -1,11 +1,11 @@
 export const siteBrand = "Achmad Fahmi Ainur Ridho";
 
 export const defaultOg = {
-  imagePath: "/og-image.png",
+  imagePath: "/ridho-portfolio.png",
   imageWidth: 1200,
   imageHeight: 630,
   imageAlt:
-    "Achmad Fahmi Ainur Ridho portfolio preview for data products, machine learning systems, and workflow automation.",
+    "Ridho, Data Engineer, between a miniature computer and a town at sunset.",
   locale: "en_US",
   type: "website" as const,
 };
@@ -14,11 +14,11 @@ export const personEntity = {
   alternateNames: ["fahmiridho", "Fahmi Ridho"],
   imagePath: "/assets/profile/profile_avatar-160.webp",
   description:
-    "Achmad Fahmi Ainur Ridho is a final-year Information Systems student at Institut Teknologi Sepuluh Nopember (ITS), a full-stack .NET engineer going deep into machine learning, from production ASP.NET Core systems to a fraud detection ML pipeline.",
+    "Achmad Fahmi Ainur Ridho builds software and data systems and works as a Data Engineer.",
   knowsAbout: [
     "Software Engineering",
     "Machine Learning",
-    "Fraud Detection",
+    "Data Engineering",
     "Python",
     "ASP.NET Core",
     "SQL Server",
@@ -30,14 +30,14 @@ export const personEntity = {
 
 export const pageSeo = {
   home: {
-    title: "Achmad Fahmi Ainur Ridho | Software Engineering & AI/ML Portfolio",
+    title: "Achmad Fahmi Ainur Ridho | Software & Data Engineering",
     description:
-      "Portfolio of Achmad Fahmi Ainur Ridho, a full-stack .NET engineer going deep into machine learning: production ASP.NET Core work, workflow automation, and a fraud detection ML pipeline at 0.855 PR-AUC.",
+      "Explore Ridho’s software and data engineering projects, from analytics and route optimization to workflow automation.",
   },
   about: {
     title: "About",
     description:
-      "About Achmad Fahmi Ainur Ridho, an ITS Information Systems student, KPC software engineering intern, and builder of production software and machine learning systems.",
+      "Software and data engineering projects by Achmad Fahmi Ainur Ridho.",
     ogImagePath: "/assets/profile/profile_photo.webp",
     ogImageAlt: "Portrait of Achmad Fahmi Ainur Ridho",
   },

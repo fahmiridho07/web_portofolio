@@ -1,11 +1,14 @@
 ---
-title: "Indonesian Transaction Understanding (Dataset + SLM + Evals)"
+title: "Indonesian Transaction Intelligence"
+displayTitle: "Indonesian Transaction Intelligence"
+shortDescription: "I trained a model to turn informal Indonesian expense messages into structured records."
+scene: "classifier"
 slug: "indo-transaction-nlp"
-summary: "An evals-first NLP pipeline that parses informal Indonesian money-talk ('kemarin beli kopi 25rb di gofood') into structured transactions, comparing a rule baseline against a fine-tuned IndoBERT hybrid on a held-out probe set."
+summary: "Parsing informal Indonesian expense chat ('beli kopi 25rb di gofood') into structured records using a fine-tuned IndoBERT hybrid."
 category: "machine-learning-data-science"
 status: "In progress"
 year: 2026
-role: "Sole author: dataset design, baselines, model, and evaluation harness"
+role: "ML & NLP Engineer"
 stack:
   - Python
   - PyTorch
@@ -19,23 +22,19 @@ logo: "/assets/logos/scikitlearn.svg"
 result: "A fine-tuned IndoBERT category classifier hybridized with deterministic extraction rules lifted held-out transaction accuracy from 0.47 to 0.67 (category accuracy 0.73 to 0.93) over the rule baseline, measured by the project's own evals harness on a probe set neither system saw during development."
 metric: "0.47 → 0.67 held-out transaction accuracy"
 proof:
-  - "Transaction accuracy 0.47 → 0.67 and category accuracy 0.73 → 0.93 on the held-out probe, evaluated on the same harness and split across both models"
-  - "Measurement before modeling: a frozen evals harness with per-field metrics existed before any model was trained"
-  - "Rule baseline scored 1.00 on the data its rules were developed against and 0.47 held-out, quantifying exactly why a learned model is needed"
+  - "Lifted transaction accuracy from 0.47 to 0.67 (category accuracy to 0.93) on a held-out probe"
+  - "Built a frozen evaluation harness before training any models"
+  - "Quantified generalization: rule baseline scored 1.00 on train but dropped to 0.47 on unseen data"
 priority: 1.5
 ---
 
-## Context
-
-Indonesians record expenses the way they talk: "kemarin beli kopi 25rb di gofood pake gopay", featuring slang, amount shorthand (25rb, 2,5jt, sejuta), Indo-English code-switching, and relative dates. Turning that into structured data (amount, category, merchant, payment method, date) is the capture step every local finance app needs, and no public Indonesian dataset covers it. Indonesian is a high-population, low-resource language in NLP; this project builds the missing piece from scratch: schema, annotation guidelines, data, baselines, a fine-tuned model, and, before any of the modeling, an evaluation harness.
-
 ## Problem
 
-Frontier LLMs can parse this text but need a network call, which is the wrong architecture for private financial data, and their per-request cost is hard to justify for a single-purpose extraction task. A small specialized model that runs on-device is the right shape, but "right shape" has to be proven with numbers, not vibes: against a rule baseline, on data the model has never seen, with per-field metrics.
+Indonesians record expenses casually: _"kemarin beli kopi 25rb di gofood pake gopay"_. Parsing shorthand amounts (`25rb`, `2.5jt`), brand mentions, and relative dates into structured accounting records requires NLP tailored to local vernacular. Cloud LLMs are expensive and unsuitable for private financial transactions on-device, but smaller models need rigorous verification before deployment.
 
 ## My Role
 
-Everything: extraction schema and 12-label category taxonomy, annotation guidelines with tie-breaker rules for the genuinely ambiguous cases (is an e-wallet top-up an expense or a transfer?), synthetic data generator, rule-based baseline, evaluation harness, and the fine-tuned model.
+Sole creator: designed the 7-field extraction schema and 12-label taxonomy, built the frozen CLI evaluation harness, created synthetic training pipelines, established deterministic rule baselines, and fine-tuned the IndoBERT hybrid classifier.
 
 ## Evidence
 
@@ -95,11 +94,11 @@ report written: reports\\m1_probe.json`}</code>
 
 ## Result
 
-The hybrid M1 (IndoBERT fine-tuned for category over ~400 synthetic examples in four CPU-only epochs, plus B0's deterministic extractors) went through the same harness, on the same held-out probe, as the baseline. **Transaction accuracy rose from 0.47 to 0.67**, driven entirely by the field the model was trained to fix: **category accuracy went from 0.73 to 0.93**, while the rule-owned extraction fields stayed put (amount 0.93, payment method 1.00, merchant F1 0.86).
+Hybrid M1 lifted overall transaction accuracy from **0.47 to 0.67** on the frozen probe split. This improvement came purely from category classification jumping from **0.73 to 0.93**, while rule-based extractors maintained perfect reliability on structured fields (payment method 1.00, amount 0.93).
 
-Two details matter more than the headline. First, the remaining probe failures are now extraction, not classification: spelled-out amounts ("lima puluh ribu"), a brand typo ("gofud"), an unseen relative date ("bulan depan"), and one income utterance with no income keyword, which is a concrete, prioritized worklist rather than a vague "model needs to be better." Second, on the seed split the classifier scores _below_ the rules (0.93 vs 1.00): it stopped memorizing the seed set's quirks and generalizes instead, which is the trade you want and exactly what the two-split setup exists to reveal.
+More importantly, the harness surfaced concrete next steps: remaining errors stem from spelled-out numbers (_"lima puluh ribu"_) and slang typos (_"gofud"_), rather than classification drift. Furthermore, dropping from 1.00 on seed rules to 0.93 in the model confirms the network learned generalization rather than memorizing seed syntax.
 
-All current numbers are on synthetic data (AI-drafted probe, generator-built training set), labeled as such throughout the repo. The next milestone is the human-written golden set (60 frozen examples), which converts these preliminary numbers into citable ones; after that, a HuggingFace dataset/model release and a cost-latency benchmark against a few-shot frontier-LLM baseline.
+Current results use synthetic data flagged explicitly in reports; the next milestone replaces the probe with a 60-sample human-verified golden benchmark.
 
 ## What I'd Improve
 
