@@ -30,14 +30,25 @@
         console.warn("Using static project artwork", error);
       }
     }
-    // Visitors who only read the headline never need a WebGL context.
+    // Keep the static poster until interaction. Only the home scroll track
+    // needs immediate layout restoration on a deep link or history traversal.
+    const home = root.dataset.motion === "home";
     const intent = new AbortController();
-    const activate = () => {
+    const activate = (event?: Event) => {
+      // The router can restore scroll and synthesize a stationary pointer move.
+      if (
+        !home &&
+        event instanceof MouseEvent &&
+        event.type === "pointermove" &&
+        !event.movementX &&
+        !event.movementY
+      )
+        return;
+      if (!home && root.getBoundingClientRect().bottom <= 0) return;
       intent.abort();
       void start();
     };
-    if (root.dataset.motion === "case" || location.hash || scrollY > 0)
-      activate();
+    if (home && (location.hash || scrollY > 0)) activate();
     else
       for (const event of [
         "pointermove",
@@ -45,7 +56,7 @@
         "touchstart",
         "keydown",
         "wheel",
-        "scroll",
+        ...(home ? ["scroll"] : []),
       ]) {
         window.addEventListener(event, activate, {
           signal: intent.signal,
