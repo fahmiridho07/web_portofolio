@@ -401,11 +401,19 @@ export function studio() {
         tan,
         0.023,
       );
-    let stamp = drum(a, 0.47, 0.14, red, 0, -0.18, 0.25);
+    const stamp = drum(a, 0.51, 0.14, cream, 0, -0.18, 0.25);
     stamp.rotation.x = pi / 2;
-    for (let i = 0; i < 5; i++)
-      box(a, 0.56, 0.048, 0.03, cream, 0, -0.18, 0.342, 0.012).rotation.z =
-        (i * pi) / 5;
+    // Raised pixel frames and pupils share the proportions of the header mark.
+    const specs = group(a, 0, -0.18, 0.34);
+    const ink = 0xc63e21;
+    for (const x of [-0.205, 0.205]) {
+      box(specs, 0.29, 0.07, 0.04, ink, x, 0.12, 0, 0);
+      box(specs, 0.18, 0.085, 0.04, ink, x, -0.11, 0, 0);
+      for (const side of [-1, 1])
+        box(specs, 0.07, 0.18, 0.04, ink, x + side * 0.11, 0, 0, 0);
+      box(specs, 0.06, 0.07, 0.04, ink, x + 0.025, 0.01, 0, 0);
+    }
+    box(specs, 0.13, 0.06, 0.04, ink, 0, 0.06, 0, 0);
     shadow(p, 0, -1.6, 0, 5, 3);
     return (u) => {
       a.rotation.z = mix(-0.58, 0.13, u);

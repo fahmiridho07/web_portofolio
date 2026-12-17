@@ -8,9 +8,9 @@ Personal portfolio of **Achmad Fahmi Ainur Ridho**, a Data Engineer building sof
 
 [Live portfolio](https://fahmiridho.me)
 
-## Little Worlds
+## Signature Specs
 
-Warm paper, ink, orange, Fraunces and Inter frame a portrait and a series of miniature project scenes. Native scroll takes the computer from the hero into a dashboard, follows a route through town and sends a letter through a printer. The envelope closes the story. Keep text, navigation and links in HTML so they work independently of the artwork.
+Vermilion pixel glasses, warm paper and the handwritten name frame Ridho’s portrait. The glasses reappear on the envelope seal. Native scroll takes the computer from the hero into a dashboard, follows a route through town and sends a letter through a printer. The envelope closes the story. Keep text, navigation and links in HTML so they work independently of the artwork.
 
 - Astro renders the complete page with WebP posters. On supported devices, Motion.astro loads Three.js at the first interaction on the homepage or a visible case introduction. Homepage deep links and restored scroll positions activate immediately. Reduced motion, data saving, low memory and unavailable WebGL retain the static artwork.
 - The studio in `src/lib/miniatures/studio.js` builds meshes. The engine maps scroll position to reversible poses, plays case intros and releases resources when the document is discarded. Avoid continuous rendering and scroll interception.
@@ -27,7 +27,7 @@ Warm paper, ink, orange, Fraunces and Inter frame a portrait and a series of min
 
 ```txt
 Astro 6 · TypeScript · Tailwind CSS 4 (tokens layer only) · MDX
-Fraunces Variable + Inter (self-hosted, preloaded)
+Plus Jakarta Sans + Caveat (self-hosted, preloaded)
 sharp for the image pipeline · Cloudflare Pages
 ```
 
@@ -51,7 +51,7 @@ Active Fraud Detection figures come from a source-hashed research summary in `sr
 
 The browser handles page navigation with native view transitions where supported. The initial page renders HTML and WebP artwork without initializing WebGL. Animated chapters measure their layout on resize, before any per-frame style writes.
 
-The homepage uses the same Fraunces typeface at weight 400 with its variable optical-size axis. To refresh the two WOFF2 files after updating Fontsource, use FontTools with Brotli support. Run `fonttools varLib.instancer node_modules/@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2 wght=400 -o src/assets/home-fonts/fraunces-400-normal.woff2` and repeat with `italic` in both filenames. Keep the upstream license alongside the fonts.
+Plus Jakarta Sans and Caveat are self-hosted variable fonts from Fontsource. Keep the Latin WOFF2 imports in the layout and global stylesheet aligned so the browser reuses both preloads. The two transparent WebP portrait sizes share a 3:4 aspect ratio.
 
 CI runs three cold mobile tests per URL. `node scripts/check-home-performance.mjs` checks each homepage result in `.lighthouseci` against the 90-point budget and reports LCP, TBT and CLS.
 

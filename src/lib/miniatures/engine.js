@@ -143,7 +143,7 @@ export function mount(root) {
       g.fillRect(0, 0, W, H);
       g.save();
       g.translate(W * 0.5, y - r);
-      g.strokeStyle = "#bd341c";
+      g.strokeStyle = "#c63e21";
       g.lineWidth = Math.max(2, U * 0.005);
       g.lineCap = "round";
       g.globalAlpha = 1 - ramp(q, 0, 0.2);
@@ -175,13 +175,13 @@ export function mount(root) {
           cos(v) * r * (1.52 + j * 0.17),
           sin(v) * r * (0.56 + 0.19 * j),
           r * 0.035,
-          "#c53315",
+          "#d34224",
         );
       }
       const f = g.createLinearGradient(0, -r, 0, r);
-      f.addColorStop(0, "#ffac45");
-      f.addColorStop(0.74, "#fc5c1f");
-      f.addColorStop(1, "#ed3b17");
+      f.addColorStop(0, "#ffae62");
+      f.addColorStop(0.74, "#fc713a");
+      f.addColorStop(1, "#ed4024");
       disk(0, 0, r, f);
       g.clip();
       g.fillStyle = "#fff6d642";
