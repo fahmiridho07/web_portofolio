@@ -13,7 +13,7 @@ Personal portfolio of **Achmad Fahmi Ainur Ridho**, a Data Engineer building sof
 Warm paper, ink, orange, Fraunces and Inter frame a portrait and a series of miniature project scenes. Native scroll takes the computer from the hero into a dashboard, follows a route through town and sends a letter through a printer. The envelope closes the story. Keep text, navigation and links in HTML so they work independently of the artwork.
 
 - Astro renders the complete page with WebP posters. On supported devices, Motion.astro loads Three.js at the first interaction on the homepage or a visible case introduction. Homepage deep links and restored scroll positions activate immediately. Reduced motion, data saving, low memory and unavailable WebGL retain the static artwork.
-- The studio in `src/lib/miniatures/studio.js` builds meshes. The engine maps scroll position to reversible poses, plays case intros and releases resources on Astro navigation. Avoid continuous rendering and scroll interception.
+- The studio in `src/lib/miniatures/studio.js` builds meshes. The engine maps scroll position to reversible poses, plays case intros and releases resources when the document is discarded. Avoid continuous rendering and scroll interception.
 - Keep global type and motion layout in `src/styles/global.css` and route styles and static fallbacks in `src/styles/portfolio.css`.
 
 ## Add a project
@@ -46,6 +46,14 @@ sharp for the image pipeline · Cloudflare Pages
 The Fraud Detection project links directly to [the interactive playground](https://demo.fahmiridho.me/fraud-detection/) and [its research notes](https://demo.fahmiridho.me/fraud-detection/research/). Demo URLs are optional project frontmatter; other projects retain their existing actions.
 
 Active Fraud Detection figures come from a source-hashed research summary in `src/data/fraud-research.json`, shared with the demo at build time. `npm run research:check` verifies its checksum and the case-study metadata. Regenerate it with the demo repository exporter when research artifacts change. Earlier paper evidence is preserved in a labelled archive inside the case study.
+
+## Homepage performance
+
+The browser handles page navigation with native view transitions where supported. The initial page renders HTML and WebP artwork without initializing WebGL. Animated chapters measure their layout on resize, before any per-frame style writes.
+
+The homepage uses the same Fraunces typeface at weight 400 with its variable optical-size axis. To refresh the two WOFF2 files after updating Fontsource, use FontTools with Brotli support. Run `fonttools varLib.instancer node_modules/@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2 wght=400 -o src/assets/home-fonts/fraunces-400-normal.woff2` and repeat with `italic` in both filenames. Keep the upstream license alongside the fonts.
+
+CI runs three cold mobile tests per URL. `node scripts/check-home-performance.mjs` checks each homepage result in `.lighthouseci` against the 90-point budget and reports LCP, TBT and CLS.
 
 ## Develop
 

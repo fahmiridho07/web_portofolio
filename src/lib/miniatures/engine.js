@@ -83,7 +83,14 @@ export function mount(root) {
     g = sky?.getContext("2d"),
     hero = $("#intro"),
     person = $("#portrait"),
-    idx = $(".index");
+    idx = $(".index"),
+    meter = $(".meter b"),
+    mast = document.querySelector(".mast");
+  const colors = ["#fff2dc", "#e5f0ec", "#ffe8cf", "#fff5e3"].map(
+    (hex) => new T.Color(hex),
+  );
+  const color = new T.Color();
+  let heroHeight, scrollRange;
   let W,
     H,
     U,
@@ -196,7 +203,8 @@ export function mount(root) {
       my += (dy - my) * 0.13;
       if (Math.abs(mx - dx) + Math.abs(my - dy) > 0.003) request();
     }
-    const q = scrollY / hero.offsetHeight,
+    const scroll = scrollY;
+    const q = scroll / heroHeight,
       p = still ? Math.round(q) : q;
     sun(p);
     const drop = ramp(p, 0, 0.63);
@@ -212,24 +220,14 @@ export function mount(root) {
     hero.style.opacity = still ? 1 : 1 - ramp(p, 0.025, 0.27);
     hero.style.pointerEvents = "none";
     hero.inert = p > 0.29;
-    document
-      .querySelector(".mast")
-      .classList.toggle("moving", !still && q > 0.08);
+    mast.classList.toggle("moving", !still && q > 0.08);
     idx.classList.toggle("show", q > 0.75);
     idx.inert = q <= 0.75;
-    $(".meter b").style.transform =
-      "scaleX(" +
-      clamp(scrollY / (document.documentElement.scrollHeight - H)) +
-      ")";
-    const colors = ["#fff2dc", "#e5f0ec", "#ffe8cf", "#fff5e3"];
-    let color = new T.Color(colors[0]);
+    meter.style.transform = "scaleX(" + clamp(scroll / scrollRange) + ")";
+    color.copy(colors[0]);
     for (let [i, a] of pages.entries()) {
-      let y = (scrollY - a.el.offsetTop) / H;
-      if (i > 0)
-        color.lerp(
-          new T.Color(colors[i % colors.length]),
-          ramp(y, -0.83, -0.09),
-        );
+      let y = (scroll - a.top) / H;
+      if (i > 0) color.lerp(colors[i % colors.length], ramp(y, -0.83, -0.09));
       const copyIn = ramp(y, i === 0 ? -0.36 : -0.48, -0.025),
         copyOut = ramp(y, 0.31, 0.69);
       const opacity = still ? 1 : copyIn * (1 - copyOut);
@@ -239,7 +237,7 @@ export function mount(root) {
         : "translateY(" +
           H *
             (Math.max(0, -y) * -0.68 +
-              Math.max(0, y - a.el.offsetHeight / H + 1) * 0.77) +
+              Math.max(0, y - a.height / H + 1) * 0.77) +
           "px)";
       a.copy.style.pointerEvents = opacity < 0.35 ? "none" : "auto";
       let v = still ? (y < -0.52 ? -1 : y > 0.7 ? 1 : 0) : y;
@@ -294,7 +292,7 @@ export function mount(root) {
       }
       if (playing && playing.a === a) {
         if (
-          Math.abs(scrollY - playing.scroll) > 15 ||
+          Math.abs(scroll - playing.scroll) > 15 ||
           still ||
           now - playing.at > 2100
         )
@@ -328,6 +326,16 @@ export function mount(root) {
     W = art.clientWidth;
     H = art.clientHeight;
     if (!W || !H) return;
+    // Sections have fixed viewport-based heights while animated. Batch all
+    // geometry reads before changing canvas sizes or writing per-frame styles.
+    if (!isCase) {
+      heroHeight = hero.offsetHeight;
+      scrollRange = Math.max(1, document.documentElement.scrollHeight - H);
+      for (const a of pages) {
+        a.top = a.el.offsetTop;
+        a.height = a.el.offsetHeight;
+      }
+    }
     U = Math.min(W, H);
     let d = Math.min(1.65, devicePixelRatio);
     if (sky) {
@@ -351,6 +359,7 @@ export function mount(root) {
 
   const sizing = new ResizeObserver(resize);
   sizing.observe(art);
+  if (!isCase) sizing.observe(root);
   events.signal.addEventListener("abort", () => sizing.disconnect());
   on(window, "resize", resize);
   on(document, "visibilitychange", () => {
