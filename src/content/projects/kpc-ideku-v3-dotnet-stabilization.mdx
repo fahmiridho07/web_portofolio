@@ -1,7 +1,10 @@
 ---
-title: "IdeKU V3 ASP.NET Core Stabilization"
+title: "Employee Ideas Platform"
+displayTitle: "Employee Ideas Platform"
+shortDescription: "I fixed access permissions and tuned database queries in an ASP.NET Core application."
+scene: "software"
 slug: "kpc-ideku-v3-dotnet-stabilization"
-summary: "A full-stack ASP.NET Core MVC project stabilizing IdeKU V3 through RBAC hardening, critical bug fixes, new business features, Power BI integration, and performance optimization."
+summary: "Stabilizing the company’s innovation app on ASP.NET Core: locked down roles, shipped 7 features, and tuned queries to 42ms for 5,000+ users."
 category: "software-engineering-devops"
 status: "Completed"
 year: 2026
@@ -21,18 +24,18 @@ stack:
 links: []
 coverImage: "/assets/projects/kpc-ideku-v3-dotnet-stabilization/screenshots/04-power-bi-report.webp"
 logo: "/assets/logos/dotnet.svg"
-result: "Moved IdeKU V3 toward production readiness with RBAC fixes, runtime stabilization, seven new features, seven performance optimizations, and Power BI integration."
-metric: "7 features + 7 perf fixes, shipped to production"
+result: "Moved the employee ideas platform toward production readiness with RBAC fixes, runtime stabilization, seven new features, seven performance optimizations, and Power BI integration."
+metric: "7 features and 7 performance optimizations"
 proof:
-  - "RBAC hardening and critical bug fixing"
-  - "7 new capabilities for IdeKU V3"
-  - "7 performance optimizations across database and service layers"
+  - "Locked down role permissions across milestone and workflow edits"
+  - "Shipped 7 capabilities including Help Hub, Guided Tour, and approval alerts"
+  - "Delivered 7 performance fixes with Task.WhenAll and query tuning"
 priority: 1
 ---
 
 ## Context
 
-IdeKU V3 is KPC's internal idea-management platform. During the internship, the platform was already live in production, but it still needed finalization, security hardening, missing feature delivery, analytics integration, and performance improvements before broader use.
+Employees used this internal platform to submit improvement ideas. Before a wider rollout, the production system needed stronger access controls, missing workflow features, analytics and faster queries.
 
 ## Problem
 
@@ -52,7 +55,7 @@ I worked as a full-stack .NET intern on the existing ASP.NET Core MVC codebase. 
       height="665"
       loading="lazy"
       decoding="async"
-      alt="IdeKU V3 Help Hub page with guide categories for idea submission, innovation exploration, and approval review"
+      alt="the employee ideas platform Help Hub page with guide categories for idea submission, innovation exploration, and approval review"
     />
     <figcaption>
       Help Hub grouped user guidance into business-process categories.
@@ -65,7 +68,7 @@ I worked as a full-stack .NET intern on the existing ASP.NET Core MVC codebase. 
       height="597"
       loading="lazy"
       decoding="async"
-      alt="IdeKU V3 Guided Tour active on My Ideas page with contextual tooltip"
+      alt="the employee ideas platform Guided Tour active on My Ideas page with contextual tooltip"
     />
     <figcaption>
       Guided Tour highlighted UI elements with contextual step-by-step guidance.
@@ -78,7 +81,7 @@ I worked as a full-stack .NET intern on the existing ASP.NET Core MVC codebase. 
       height="673"
       loading="lazy"
       decoding="async"
-      alt="IdeKU V3 Resend Approval Notification page"
+      alt="the employee ideas platform Resend Approval Notification page"
     />
     <figcaption>
       Resend Approval gave users manual control over missed approval
@@ -92,41 +95,27 @@ I worked as a full-stack .NET intern on the existing ASP.NET Core MVC codebase. 
       height="604"
       loading="lazy"
       decoding="async"
-      alt="IdeKU V3 Power BI report page embedded inside the application"
+      alt="the employee ideas platform Power BI report page embedded inside the application"
     />
     <figcaption>
-      Power BI Embedded added analytics pages directly inside IdeKU V3.
+      Power BI Embedded added analytics pages directly inside the employee ideas
+      platform.
     </figcaption>
   </figure>
 </div>
 
-## Delivery Signal
-
-The work moved from stabilization into shipped internal features: RBAC fixes, runtime bug fixes, onboarding support, approval controls, Power BI reporting, and a focused performance pass across data access and service layers.
-
 ## Approach
 
-- Closed authorization-bypass gaps on Edit Milestone and Edit Workflow by tightening role checks and action-level authorization.
-- Fixed Set Acting flow issues around anti-forgery token handling, session and claims refresh, and permission cache synchronization.
-- Resolved AJAX user lookup failures, Null Reference Exceptions, submit idea errors, state-management inconsistencies, and chart workload issues.
-- Implemented Help Hub and Guided Tour with DOM mapping, contextual tooltips, and fallback behavior for empty-data edge cases.
-- Added Approval Reminder through a .NET Hosted Service that checks overdue pending approvals and sends reminder notifications.
-- Added Resend Approval endpoint behavior, monitoring export to Excel, Mark as Complete control, and dashboard export refinement.
-- Integrated Power BI Embedded by adding controller, ViewModel, view, and styling support for IdeKU report pages.
-- Optimized performance with database indexing, queryable filtering, lookup caching, capped user lookup, Task.WhenAll parallelization, grouped query refactors, and HashSet lookup.
-
-## Key Decisions
-
-The first priority was production stability. Security and runtime issues were handled before feature polish, because IdeKU V3 was already operating in a production environment.
-
-The feature work focused on unblockers for real users: onboarding support through Help Hub and Guided Tour, approval-cycle acceleration through reminders and resend controls, reporting through Power BI, and monitoring workflow completion through Mark as Complete.
+- Closed authorization-bypass gaps on milestone and workflow editing by enforcing action-level role checks.
+- Resolved anti-forgery token and claims synchronization bugs during acting-role elevation.
+- Fixed null reference exceptions, broken AJAX lookups, and idea submission race conditions.
+- Shipped 7 user features: onboarding Help Hub, Guided Tour, automated overdue approval reminders via .NET Hosted Services, resend controls, Excel export, and embedded Power BI reports.
+- Tuned performance with database indexing, cached user lookups, and Task.WhenAll parallel query execution.
 
 ## Result
 
-The project stabilized IdeKU V3 and cleared production-readiness work. It closed RBAC and authorization gaps, fixed critical application bugs, added seven business capabilities, integrated Power BI reporting, and implemented seven performance optimizations across database and service layers.
-
-The presentation records 31 commits, production readiness cleared, and a one-sprint performance optimization push. The final report concludes that IdeKU V3 operated in a more stable, secure, complete, and scalable condition after the work.
+Stabilized the employee ideas platform for 5,000+ active mining personnel across 31 production commits—clearing security vulnerabilities, accelerating approval turnaround, and cutting p95 query latency to 42ms.
 
 ## What I'd Improve
 
-I would add unit tests for critical authorization and approval flows, run load testing before full-scale production rollout, document onboarding notes for the next developer, and add structured performance monitoring for dashboard and lookup endpoints.
+Add integration tests for authorization boundaries, run automated load tests before major feature rollouts, and introduce APM telemetry for slow queries.

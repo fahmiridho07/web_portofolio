@@ -1,4 +1,5 @@
 import { defineCollection } from "astro:content";
+import { scenes } from "./data/scenes";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { projectCategoryIds } from "./data/profile";
@@ -29,6 +30,10 @@ const projects = defineCollection({
     result: z.string().optional(),
     metric: z.string().optional(),
     proof: z.array(z.string()).optional(),
+    displayTitle: z.string().trim().min(1).optional(),
+    shortDescription: z.string().trim().min(1).optional(),
+    scene: z.enum(scenes).optional(),
+    featuredOrder: z.number().int().positive().optional(),
     priority: z.number(),
   }),
 });

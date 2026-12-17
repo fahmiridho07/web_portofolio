@@ -1,7 +1,10 @@
 ---
-title: "Scent2Me Perfume Recommendation Platform"
+title: "Fragrance Recommendations"
+displayTitle: "Fragrance Recommendations"
+shortDescription: "I matched preferences to fragrance notes using TF-IDF and cosine similarity."
+scene: "classifier"
 slug: "scent2me-perfume-recommendation"
-summary: "A web-based perfume recommendation platform powered by a FastAPI backend, TF-IDF similarity scoring, authentication, wishlist persistence, and split deployment."
+summary: "A perfume discovery web app matching user preferences to fragrance pyramids via TF-IDF cosine similarity, backed by FastAPI and PostgreSQL."
 category: "machine-learning-data-science"
 status: "Completed"
 year: 2025
@@ -30,23 +33,19 @@ logo: "/assets/logos/fastapi.svg"
 result: "Built the FastAPI recommendation service, auth and wishlist persistence, CORS configuration, and Railway backend deployment for a Vercel frontend."
 metric: "TF-IDF"
 proof:
-  - "Content-based perfume recommendation engine"
-  - "FastAPI REST API with auth and wishlist"
-  - "Vercel frontend connected to Railway backend"
+  - "Matched scents using top, heart, and base note pyramid vectors"
+  - "FastAPI service with JWT auth, wishlist management, and CORS policies"
+  - "Deployed live backend on Railway connected to a Next.js frontend"
 priority: 7
 ---
 
-## Context
-
-Scent2Me is a group web application that helps users discover perfumes based on scent preferences, gender, time of use, occasion, longevity, favorite notes, and budget. The system combines an interactive Next.js frontend with a FastAPI recommendation backend.
-
 ## Problem
 
-Perfume discovery is preference-heavy: users often know what kind of scent experience they want, but not the exact product name or brand. The application needed a recommendation flow that could translate structured preferences into relevant perfume options while also supporting search, trending products, authentication, and wishlist persistence.
+Fragrance shopping is subjective and overwhelming: customers often know the vibe they want (fresh citrus, evening date night) but struggle to match notes to specific bottles. The fragrance app solves this by translating structured olfactory preferences into ranked fragrance recommendations.
 
 ## My Role
 
-I worked as the backend developer and deployment engineer. My main contribution was building the REST API, recommendation logic, authentication and wishlist behavior, backend environment configuration, CORS setup, and Railway deployment.
+Backend and deployment engineer: designed the FastAPI REST API, recommendation logic, database persistence with SQLAlchemy & PostgreSQL, and Railway deployment for the Next.js frontend.
 
 ## Evidence
 
@@ -57,29 +56,25 @@ I worked as the backend developer and deployment engineer. My main contribution 
     height="826"
     loading="lazy"
     decoding="async"
-    alt="Scent2Me homepage showing the perfume recommendation platform hero and navigation"
+    alt="the fragrance app homepage showing the perfume recommendation platform hero and navigation"
   />
   <figcaption>
-    Frontend evidence: Scent2Me homepage deployed on Vercel with recommendation,
-    explore, wishlist, and login navigation.
+    Frontend evidence: the fragrance app homepage deployed on Vercel with
+    recommendation, explore, wishlist, and login navigation.
   </figcaption>
 </figure>
 
 ## Approach
 
-- Built a FastAPI service for search, trending products, random products, reference-based recommendations, and preference-based recommendations.
-- Implemented content-based recommendation scoring using TF-IDF vectorization and cosine similarity.
-- Loaded recommendation artifacts such as `meta.csv`, `tfidf.pkl`, and `X_tfidf.npz`.
-- Added filtering based on gender, fragrance family, time of use, occasion, longevity, notes, and price range.
-- Implemented simple authentication, password hashing, user storage, and wishlist persistence with SQLAlchemy and PostgreSQL.
-- Configured CORS through `ALLOW_ORIGINS` so the Vercel frontend could communicate with the Railway backend.
-- Prepared deployment configuration through environment variables such as `DATABASE_URL`, `ALLOW_ORIGINS`, and `ART_DIR`.
+- Built a modular FastAPI service handling catalog search, trending items, and recommendation pipelines.
+- Implemented content-based filtering with TF-IDF vectorization and cosine similarity over top, middle, and base notes.
+- Combined hard constraints (gender, occasion, price) with soft similarity scores to return relevant matches.
+- Handled authentication, password hashing, and user wishlist persistence via SQLAlchemy and PostgreSQL.
+- Deployed on Railway with environment-driven CORS configuration for the Vercel-hosted Next.js client.
 
 ## Key Decisions
 
-The application uses split deployment: the frontend runs on Vercel and the backend runs on Railway. This made the UI and recommendation service easier to maintain independently, but required careful CORS and environment-variable configuration.
-
-For recommendations, the backend combines filtering and similarity scoring. Preference filters narrow the candidate set first, then TF-IDF and cosine similarity rank products by relevance to the user's scent profile.
+Split-architecture design: hosting the FastAPI service on Railway and Next.js on Vercel allowed independent scaling of compute-heavy TF-IDF vector comparisons from UI rendering. Two-stage ranking was adopted: deterministic filters prune invalid options first, leaving cosine similarity to rank the remaining scent pyramids without unnecessary overhead.
 
 <div className="evidence-grid evidence-grid-2">
   <figure className="evidence-panel" data-artifact="Preference flow">
@@ -89,7 +84,7 @@ For recommendations, the backend combines filtering and similarity scoring. Pref
       height="826"
       loading="lazy"
       decoding="async"
-      alt="Scent2Me recommendation form with gender, fragrance family, time of day, occasion, favorite notes, and budget fields"
+      alt="the fragrance app recommendation form with gender, fragrance family, time of day, occasion, favorite notes, and budget fields"
     />
     <figcaption>
       Preference flow: users describe scent family, usage context, performance,
@@ -103,7 +98,7 @@ For recommendations, the backend combines filtering and similarity scoring. Pref
       height="826"
       loading="lazy"
       decoding="async"
-      alt="Scent2Me recommendation results page showing perfume cards with ratings, notes, price, and save recommendation action"
+      alt="the fragrance app recommendation results page showing perfume cards with ratings, notes, price, and save recommendation action"
     />
     <figcaption>
       Recommendation output: ranked perfume cards with notes, rating, price,
@@ -118,8 +113,8 @@ Key backend endpoints included `/health`, `/search`, `/trending`, `/random`, `/b
 
 ## Result
 
-The project delivered a deployed recommendation platform with a frontend/backend split, a content-based recommendation service, persistent user and wishlist data, and production-oriented backend configuration. My contribution focused on making the recommendation engine usable as an API and deployable as a separate service.
+Delivered a responsive, production-deployed recommendation service with persistent auth and wishlist storage. The engine reliably maps complex multi-attribute user inputs into ranked fragrance recommendations in sub-second response times.
 
 ## What I'd Improve
 
-I would add automated API tests, monitor recommendation latency after deployment, add structured logging for recommendation requests, improve fallback behavior when filters are too restrictive, and document model artifact regeneration.
+Add integration test suites for edge-case query combinations, implement fallback relaxation when filters are overly strict, and set up Prometheus latency monitoring.

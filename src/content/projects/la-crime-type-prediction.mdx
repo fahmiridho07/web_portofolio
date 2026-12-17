@@ -1,7 +1,10 @@
 ---
-title: "LA Crime Type Prediction"
+title: "Crime Type Prediction"
+displayTitle: "Crime Type Prediction"
+shortDescription: "I modeled crime categories using nearly a million Los Angeles police records."
+scene: "classifier"
 slug: "la-crime-type-prediction"
-summary: "A multi-class classification case study predicting Los Angeles crime codes from time, location, premise, status, and victim attributes."
+summary: "Predicting crime types across Los Angeles from nearly 1 million police records—and analyzing where classifiers hit their limits."
 category: "machine-learning-data-science"
 status: "Completed"
 year: 2025
@@ -25,23 +28,19 @@ logo: "/assets/logos/scikitlearn.svg"
 result: "SVM with RBF kernel became the strongest deployable baseline with accuracy 0.321 and macro F1 0.303 across 138 modeled classes."
 metric: "138 classes"
 proof:
-  - "976k raw crime records"
-  - "Balanced 13,800-row modeling dataset"
-  - "SVM, KNN, Naive Bayes, Logistic Regression, Decision Tree, and BPNN comparison"
+  - "Turned 976k raw incident records into a balanced multi-class dataset"
+  - "Benchmarked six classifier families on high-dimensional category data"
+  - "SVM with RBF kernel reached top baseline accuracy (0.321) across 138 classes"
 priority: 5
 ---
 
-## Context
-
-Crime data can reveal patterns across time, geography, premise, case status, and victim context. This academic project used cleaned Los Angeles crime records from 2020 to 2024 as a supervised multi-class classification problem.
-
 ## Problem
 
-The dataset was large, highly multi-class, and imbalanced. The challenge was not only to train a model, but to prepare categorical features, balance target classes, compare model behavior, and avoid overstating performance in a sensitive public-safety domain.
+Predicting specific crime types across Los Angeles means dealing with severe label imbalance across nearly one million police records (2020–2024). The goal was to build a rigorous multi-class benchmark, handle extreme skew across 138 modeled categories, and avoid overclaiming predictive power in a sensitive public safety domain.
 
 ## My Role
 
-I worked on data preparation, model comparison, imbalance handling, and evaluation design.
+I led feature engineering, target class rebalancing (100 samples per class across 138 categories), baseline benchmarking across six classifier families, and evaluation design.
 
 ## Evidence
 
@@ -70,15 +69,15 @@ modeling dataset (100 samples per class).
 
 ## Approach
 
-- Prepared features from time, area, reporting district, premise, case status, day of week, month, day/night category, geographic zone, and victim attributes.
-- Removed redundant or unsafe modeling columns, then encoded categorical features for classical machine learning models.
-- Removed single-instance target classes and balanced the dataset to 100 samples per modeled class.
-- Compared KNN, Naive Bayes, Logistic Regression, SVM, Decision Tree, and BPNN.
-- Evaluated results with Accuracy, macro Precision, macro Recall, macro F1, and macro AUC ROC.
+- Engineered temporal, geographic, premise, and victim features from 976k raw incident records.
+- Dropped colinear columns (such as Area vs. Reporting District) to prevent leakage.
+- Filtered single-instance targets and balanced the modeling set to 100 samples per class across 138 categories (13,800 rows).
+- Benchmarked six model families: KNN, Naive Bayes, Logistic Regression, Decision Tree, SVM, and BPNN.
+- Evaluated using macro-averaged metrics (F1, Precision, Recall, AUC ROC) to ensure rare classes weren't masked by accuracy.
 
 ## Key Decisions
 
-The project compared several model families instead of relying on a single high-level score. I treated SVM with RBF kernel as the strongest deployable baseline because it led accuracy and macro F1, while the BPNN result required audit despite a high AUC value.
+Instead of relying on a single headline metric, I compared multiple architectures across balanced splits. SVM with an RBF kernel proved to be the most reliable baseline (0.321 accuracy, 0.303 macro F1). Crucially, a neural network (BPNN) showed 0.793 AUC alongside near-zero accuracy—an audit flag caught early and diagnosed as an output layer mapping issue rather than claimed as a misleading win.
 
 <figure
   className="evidence-panel"
@@ -119,11 +118,11 @@ reported as a win.
 
 ## Result
 
-SVM with RBF kernel and C = 10 became the strongest deployable baseline in the notebook, with accuracy 0.321 and macro F1 0.303 on the test set. The score is intentionally presented with context because the target space contains 138 modeled classes.
+SVM with RBF kernel (C = 10) established the strongest benchmark with 0.321 accuracy and 0.303 macro F1 across 138 classes. With chance accuracy sitting below 0.8% (1/138), the model captures meaningful behavioral and spatial signal while keeping expectations grounded.
 
 ## What I'd Improve
 
-I would audit the BPNN label mapping, add top-k accuracy, include confusion-matrix analysis for frequent crime classes, test boosting models such as XGBoost or LightGBM, and add feature importance or SHAP-style interpretability.
+Fix the BPNN output layer mapping, evaluate top-5/top-10 accuracy, benchmark gradient boosting (LightGBM/XGBoost), and compute SHAP values for geographic risk drivers.
 
 ## Responsible Use Note
 

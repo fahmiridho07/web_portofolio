@@ -1,0 +1,535 @@
+import * as T from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+const pi = Math.PI,
+  { sin, cos } = Math,
+  clamp = (t) => Math.max(0, Math.min(1, t)),
+  mix = (x, y, t) => x + (y - x) * t,
+  ease = (t) => clamp(t) ** 2 * (3 - 2 * clamp(t)),
+  ramp = (t, a, b) => ease((t - a) / (b - a));
+export function studio() {
+  const scene = new T.Scene(),
+    cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+  cam.position.z = 80;
+  const cream = 0xffeed2,
+    white = 0xfff8e9,
+    coral = 0xf15422,
+    red = 0xc32e16,
+    lemon = 0xffbd32,
+    black = 0x302829,
+    blue = 0x497d90,
+    teal = 0x298579,
+    mint = 0xa1c997,
+    tan = 0xc28d57;
+  scene.add(new T.HemisphereLight(0xfffcf3, 0xffddbc, 1.64));
+  function light(x, y, z, intensity, hue) {
+    let l = new T.DirectionalLight(hue, intensity);
+    l.position.set(x, y, z);
+    scene.add(l);
+  }
+  light(-4, 8, 5, 2.12, 0xfff8ea);
+  light(4, 2, -5, 1.95, 0xffe6c6);
+  let materials = new Map(),
+    geos = new Map();
+  function mat(c) {
+    if (c.isMaterial) return c;
+    if (!materials.has(c))
+      materials.set(
+        c,
+        new T.MeshStandardMaterial({
+          color: c,
+          roughness: 0.52,
+          metalness: 0.06,
+        }),
+      );
+    return materials.get(c);
+  }
+  function group(p = scene, x = 0, y = 0, z = 0) {
+    let a = new T.Group();
+    a.position.set(x, y, z);
+    p.add(a);
+    return a;
+  }
+  function mesh(p, geo, c, x, y, z) {
+    const a = new T.Mesh(geo, mat(c));
+    a.position.set(x, y, z);
+    p.add(a);
+    return a;
+  }
+  function box(p, w, h, d, c, x = 0, y = 0, z = 0, r = 0.045) {
+    let key = [w, h, d, r].join();
+    if (!geos.has(key))
+      geos.set(
+        key,
+        r ? new RoundedBoxGeometry(w, h, d, 2, r) : new T.BoxGeometry(w, h, d),
+      );
+    return mesh(p, geos.get(key), c, x, y, z);
+  }
+  const sphere = new T.SphereGeometry(1, 24, 16);
+  function ball(p, r, c, x, y, z) {
+    let a = mesh(p, sphere, c, x, y, z);
+    a.scale.setScalar(r);
+    return a;
+  }
+  function drum(p, r, h, c, x, y, z) {
+    return mesh(p, new T.CylinderGeometry(r, r, h, 36), c, x, y, z);
+  }
+  function line(p, points, c, r) {
+    const path = new T.CatmullRomCurve3(points.map((a) => new T.Vector3(...a)));
+    const a = mesh(p, new T.TubeGeometry(path, 84, r, 8, false), c, 0, 0, 0);
+    a.path = path;
+    return a;
+  }
+  const shade = document.createElement("canvas");
+  shade.width = shade.height = 128;
+  const ctx = shade.getContext("2d"),
+    f = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  f.addColorStop(0, "#582608aa");
+  f.addColorStop(0.48, "#58260850");
+  f.addColorStop(1, "#58260800");
+  ctx.fillStyle = f;
+  ctx.fillRect(0, 0, 128, 128);
+  const tex = new T.CanvasTexture(shade);
+  function shadow(p, x, y, z, w, h, opacity = 0.42) {
+    let a = mesh(
+      p,
+      new T.PlaneGeometry(w, h),
+      new T.MeshBasicMaterial({
+        map: tex,
+        transparent: true,
+        opacity,
+        depthWrite: false,
+      }),
+      x,
+      y,
+      z,
+    );
+    a.rotation.x = -pi / 2;
+    return a;
+  }
+  function label(
+    p,
+    text,
+    x,
+    y,
+    z,
+    w,
+    h,
+    color = "#332824",
+    bg = "transparent",
+  ) {
+    let can = document.createElement("canvas");
+    can.width = 512;
+    can.height = 128;
+    let b = can.getContext("2d");
+    b.fillStyle = bg;
+    b.fillRect(0, 0, 512, 128);
+    b.fillStyle = color;
+    b.textAlign = "center";
+    b.font = "bold 88px Arial";
+    b.fillText(text, 256, 96, 496);
+    let t = new T.CanvasTexture(can);
+    t.colorSpace = T.SRGBColorSpace;
+    return mesh(
+      p,
+      new T.PlaneGeometry(w, h),
+      new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }),
+      x,
+      y,
+      z,
+    );
+  }
+  function computer(p) {
+    const head = group(p, 0, 0.42, 0);
+    box(head, 3.56, 2.62, 1.76, cream, 0, 0, 0, 0.27);
+    box(head, 3.25, 2.04, 0.24, tan, 0, 0.12, 0.79, 0.16);
+    box(head, 3.17, 1.99, 0.24, black, 0, 0.14, 0.85, 0.14);
+    box(head, 2.92, 1.75, 0.18, 0x213f43, 0, 0.14, 0.925, 0.1);
+    for (let i = 0; i < 6; i++)
+      box(head, 0.048, 0.18, 0.05, black, -1.33 + i * 0.1, -1.04, 0.882);
+    for (let j = 0; j < 3; j++)
+      ball(head, 0.072, [teal, lemon, coral][j], 0.95 + j * 0.18, -1.04, 0.874);
+    label(head, "RIDHO", 0, -1.04, 0.904, 0.48, 0.14);
+    box(p, 3.12, 0.32, 1.51, tan, 0, -0.99, 0, 0.13);
+    box(p, 3.27, 0.22, 1.72, cream, 0, -1.15, 0, 0.09);
+    const kb = group(p, 0, -1.14, 1.46);
+    box(kb, 3.09, 0.19, 1.03, cream, 0, 0, 0, 0.07);
+    for (let j = 0; j < 4; j++)
+      for (let i = 0; i < 12; i++) {
+        if (j == 3 && i > 2 && i < 9) continue;
+        box(
+          kb,
+          0.214,
+          0.105,
+          0.168,
+          (j === 0 && i === 0) || (i === 11 && j === 2)
+            ? coral
+            : j === 0 || i === 0
+              ? tan
+              : white,
+          (i - 5.5) * 0.242,
+          0.13,
+          (j - 1.5) * 0.22,
+          0.03,
+        );
+      }
+    box(kb, 1.41, 0.1, 0.16, white, 0, 0.13, 0.33);
+    const bars = [],
+      dots = [];
+    for (let i = 0; i < 10; i++) {
+      let a = box(
+        head,
+        0.176,
+        1,
+        0.032,
+        [coral, lemon, 0x77d6c0][i % 3],
+        -1.18 + 0.26 * i,
+        0,
+        1.024,
+        0.014,
+      );
+      bars.push(a);
+    }
+    for (let i = 0; i < 3; i++)
+      dots.push(
+        ball(
+          head,
+          0.04,
+          [coral, lemon, mint][i],
+          -1.26 + i * 0.13,
+          0.83,
+          1.027,
+        ),
+      );
+    box(head, 2.58, 0.015, 0.02, 0xceead8, 0, 0.682, 1.022, 0);
+    line(
+      p,
+      [
+        [1.35, -1.14, 0],
+        [2.28, -1.14, -0.5],
+        [2.42, -1.15, 0.33],
+        [2, -1.14, 0.98],
+      ],
+      black,
+      0.043,
+    );
+    const mouse = group(p, 2, -1.12, 1.36);
+    box(mouse, 0.58, 0.37, 0.8, coral, 0, 0.05, 0, 0.17);
+    box(mouse, 0.045, 0.1, 0.22, black, 0, 0.21, -0.13);
+    shadow(p, 0, -1.31, 0.55, 6, 4);
+    return (u) => {
+      head.position.y = 0.42 + (1 - ramp(u, 0, 0.56)) * 1.48;
+      head.rotation.y = (1 - ramp(u, 0, 0.58)) * 0.9;
+      kb.position.z = 1.46 + 1.35 * (1 - ramp(u, 0.08, 0.74));
+      kb.rotation.x = 0.12 + 0.42 * (1 - u);
+      bars.forEach((a, i) => {
+        const v = ramp(u, 0.22 + i * 0.042, 0.6 + i * 0.042),
+          h =
+            0.04 +
+            v * [0.25, 0.44, 0.64, 0.48, 0.68, 0.82, 0.67, 0.95, 0.87, 1.13][i];
+        a.scale.y = h;
+        a.position.y = -0.54 + h / 2;
+      });
+    };
+  }
+  function town(p) {
+    box(p, 4.35, 0.37, 3.9, 0xc88042, 0, -0.58, 0, 0.16);
+    box(p, 4.4, 0.24, 3.94, 0xc0d89e, 0, -0.38, 0, 0.12);
+    shadow(p, 0, -0.83, 0, 6.7, 5.9);
+    const houses = [],
+      trees = [];
+    for (let [x, z, h, c] of [
+      [-1.35, -1.2, 0.68, coral],
+      [-0.25, -1.18, 1.4, blue],
+      [0.89, -1.18, 0.86, lemon],
+      [1.43, 0.16, 1.12, red],
+      [-1.36, 0.39, 0.57, teal],
+      [0.06, 0.5, 0.83, coral],
+      [0.93, 1.27, 0.54, blue],
+    ]) {
+      let a = group(p, x, -0.25, z);
+      houses.push(a);
+      shadow(p, x + 0.12, -0.249, z + 0.03, 1.35, 1);
+      box(a, 0.64, h, 0.57, white, 0, h / 2, 0, 0.022);
+      let roof = mesh(a, new T.ConeGeometry(0.544, 0.42, 4), c, 0, h + 0.19, 0);
+      roof.rotation.y = pi / 4;
+      roof.scale.z = 0.91;
+      box(a, 0.15, 0.29, 0.03, c, 0, 0.145, 0.29);
+      for (let row = 0.38; row < h - 0.02; row += 0.27)
+        for (let i of [-0.17, 0.17]) {
+          box(a, 0.11, 0.14, 0.035, blue, i, row, 0.289, 0.01);
+          box(a, 0.035, 0.14, 0.11, blue, 0.32, row, i, 0.01);
+        }
+    }
+    for (let [x, z] of [
+      [-1.8, 1.3],
+      [-1.58, 1.55],
+      [1.7, -1.38],
+      [1.81, 1.18],
+      [-0.8, -1.56],
+      [0.64, 0.22],
+      [-0.65, 1.48],
+      [-1.9, -0.95],
+    ]) {
+      let a = group(p, x, -0.25, z);
+      trees.push(a);
+      drum(a, 0.048, 0.4, tan, 0, 0.2, 0);
+      ball(
+        a,
+        0.197,
+        trees.length % 2 ? 0x399474 : 0x6fa548,
+        0,
+        0.49,
+        0,
+      ).scale.y = 0.32;
+    }
+    const pts = [
+      [-1.92, -0.19, 1.06],
+      [-0.92, -0.19, 1.06],
+      [-0.72, -0.19, 0.7],
+      [-0.72, -0.19, -0.36],
+      [-0.26, -0.19, -0.53],
+      [0.73, -0.19, -0.54],
+      [0.81, -0.19, 0.4],
+      [1.16, -0.19, 0.74],
+      [1.96, -0.19, 0.69],
+    ];
+    line(p, pts, white, 0.115);
+    const route = line(
+      p,
+      pts.map(([x, y, z]) => [x, y + 0.095, z]),
+      coral,
+      0.044,
+    );
+    let car = group(p);
+    box(car, 0.34, 0.18, 0.22, red, 0, 0.1, 0);
+    box(car, 0.19, 0.12, 0.2, white, 0, 0.23, 0);
+    for (let x of [-0.095, 0.095])
+      for (let z of [-0.11, 0.11]) ball(car, 0.06, black, x, 0.06, z);
+    const marker = group(p, 1.93, 0, 0.69);
+    ball(marker, 0.24, coral, 0, 0.54, 0);
+    mesh(
+      marker,
+      new T.ConeGeometry(0.18, 0.36, 18),
+      coral,
+      0,
+      0.33,
+      0,
+    ).rotation.z = pi;
+    ball(marker, 0.09, white, 0.04, 0.55, 0.207);
+    return (u) => {
+      houses.forEach(
+        (a, i) =>
+          (a.scale.y = 0.02 + 0.98 * ramp(u, i * 0.036, 0.38 + i * 0.036)),
+      );
+      trees.forEach((a, i) =>
+        a.scale.setScalar(
+          0.01 + 0.99 * ramp(u, i * 0.04 + 0.12, i * 0.04 + 0.52),
+        ),
+      );
+      let k = ramp(u, 0.12, 1);
+      route.geometry.setDrawRange(0, Math.floor(k * 84) * 48);
+      car.position.copy(route.path.getPointAt(k));
+      let d = route.path.getTangentAt(k);
+      car.rotation.y = -Math.atan2(d.z, d.x);
+      marker.scale.setScalar(0.01 + 0.99 * ramp(u, 0.71, 0.99));
+    };
+  }
+  function machine(p) {
+    box(p, 3.85, 0.36, 2.72, 0xd5a276, 0, -1.14, 0, 0.18);
+    box(p, 3.8, 1.72, 2.3, cream, 0, -0.24, -0.2, 0.29);
+    box(p, 3.49, 0.51, 2.1, coral, 0, 0.54, -0.23, 0.18);
+    box(p, 3.15, 0.21, 1.92, red, 0, 0.84, -0.21, 0.095);
+    let top = group(p, 0, 0.8, -0.56);
+    top.rotation.x = -0.28;
+    box(top, 2.5, 1.32, 0.09, tan, 0, 0.6, -0.13);
+    const sheet = group(top);
+    box(sheet, 2.27, 1.61, 0.03, white, 0, 0.85, 0);
+    for (let i = 0; i < 5; i++)
+      box(
+        sheet,
+        i === 0 ? 0.71 : 1.73,
+        0.058,
+        0.022,
+        i === 0 ? coral : tan,
+        i === 0 ? -0.5 : 0,
+        1.36 - i * 0.19,
+        0.024,
+        0,
+      );
+    box(p, 3.23, 0.44, 0.2, black, 0, -0.34, 0.916, 0.09);
+    box(p, 3.28, 0.18, 1.4, tan, 0, -0.68, 1.24, 0.055);
+    for (let j = 0; j < 3; j++)
+      ball(p, 0.086, [teal, lemon, coral][j], 0.88 + 0.2 * j, 0.08, 0.94);
+    label(p, "OK", -1.13, 0.076, 0.966, 0.48, 0.16);
+    const page = group(p, 0, -0.38, 1);
+    page.rotation.x = 0.14;
+    box(page, 2.68, 0.04, 1.9, white, 0, 0, 0.9, 0.02);
+    for (let j = 0; j < 4; j++)
+      box(page, 1.15, 0.026, 0.065, tan, -0.47, 0.03, 0.45 + 0.23 * j, 0);
+    const seal = group(page, 0.72, 0.035, 1.08);
+    drum(seal, 0.34, 0.04, teal, 0, 0, 0);
+    line(
+      seal,
+      [
+        [-0.16, 0.03, 0],
+        [-0.05, 0.03, 0.1],
+        [0.15, 0.03, -0.115],
+      ],
+      white,
+      0.033,
+    );
+    shadow(p, 0, -1.36, 0.4, 6, 5);
+    return (u) => {
+      sheet.scale.y = 1 - 0.85 * ramp(u, 0.1, 0.66);
+      page.scale.z = 0.02 + 0.98 * ramp(u, 0.28, 0.86);
+      let t = ramp(u, 0.75, 0.96);
+      seal.scale.setScalar(0.001 + t + 0.18 * sin(t * pi));
+      p.position.y = 0.04 * sin(u * 7);
+    };
+  }
+  function mail(p) {
+    let a = group(p);
+    box(a, 4, 2.45, 0.27, cream, 0, 0, 0, 0.13);
+    for (let dir of [-1, 1])
+      line(
+        a,
+        [
+          [1.91 * dir, 1.07, 0.16],
+          [dir, 0.32, 0.16],
+          [0, -0.28, 0.16],
+        ],
+        tan,
+        0.023,
+      );
+    let stamp = drum(a, 0.47, 0.14, red, 0, -0.18, 0.25);
+    stamp.rotation.x = pi / 2;
+    for (let i = 0; i < 5; i++)
+      box(a, 0.56, 0.048, 0.03, cream, 0, -0.18, 0.342, 0.012).rotation.z =
+        (i * pi) / 5;
+    shadow(p, 0, -1.6, 0, 5, 3);
+    return (u) => {
+      a.rotation.z = mix(-0.58, 0.13, u);
+      a.position.y = 0.32 * sin(u * pi);
+    };
+  }
+  function software(p) {
+    const layers = [];
+    for (let i = 0; i < 3; i++) {
+      let a = group(p);
+      layers.push(a);
+      box(a, 3.65, 0.25, 2.65, [blue, coral, cream][i], 0, 0, 0, 0.12);
+      if (i === 2) {
+        box(a, 3.18, 0.06, 2.2, black, 0, 0.14, 0);
+        for (let j = 0; j < 3; j++) {
+          ball(a, 0.07, [coral, lemon, mint][j], -1.32 + j * 0.23, 0.2, -0.86);
+          box(
+            a,
+            0.65,
+            0.12,
+            0.85,
+            [teal, lemon, coral][j],
+            -0.99 + j,
+            0.19,
+            0.18,
+          );
+          box(a, 0.64, 0.08, 0.09, white, -0.99 + j, 0.18, 0.83);
+        }
+      } else
+        for (let j = 0; j < 7; j++)
+          drum(a, 0.1, 0.45, tan, -1.45 + j * 0.48, 0.24, 0.99);
+    }
+    shadow(p, 0, -1.32, 0, 6, 5);
+    return (u) =>
+      layers.forEach((a, i) => {
+        let t = ramp(u, i * 0.16, 0.64 + i * 0.16);
+        a.position.y = (i - 1) * 0.93 + (1 - t) * 1.25;
+        a.rotation.y = (1 - t) * 1.8;
+      });
+  }
+  function classifier(p) {
+    box(p, 4, 0.26, 2.68, cream, 0, -1.06, 0, 0.1);
+    let balls = [];
+    for (let j = 0; j < 3; j++) {
+      const x = (j - 1) * 1.22;
+      box(p, 1.1, 0.52, 2, [teal, coral, lemon][j], x, -0.68, 0, 0.15);
+      for (let i = 0; i < 6; i++) {
+        let b = ball(p, 0.241, [mint, red, lemon][j], x, 0, 0);
+        balls.push({ b, x, j, i });
+      }
+    }
+    shadow(p, 0, -1.24, 0, 6, 5);
+    return (u) => {
+      for (const { b, x, j, i } of balls) {
+        let t = ramp(u, 0.05 * (i + j), 0.63 + 0.05 * (i + j));
+        b.position.set(
+          mix(sin(i + j * 6) * 1.62, x + ((i % 2) - 0.5) * 0.51, t),
+          mix(1.2 + 0.64 * cos(i * 3 + j), -0.22, t) + 0.7 * sin(pi * t),
+          mix(cos(i + j * 6), 0.53 * (Math.floor(i / 2) - 1), t),
+        );
+      }
+    };
+  }
+  function pipeline(p) {
+    const paths = [];
+    for (let j = 0; j < 3; j++) {
+      let x = (j - 1) * 1.5;
+      for (let i = 0; i < 3; i++)
+        drum(p, 0.57, 0.43, [blue, teal, coral][j], x, i * 0.46 - 0.72, 0);
+      drum(p, 0.52, 0.05, cream, x, 0.44, 0);
+      if (j < 2) {
+        let pipe = line(
+          p,
+          [
+            [x, 0.47, 0],
+            [x, 1.1, 0],
+            [x + 0.75, 1.43, 0],
+            [x + 1.5, 1.1, 0],
+            [x + 1.5, 0.47, 0],
+          ],
+          tan,
+          0.067,
+        );
+        paths.push({ pipe, packet: ball(p, 0.19, lemon, x, 0.5, 0) });
+      }
+    }
+    shadow(p, 0, -1, 0, 6, 3);
+    return (u) =>
+      paths.forEach(({ pipe, packet }, i) =>
+        packet.position.copy(
+          pipe.path.getPointAt(ramp(u, i * 0.42, 0.58 + i * 0.42)),
+        ),
+      );
+  }
+  const catalog = {
+    computer,
+    town,
+    machine,
+    software,
+    classifier,
+    pipeline,
+    mail,
+  };
+  function create(kind) {
+    const mount = group(),
+      body = group(mount);
+    return { mount, animate: catalog[kind](body) };
+  }
+  function release() {
+    const resources = new Set([
+      ...materials.values(),
+      ...geos.values(),
+      sphere,
+      tex,
+    ]);
+    scene.traverse((obj) => {
+      if (obj.isMesh) {
+        resources.add(obj.geometry);
+        resources.add(obj.material);
+        if (obj.material.map) resources.add(obj.material.map);
+      }
+    });
+    for (const resource of resources) resource.dispose();
+    scene.clear();
+  }
+  return { scene, cam, create, release };
+}

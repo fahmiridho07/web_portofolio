@@ -1,11 +1,14 @@
 ---
-title: "Fraud Detection ML Pipeline (Undergraduate Thesis)"
+title: "Payment Fraud Detection"
+displayTitle: "Payment Fraud Detection"
+shortDescription: "I tested ways to detect rare fraudulent payments using an autoencoder and LightGBM."
+scene: "classifier"
 slug: "fraud-detection-ml-pipeline"
-summary: "A research pipeline that uses an Autoencoder to generate fraud training examples, then LightGBM to score payments. Try recorded cases and explore the detection threshold."
+summary: "Using an Autoencoder to generate synthetic fraud and LightGBM to score payments—with an interactive threshold explorer."
 category: "machine-learning-data-science"
 status: "Completed"
 year: 2026
-role: "Sole author, undergraduate thesis at ITS"
+role: "ML Researcher (Thesis)"
 stack:
   - Python
   - TensorFlow
@@ -25,9 +28,9 @@ logo: "/assets/logos/scikitlearn.svg"
 result: "The active experiment reaches 0.856187 test PR-AUC, catching 3,048 of 4,132 frauds at the validation-selected threshold of 0.16."
 metric: "0.856 PR-AUC · 73.8% recall @ 89.9% precision"
 proof:
-  - "0.856187 test PR-AUC, compared with 0.854378 for tuned LightGBM"
-  - "Autoencoder generates training examples; LightGBM scores payments at inference"
-  - "Threshold selected on validation; 118,108 held-out test transactions replayed in the demo"
+  - "Reaches 0.856187 test PR-AUC, outperforming tuned LightGBM (0.854378)"
+  - "Autoencoder synthesizes training examples; LightGBM scores live payments"
+  - "Threshold locked on validation and tested across 118,108 held-out payments"
 priority: 0
 ---
 
@@ -147,13 +150,9 @@ The submitted paper figures below report an earlier experiment: approximately 0.
 <details>
 <summary>Read the earlier paper version and its original figures</summary>
 
-## Context
-
-This is my undergraduate thesis at Institut Teknologi Sepuluh Nopember (ITS): fraud detection on the [IEEE-CIS Fraud Detection dataset](https://www.kaggle.com/c/ieee-fraud-detection) (Kaggle, Vesta Corporation), featuring 590,540 e-commerce transactions, 3.5% fraud (20,663 fraud vs. 569,877 legitimate). The proposed method combines an Autoencoder with LightGBM under Bayesian Optimization; the interesting part is that the Autoencoder's _role_ in that pipeline changed once I diagnosed why the original design wasn't working.
-
 ## Problem
 
-At 3.5% fraud, a classifier optimized for accuracy is close to useless, because predicting "not fraud" every time already scores 96.5%. The real work is in the representation of the minority class, a fair evaluation protocol under stratified 60/20/20 splitting, and a tuning budget that can't afford grid search.
+With fraud accounting for only 3.5% of 590,540 IEEE-CIS transactions, naive accuracy is meaningless (a model predicting "legitimate" every time achieves 96.5%). The challenge lies in learning robust representations for the tiny fraud minority without feature leakage, establishing strict stratified splits, and tuning hyperparameters efficiently under compute limits.
 
 ## Approach
 

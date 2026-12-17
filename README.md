@@ -4,32 +4,24 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-16181d?style=flat-square&logo=typescript&logoColor=white)
 ![Zero JS Frameworks](https://img.shields.io/badge/Client_Runtime-Vanilla-c92e3e?style=flat-square)
 
-Personal portfolio of **Achmad Fahmi Ainur Ridho**: full-stack .NET engineer going deep into machine learning. Software engineering and AI/ML case studies, from production ASP.NET Core work to a fraud detection ML pipeline.
+Personal portfolio of **Achmad Fahmi Ainur Ridho**, a Data Engineer building software and data systems.
 
-Live at **[fahmiridho.me](https://fahmiridho.me)**.
+[Live portfolio](https://fahmiridho.me)
 
-## The design system: "The Anomaly"
+## Little Worlds
 
-The identity is drawn from my fraud detection thesis: everything ordered and neutral, one point flagged. Two inks only.
+Warm paper, ink, orange, Fraunces and Inter frame a portrait and a series of miniature project scenes. Native scroll takes the computer from the hero into a dashboard, follows a route through town and sends a letter through a printer. The envelope closes the story. Keep text, navigation and links in HTML so they work independently of the artwork.
 
-| Role    | Value                   | Job                                                                |
-| ------- | ----------------------- | ------------------------------------------------------------------ |
-| Paper   | `#f7f7f6`               | Neutral stage, with a subtle SVG grain overlay                     |
-| Ink     | `#16181d` + muted steps | All content, all structure                                         |
-| Carmine | `#c92e3e`               | The single accent: anomaly marks, and anything the visitor touches |
+- Astro renders the complete page with WebP posters. On supported devices, Motion.astro loads Three.js at the first homepage interaction, on a deep link or when a case opens. Reduced motion, data saving, low memory and unavailable WebGL retain the static artwork.
+- The studio in `src/lib/miniatures/studio.js` builds meshes. The engine maps scroll position to reversible poses, plays case intros and releases resources on Astro navigation. Avoid continuous rendering and scroll interception.
+- Keep global type and motion layout in `src/styles/global.css` and route styles and static fallbacks in `src/styles/portfolio.css`.
 
-The rule is semantic, not decorative: at rest the page is neutral and ordered; whatever matters or reacts gets the single red accent. The motif stays quiet — a carmine period in the wordmark, a hand-drawn underline on the hero's key word, one flagged row in the project list, a results ticker of real numbers, and a 404 page where the missing page is the outlier. Hover states follow the interface-guidelines school: instant contrast (background tint, color), no decorative movement.
+## Add a project
 
-Typography: **Fraunces** (variable, serif) carries the voice, **Inter** the UI, system mono the metadata. Structure comes from hairline rules and whitespace, not cards or shadows.
-
-## Engineering decisions
-
-- **Static-first, zero framework runtime.** Astro 6 static output; the only client JavaScript is a few small vanilla scripts (reveal fallback, cursor-following project preview, category filter, reading progress).
-- **CSS scroll-driven animations with graceful fallback.** Reveals run on native `animation-timeline: view()` where supported, fall back to an IntersectionObserver, and stay visible with no JavaScript at all (`@media (scripting: none)` + `<noscript>`).
-- **Motion discipline.** Opacity and transform only, `prefers-reduced-motion` honored everywhere, no scroll hijacking, one `backdrop-filter` on the whole site (the sticky header).
-- **Content as data.** Projects are MDX in a typed content collection; ordering and evidence figures are frontmatter, with optional explicit `updatedAt` dates for sitemap metadata. Content and built-route integrity checks run as part of validation. SEO (OpenGraph, JSON-LD Person/CreativeWork/Breadcrumb, sitemap) is generated per page.
-- **Evidence is real.** Every image in a case study's evidence panels must be a genuine artifact: a screenshot, a notebook/tool export, or a page from a real document. Hand-made visuals are allowed only as covers or diagrams, must not imitate the look of a chart, dashboard, or screenshot, and are captioned as diagrams — never as evidence.
-- **View transitions** via Astro's ClientRouter with a persistent header and footer.
+1. Copy `docs/project-template.mdx` into `src/content/projects/`. Use a unique slug and a category from `src/data/profile.ts`. Check public wording and evidence before publishing.
+2. Optionally supply `displayTitle` and `shortDescription`. Full title and summary are the defaults.
+3. Omit `scene` for the category default or choose `computer`, `town`, `machine`, `software`, `classifier` or `pipeline`. Data engineering defaults to pipeline. New scene families need a studio factory, a registry entry and a matching WebP under `public/miniatures/`.
+4. Set a unique positive `featuredOrder` for a homepage chapter. The first two also appear in the hero. Omit the field for archive-only projects. Test filtered Back navigation, mobile, keyboard and reduced motion after running validation.
 
 ## Stack
 
@@ -42,15 +34,16 @@ sharp for the image pipeline · Cloudflare Pages
 ## Routes
 
 ```txt
-/                   Hero, selected work, background, contact
+/                   Hero, selected work, contact
 /projects/          Filterable archive of all case studies
-/projects/[slug]/   Case study pages (numbered sections, evidence panels, reading progress)
-/404                The page that is an outlier
+/projects/[slug]/   Case study, evidence and related work
+/404                Missing page recovery
+/mypdf/             Local PDF tools
 ```
 
 ## Interactive demos
 
-The Fraud Detection project links directly to [the interactive playground](https://demo.fahmiridho.me/fraud-detection/) and [its research notes](https://demo.fahmiridho.me/fraud-detection/research/). Demo URLs are optional project frontmatter; other projects retain their existing actions. The global Demos link opens the demo directory.
+The Fraud Detection project links directly to [the interactive playground](https://demo.fahmiridho.me/fraud-detection/) and [its research notes](https://demo.fahmiridho.me/fraud-detection/research/). Demo URLs are optional project frontmatter; other projects retain their existing actions.
 
 Active Fraud Detection figures come from a source-hashed research summary in `src/data/fraud-research.json`, shared with the demo at build time. `npm run research:check` verifies its checksum and the case-study metadata. Regenerate it with the demo repository exporter when research artifacts change. Earlier paper evidence is preserved in a labelled archive inside the case study.
 
@@ -65,5 +58,5 @@ npm run format     # prettier
 
 ## Author
 
-**Achmad Fahmi Ainur Ridho** — Information Systems, Institut Teknologi Sepuluh Nopember (ITS)
+**Achmad Fahmi Ainur Ridho** — Data Engineer
 [LinkedIn](https://id.linkedin.com/in/fahmiridho) · [GitHub](https://github.com/fahmiridho07)

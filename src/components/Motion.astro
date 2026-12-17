@@ -1,0 +1,63 @@
+<script>
+  import { initOnPageLoad } from "@lib/page-script";
+  initOnPageLoad(() => {
+    const root = document.querySelector<HTMLElement>("[data-motion]");
+    if (!root) return;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const device = navigator as Navigator & {
+      connection?: { saveData?: boolean };
+      deviceMemory?: number;
+    };
+    let stop: (() => void) | undefined;
+    let generation = 0;
+    async function start() {
+      const key = ++generation;
+      stop?.();
+      stop = undefined;
+      if (
+        !root ||
+        reduced.matches ||
+        device.connection?.saveData ||
+        (device.deviceMemory ?? 8) <= 2 ||
+        !window.WebGL2RenderingContext
+      )
+        return;
+      try {
+        const { mount } = await import("../lib/miniatures/engine.js");
+        if (key !== generation || !root.isConnected) return;
+        stop = mount(root);
+      } catch (error) {
+        console.warn("Using static project artwork", error);
+      }
+    }
+    // Visitors who only read the headline never need a WebGL context.
+    const intent = new AbortController();
+    const activate = () => {
+      intent.abort();
+      void start();
+    };
+    if (root.dataset.motion === "case" || location.hash || scrollY > 0)
+      activate();
+    else
+      for (const event of [
+        "pointermove",
+        "pointerdown",
+        "touchstart",
+        "keydown",
+        "wheel",
+        "scroll",
+      ]) {
+        window.addEventListener(event, activate, {
+          signal: intent.signal,
+          passive: true,
+        });
+      }
+    reduced.addEventListener("change", start);
+    return () => {
+      generation++;
+      intent.abort();
+      reduced.removeEventListener("change", start);
+      stop?.();
+    };
+  });
+</script>

@@ -19,18 +19,38 @@ expectFile("projects/index.html", "project archive");
 expectFile("404.html", "404 page");
 expectFile("sitemap.xml", "sitemap");
 
+const featured = [];
+const archive = readFileSync(join(distDir, "projects/index.html"), "utf8");
 for (const filename of readdirSync(projectsDir).filter((name) =>
   name.endsWith(".mdx"),
 )) {
   const source = readFileSync(join(projectsDir, filename), "utf8");
   const slug = source.match(/^slug:\s*["']([^"']+)["']/m)?.[1];
   if (slug) {
+    const order = source.match(/^featuredOrder:\s*(\d+)/m)?.[1];
+    if (order) featured.push([Number(order), slug]);
+    if (!archive.includes("/projects/" + slug + "/"))
+      errors.push("Missing archive entry " + slug);
+    const page = join(distDir, "projects", slug, "index.html");
+    if (existsSync(page)) {
+      const html = readFileSync(page, "utf8");
+      const scene = html.match(/data-scene="([a-z]+)"/)?.[1];
+      if (!scene || !html.includes("/miniatures/" + scene + ".webp"))
+        errors.push("Missing scene or poster for " + slug);
+      else expectFile("miniatures/" + scene + ".webp", slug + " poster");
+    }
     expectFile(`projects/${slug}/index.html`, `project page '${slug}'`);
   }
 }
 
 const homepage = readFileSync(join(distDir, "index.html"), "utf8");
 const sitemap = readFileSync(join(distDir, "sitemap.xml"), "utf8");
+let last = -1;
+for (const [, slug] of featured.sort(([a], [b]) => a - b)) {
+  const pos = homepage.indexOf("/projects/" + slug + "/");
+  if (pos <= last) errors.push("Missing or misplaced homepage chapter " + slug);
+  last = pos;
+}
 if (!homepage.includes('<link rel="canonical"')) {
   errors.push("homepage is missing a canonical link");
 }

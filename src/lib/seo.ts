@@ -1,10 +1,9 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { education, profile } from "@data/profile";
+import { profile } from "@data/profile";
 import { defaultOg, personEntity } from "@data/seo";
 
 const resumePdfPath = path.join(process.cwd(), "public", "resume.pdf");
-const ITS_URL = "https://www.its.ac.id";
 
 type JsonLd = Record<string, unknown>;
 
@@ -30,11 +29,6 @@ export function getPersonSchema(site: string): JsonLd {
     address: {
       "@type": "PostalAddress",
       addressCountry: profile.location,
-    },
-    alumniOf: {
-      "@type": "EducationalOrganization",
-      name: education.institution,
-      url: ITS_URL,
     },
     sameAs: profile.links
       .map((link) => link.href)

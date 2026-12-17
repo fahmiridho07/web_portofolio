@@ -33,6 +33,21 @@ const categories = new Set(
     (match) => match[1],
   ),
 );
+const orders = new Set();
+const sceneList = readFileSync(
+  join(root, "src", "data", "scenes.ts"),
+  "utf8",
+).match(/export const scenes = \[([\s\S]*?)\] as const/);
+const scenes = new Set(
+  Array.from(
+    sceneList?.[1].matchAll(/["']([^"']+)["']/g) ?? [],
+    (match) => match[1],
+  ),
+);
+for (const name of [...scenes, "mail"]) {
+  if (!existsSync(join(publicDir, "miniatures", name + ".webp")))
+    errors.push("Missing miniature for " + name);
+}
 const seenSlugs = new Map();
 const referencedAssets = new Map();
 
@@ -113,6 +128,14 @@ for (const filename of projects) {
     addError(file, `year must be a four-digit number, received '${year}'`);
   }
 
+  const scene = fieldValue(frontmatter, "scene");
+  if (scene && !scenes.has(scene)) addError(file, "Unknown scene " + scene);
+  const order = fieldValue(frontmatter, "featuredOrder");
+  if (order !== undefined) {
+    if (!/^[1-9]\d*$/.test(order) || orders.has(Number(order)))
+      addError(file, "featuredOrder must be a unique positive integer");
+    orders.add(Number(order));
+  }
   const priority = fieldValue(frontmatter, "priority");
   if (priority && !/^\d+(\.\d+)?$/.test(priority)) {
     addError(file, `priority must be numeric, received '${priority}'`);

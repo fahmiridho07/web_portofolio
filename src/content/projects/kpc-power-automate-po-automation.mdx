@@ -1,7 +1,11 @@
 ---
-title: "KPC Operational Supervisor Appointment Automation"
+title: "Supervisor Appointment Automation"
+displayTitle: "Supervisor Appointment Automation"
+shortDescription: "I automated supervisor appointment requests, from document checks to signed letters and delivery."
+scene: "machine"
+featuredOrder: 3
 slug: "kpc-power-automate-po-automation"
-summary: "A Microsoft Power Automate workflow digitizing Contract Mining Division operational supervisor appointment requests from external intake to B-Simpel document distribution."
+summary: "Automating supervisor appointment requests—from contractor intake and safety verification to digital signing and document routing."
 category: "software-engineering-devops"
 status: "Completed"
 year: 2026
@@ -14,24 +18,23 @@ stack:
   - Adaptive Cards
   - Word Template
   - Microsoft 365
-  - B-Simpel
+  - the distribution system
   - Process Automation
 links: []
 coverImage: "/assets/projects/kpc-power-automate-po-automation/screenshots/02-sharepoint-list-po-database.webp"
 logo: "/assets/logos/powerautomate.svg"
-result: "Replaced manual Safety CMD coordination with digital intake, document checks, status tracking, automated notifications, generated letters, and B-Simpel distribution across three user tests."
+result: "Replaced manual Safety CMD coordination with digital intake, document checks, status tracking, automated notifications, generated letters, and the distribution system distribution across three user tests."
 metric: "3 user tests"
 proof:
-  - "External-friendly Forms and OneDrive intake"
-  - "Power Automate intake and approval flows"
-  - "SharePoint List request database and status tracking"
-  - "Power Automate routing to B-Simpel"
+  - "Intake via Microsoft Forms and OneDrive file requests without contractor logins"
+  - "Automated multi-stage approvals using Power Automate and Adaptive Cards"
+  - "Centralized requests in SharePoint with automatic delivery to the distribution system"
 priority: 2
 ---
 
 ## Context
 
-This internship project focused on the Contract Mining Division process for appointing Pengawas Operasional (PO), or operational supervisors. The process involved internal KPC personnel and external contractors, with document collection, HSE verification, approval, and official appointment letter distribution.
+The mining division needed a way to appoint Pengawas Operasional (PO), or operational supervisors. The process involved company personnel and external contractors, with document collection, HSE verification, approval, and official appointment letter distribution.
 
 ## Problem
 
@@ -50,7 +53,7 @@ I designed and implemented the workflow automation, translated the manual proces
     height="466"
     loading="lazy"
     decoding="async"
-    alt="Microsoft Forms page for Pengajuan Personil Pengawas Operasional at PT Kaltim Prima Coal"
+    alt="Microsoft Forms page for Pengajuan Personil Pengawas Operasional at the mining company"
   />
   <figcaption>
     Microsoft Forms became the request entry point for internal personnel and
@@ -81,12 +84,12 @@ I designed and implemented the workflow automation, translated the manual proces
       height="785"
       loading="lazy"
       decoding="async"
-      alt="Power Automate approval flow for HSE validation, Word template generation, PDF conversion, B-Simpel routing, and email notification"
+      alt="Power Automate approval flow for HSE validation, Word template generation, PDF conversion, the distribution system routing, and email notification"
     />
     <figcaption>
       The approval branch handled HSE decisions, generated Word/PDF appointment
-      documents, updated final status, routed approved folders to B-Simpel, and
-      sent confirmation email.
+      documents, updated final status, routed approved folders to the
+      distribution system, and sent confirmation email.
     </figcaption>
   </figure>
 </div>
@@ -113,47 +116,28 @@ I designed and implemented the workflow automation, translated the manual proces
       height="525"
       loading="lazy"
       decoding="async"
-      alt="B-Simpel SharePoint portal showing distributed operational supervisor appointment document and five attachments"
+      alt="the distribution system SharePoint portal showing distributed operational supervisor appointment document and five attachments"
     />
     <figcaption>
-      Approved document folders were routed into B-Simpel with the appointment
-      letter and required attachments.
+      Approved document folders were routed into the distribution system with
+      the appointment letter and required attachments.
     </figcaption>
   </figure>
 </div>
 
-## Validation
-
-The workflow was tested with Safety CMD, refined after stakeholder feedback, and validated again with IT KPC for B-Simpel document distribution.
-
-## Source Evidence
-
-- Presentation deck: slides 5-8 document the Power Automate project scope, architecture, implementation flow, and B-Simpel result.
-- Internship report: sections 5.1.1-5.1.4 document the Microsoft Forms intake, OneDrive Request Files upload model, SharePoint List database, Power Automate flow logic, HSE approval branch, and B-Simpel distribution.
-- User testing record: three test rounds were documented, ending with CMD sign-off and IT KPC validation for B-Simpel integration.
-
 ## Approach
 
-- Used Microsoft Forms as the request form because it could support external contractor access better than tenant-only app flows.
-- Added OneDrive Request Files as a separate upload channel for supporting documents.
-- Designed a SharePoint List schema for applicant identity, employment status, certificate data, approval status, and document links.
-- Built the first Power Automate flow for form response intake, request item creation, document matching, ZIP extraction, share-link generation, and invalid-submission handling.
-- Built the second Power Automate flow for HSE validation, Adaptive Card notification, SharePoint status update, Word template population, PDF generation, folder movement, and confirmation email.
-- Routed approved document folders to B-Simpel, KPC's SharePoint-based internal e-signature portal.
-- Iterated the flow through three user tests with Safety CMD, CMD sign-off, and IT validation.
-
-## Key Decisions
-
-The project used Microsoft Forms and OneDrive Request Files because the intake needed to work for both internal employees and contractors. SharePoint List became the operational request database, while Power Automate handled workflow orchestration and B-Simpel routing.
-
-The workflow also included explicit false-case handling. If documents were missing, the system sent rejection email, updated status, removed the incomplete SharePoint item, and terminated the flow before HSE validation.
+- Configured Microsoft Forms for request intake, enabling external contractors to submit applications without corporate tenant accounts.
+- Used OneDrive Request Files for supporting certificates and identity documents.
+- Designed a central SharePoint List database to track application status, certificates, and approval records.
+- Built intake flows in Power Automate: matching attachments, extracting ZIP archives, and rejecting invalid submissions automatically.
+- Built HSE approval flows using Adaptive Cards to notify safety officers and generate Word/PDF appointment letters upon sign-off.
+- Routed final approved bundles directly into the distribution system, the company’s internal e-signature portal.
 
 ## Result
 
-The project digitized the PO appointment flow from form submission to document distribution. It introduced digital intake, structured status tracking, automated document verification, HSE validation notifications, generated appointment documents, and B-Simpel routing.
-
-The workflow was validated through three user tests: initial Safety CMD feedback, CMD sign-off after improvements, and IT KPC validation for B-Simpel integration.
+Digitized the operational supervisor appointment lifecycle from intake to sign-off across three formal test cycles with the safety and IT teams—eliminating physical paperwork, lost attachments, and manual status chasing.
 
 ## What I'd Improve
 
-I would explore direct API integration with B-Simpel if licensing and access become available, so PDF merging and e-signature preparation can be automated further without manual HSE intervention.
+Connect directly to the distribution system's backend API (when available) to trigger automated PDF merging and e-signature routing without manual handoffs.
