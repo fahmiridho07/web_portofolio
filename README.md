@@ -12,7 +12,7 @@ Personal portfolio of **Achmad Fahmi Ainur Ridho**, a Data Engineer building sof
 
 Warm paper, ink, orange, Fraunces and Inter frame a portrait and a series of miniature project scenes. Native scroll takes the computer from the hero into a dashboard, follows a route through town and sends a letter through a printer. The envelope closes the story. Keep text, navigation and links in HTML so they work independently of the artwork.
 
-- Astro renders the complete page with WebP posters. On supported devices, Motion.astro loads Three.js at the first homepage interaction, on a deep link or when a case opens. Reduced motion, data saving, low memory and unavailable WebGL retain the static artwork.
+- Astro renders the complete page with WebP posters. On supported devices, Motion.astro loads Three.js at the first interaction on the homepage or a visible case introduction. Homepage deep links and restored scroll positions activate immediately. Reduced motion, data saving, low memory and unavailable WebGL retain the static artwork.
 - The studio in `src/lib/miniatures/studio.js` builds meshes. The engine maps scroll position to reversible poses, plays case intros and releases resources on Astro navigation. Avoid continuous rendering and scroll interception.
 - Keep global type and motion layout in `src/styles/global.css` and route styles and static fallbacks in `src/styles/portfolio.css`.
 
