@@ -49,13 +49,16 @@ body:not(:has(.journey)) .mast {
 #main:focus {
   outline: none;
 }
-#intro .intro-line {
-  margin-top: 4.2svh;
-  font-weight: 650;
-  line-height: 1.35;
+.intro-line {
+  max-width: 90%;
+  margin: 4.5svh auto 0;
+  font-size: clamp(16px, min(2.55vw, 3.2svh), 34px);
+  font-weight: 550;
+  line-height: 1.4;
+  letter-spacing: -0.025em;
 }
 #intro {
-  padding-top: 16svh;
+  padding-top: 15.5svh;
 }
 #portrait img {
   height: auto;
@@ -511,11 +514,12 @@ html:has(.journey .chapter:target) {
 }
 @media (max-width: 600px), (max-aspect-ratio: 4/5) {
   #intro {
-    padding-top: clamp(14svh, 26svh - 16vw, 19svh);
+    padding-top: clamp(12svh, 24svh - 16vw, 17svh);
   }
-  #intro .intro-line {
-    margin-top: 3.5svh;
-    font-size: clamp(15px, min(4.4vw, 2.45svh), 28px);
+  .intro-line {
+    max-width: min(89%, 16.25em);
+    margin-top: clamp(20px, 3.5svh, 44px);
+    font-size: clamp(15px, min(4.6vw, 2.55svh), 27px);
   }
   #intro .pin img {
     width: 34vw;
