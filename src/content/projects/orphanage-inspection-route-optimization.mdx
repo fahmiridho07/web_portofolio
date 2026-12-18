@@ -1,9 +1,9 @@
 ---
 title: "Inspection Route Optimization"
 displayTitle: "Inspection Route Optimization"
-shortDescription: "I used ant colony optimization to plan 24 inspection stops over five working days, cutting travel by 38.3%."
+shortDescription: "I combined drive times with time on site to fit 24 inspections into five workdays. The model cut driving distance by 38.3%."
 scene: "town"
-featuredOrder: 2
+featuredOrder: 3
 slug: "orphanage-inspection-route-optimization"
 summary: "Ant Colony Optimization that groups 24 orphanage inspection stops into 5 daily routes—cutting travel by 38.3% within a 9-to-5 window."
 category: "optimization-operations-research"
@@ -44,7 +44,7 @@ import Comparison from "../../components/Comparison.astro";
 
 ## Leave time for the visits.
 
-I grouped nearby sites in Surabaya, Sidoarjo and Gresik. For each group, I added the time spent on site to the drive. If a route ran past 5 pm, I ruled it out.
+I grouped nearby sites in Surabaya, Sidoarjo and Gresik. For each route, I added time on site to the drive and ruled out any day that ran past 5 pm. I used ant colony optimization to search for shorter routes within that limit.
 
 <Comparison label="Choose a day to see the finish time" initial={2} clock rows={[
 ["Day 1", "45.95 km", 48.986, "3h 55m 8s including visits. Finish at 12:55 pm."],

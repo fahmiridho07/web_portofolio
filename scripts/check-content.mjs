@@ -44,7 +44,7 @@ const scenes = new Set(
     (match) => match[1],
   ),
 );
-for (const name of [...scenes, "mail"]) {
+for (const name of [...scenes, "workspace", "mail"]) {
   if (!existsSync(join(publicDir, "miniatures", name + ".webp")))
     errors.push("Missing miniature for " + name);
 }

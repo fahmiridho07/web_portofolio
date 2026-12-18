@@ -1,9 +1,9 @@
 ---
 title: "Supervisor Appointment Automation"
 displayTitle: "Supervisor Appointment Automation"
-shortDescription: "I automated supervisor appointment requests, from document checks to signed letters and delivery."
+shortDescription: "I built a workflow that matches documents to each request and stops incomplete applications before approval."
 scene: "machine"
-featuredOrder: 3
+featuredOrder: 4
 slug: "kpc-power-automate-po-automation"
 summary: "Automating supervisor appointment requests—from contractor intake and safety verification to digital signing and document routing."
 category: "software-engineering-devops"
@@ -31,7 +31,7 @@ proof:
   - "Centralized requests in SharePoint with automatic delivery to the distribution system"
 priority: 3
 story:
-  summary: "I automated supervisor appointment requests, from document checks to delivery of the signed letter."
+  summary: "I built a Power Automate workflow that checks attachments and tracks each supervisor appointment request in SharePoint."
   question: "How do you stop an incomplete appointment request before it reaches the approver?"
   highlight: "Three user tests"
   outcome: "covered the workflow from digital intake to document distribution."
@@ -43,7 +43,9 @@ story:
 
 ## Check the paperwork first.
 
-The safety team coordinated supervisor appointments across forms, attachments and approvals. I moved intake into Microsoft Forms and made document matching an explicit step in Power Automate.
+The safety team received the request and its supporting documents separately. I built a Power Automate flow to match uploaded files to the right form and reject invalid submissions before they reached an approver.
+
+I set up a SharePoint list to keep each request’s status, certificates and approval record together.
 
 </section>
 

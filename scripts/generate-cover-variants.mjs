@@ -42,6 +42,13 @@ for (const imagePath of imagePaths) {
   }
 
   const baseMeta = await sharp(inputPath).metadata();
+  if (baseMeta.width && baseMeta.height) {
+    metadata.push({
+      path: imagePath,
+      width: baseMeta.width,
+      height: baseMeta.height,
+    });
+  }
   if ((baseMeta.width ?? 0) < 641) {
     continue;
   }

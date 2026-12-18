@@ -45,7 +45,9 @@ for (const filename of readdirSync(projectsDir).filter((name) =>
         const steps = [...html.matchAll(/data-step="([^"]+)"/g)];
         if (html.includes("data-gallery") && steps.length < 2)
           errors.push("Expected multiple gallery views for " + slug);
-        for (const [, path] of html.matchAll(/href="(\/assets\/[^"]+)"/g))
+        for (const [, path] of html.matchAll(
+          /href="(\/(?:assets|examples)\/[^"]+)"/g,
+        ))
           expectFile(path, slug + " evidence");
       }
       const scene = html.match(/data-scene="([a-z]+)"/)?.[1];
@@ -59,10 +61,34 @@ for (const filename of readdirSync(projectsDir).filter((name) =>
 
 const homepage = readFileSync(join(distDir, "index.html"), "utf8");
 const sitemap = readFileSync(join(distDir, "sitemap.xml"), "utf8");
-let last = -1;
+const experience = homepage.indexOf('id="experience"');
+const contact = homepage.indexOf('id="contact"');
+expectFile("resume.pdf", "résumé");
+const redirects = readFileSync(join(distDir, "_redirects"), "utf8");
+if (/^\s*\/resume\.pdf\s+/m.test(redirects))
+  errors.push("The résumé download is shadowed by a Cloudflare redirect");
+for (const section of [
+  homepage.slice(experience, contact),
+  homepage.slice(contact),
+]) {
+  if (!section.includes('href="/resume.pdf"'))
+    errors.push("Missing résumé link in Experience or Contact");
+}
+if (
+  experience < 0 ||
+  contact < experience ||
+  !homepage.includes('href="/#experience"')
+)
+  errors.push("Expected Experience navigation and a chapter before contact");
+for (const [, slug] of homepage
+  .slice(experience, contact)
+  .matchAll(/href="\/projects\/([^/"]+)\/"/g))
+  expectFile("projects/" + slug + "/index.html", "experience link");
+let last = homepage.indexOf('id="work"');
 for (const [, slug] of featured.sort(([a], [b]) => a - b)) {
-  const pos = homepage.indexOf("/projects/" + slug + "/");
-  if (pos <= last) errors.push("Missing or misplaced homepage chapter " + slug);
+  const pos = homepage.indexOf("/projects/" + slug + "/", last + 1);
+  if (pos <= last || pos >= experience)
+    errors.push("Missing or misplaced homepage chapter " + slug);
   last = pos;
 }
 if (!homepage.includes('<link rel="canonical"')) {

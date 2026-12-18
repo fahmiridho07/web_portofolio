@@ -22,6 +22,7 @@ const projects = defineCollection({
     year: z.number(),
     updatedAt: z.coerce.date().optional(),
     role: z.string(),
+    anonymous: z.boolean().optional(),
     stack: z.array(z.string()),
     links: z.array(projectLink),
     demoUrl: z.url().optional(),

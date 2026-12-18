@@ -1,0 +1,4 @@
+nominal_dataset_size,sqlite_seconds,duckdb_seconds
+100 MB,3.528,0.885
+500 MB,16.762,1.662
+1 GB,29.972,6.088

@@ -26,6 +26,7 @@ interface Props {
   ogImageHeight?: number;
   ogType?: "website" | "article";
   articlePublishedTime?: string;
+  anonymous?: boolean;
 }
 
 const {
@@ -39,6 +40,7 @@ const {
   ogImageHeight,
   ogType = defaultOg.type,
   articlePublishedTime,
+  anonymous = false,
 } = Astro.props;
 const isHome = Astro.url.pathname === "/";
 const pageTitle = formatDocumentTitle(title);
@@ -67,9 +69,17 @@ const structuredData = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="author" content={profile.name} />
+    {!anonymous && <meta name="author" content={profile.name} />}
     {robots ? <meta name="robots" content={robots} /> : null}
     <meta name="generator" content={Astro.generator} />
+    <!-- Opt in before the browser checks the incoming page on a cold load. -->
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
     <script is:inline>
       // Navigation may interrupt the incoming fade before pagereveal fires.
       document.activeViewTransition?.ready.catch((reason) => {

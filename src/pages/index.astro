@@ -1,5 +1,5 @@
 ---
-import { profile } from "@data/profile";
+import { experience, profile } from "@data/profile";
 import { pageSeo } from "@data/seo";
 import { sceneFor, replayLabels } from "@data/scenes";
 import { getSortedProjects } from "@lib/projects";
@@ -8,14 +8,28 @@ import Motion from "@components/Motion.astro";
 const projects = (await getSortedProjects())
   .filter((p) => p.data.featuredOrder !== undefined)
   .sort((a, b) => a.data.featuredOrder! - b.data.featuredOrder!);
-const headlines: Record<string, [string, string]> = {
-  "bank-jatim-performance-dashboard": ["Four views,", "one bank."],
-  "orphanage-inspection-route-optimization": ["A shorter", "way around."],
-  "kpc-power-automate-po-automation": ["Less", "paperwork."],
-};
+const chapters: Record<string, { title: [string, string]; toolCount: number }> =
+  {
+    "bank-jatim-performance-dashboard": {
+      title: ["Four views,", "one bank."],
+      toolCount: 1,
+    },
+    "orphanage-inspection-route-optimization": {
+      title: ["A shorter", "way around."],
+      toolCount: 1,
+    },
+    "kpc-power-automate-po-automation": {
+      title: ["Less", "paperwork."],
+      toolCount: 1,
+    },
+    "academic-data-warehouse": {
+      title: ["Credits now,", "grades later."],
+      toolCount: 3,
+    },
+  };
 // Only request a smaller preview when the display size allows it.
 const posterSources = (scene: string) =>
-  scene === "computer" || scene === "town"
+  scene === "computer" || scene === "town" || scene === "semester"
     ? `/miniatures/${scene}-256.webp 256w, /miniatures/${scene}.webp 512w`
     : undefined;
 const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
@@ -49,9 +63,7 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
           ></em
         >.
       </h1>
-      <p>{profile.headline}</p><p class="current">
-        Currently working as a {profile.role}.
-      </p>
+      <p class="intro-line">{profile.role}</p>
       {
         projects.slice(0, 2).map(({ data }, i) => (
           <a
@@ -67,11 +79,13 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
               sizes="(max-width: 600px) 34vw, min(26vw, 35svh)"
               srcset={posterSources(sceneFor(data))}
             />
-            {data.scene === "computer"
-              ? "see the data"
-              : data.scene === "town"
-                ? "take a detour"
-                : (data.displayTitle ?? data.title)}{" "}
+            {data.scene === "semester"
+              ? "count credits"
+              : data.scene === "computer"
+                ? "see the data"
+                : data.scene === "town"
+                  ? "take a detour"
+                  : (data.displayTitle ?? data.title)}{" "}
             ↗
           </a>
         ))
@@ -84,7 +98,8 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
       projects.map(({ data }, i) => {
         const scene = sceneFor(data);
 
-        const heading = headlines[data.slug];
+        const chapter = chapters[data.slug];
+        const heading = chapter?.title;
         return (
           <section class="chapter" id={chapterId(i)} data-scene={scene}>
             <div>
@@ -115,6 +130,12 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
                   )}
                 </h2>
                 <p class="desc">{data.shortDescription ?? data.summary}</p>
+                {chapter && (
+                  <p class="tools">
+                    <span>Built with</span>{" "}
+                    {data.stack.slice(0, chapter.toolCount).join(" · ")}
+                  </p>
+                )}
                 <div class="actions">
                   <>
                     <a class="pill" href={"/projects/" + data.slug + "/"}>
@@ -129,6 +150,51 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
         );
       })
     }
+    <section
+      class="chapter"
+      id="experience"
+      data-scene="workspace"
+      aria-labelledby="experience-title"
+    >
+      <div>
+        <img
+          class="still"
+          src="/miniatures/workspace.webp"
+          width="512"
+          height="512"
+          loading="lazy"
+          decoding="async"
+          alt=""
+        />
+        <div class="copy">
+          <div class="experience-heading">
+            <p class="tag">Experience</p>
+            <a href={profile.resumeHref} download="Ridho-Data-Engineer.pdf"
+              >Résumé (PDF) ↓</a
+            >
+          </div>
+          <h2 id="experience-title">Where I’ve <em>worked.</em></h2>
+          <ol class="roles">
+            {
+              experience.map(({ role, period, company, projects }) => (
+                <li>
+                  <h3>{role}</h3>
+                  <p>
+                    {company && <>{company} · </>}
+                    {period}
+                  </p>
+                  <div>
+                    {projects.map(({ slug, label }) => (
+                      <a href={`/projects/${slug}/`}>{label} ↗</a>
+                    ))}
+                  </div>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </div>
+    </section>
     <section class="chapter end" id="contact" data-scene="mail">
       <div>
         <img
@@ -150,6 +216,9 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
                 <a href={link.href}>{link.label} ↗</a>
               ))
             }
+            <a href={profile.resumeHref} download="Ridho-Data-Engineer.pdf"
+              >Résumé (PDF) ↓</a
+            >
           </div>
         </div>
       </div>

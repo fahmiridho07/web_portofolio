@@ -34,9 +34,9 @@
     const home = root.dataset.motion === "home";
     const intent = new AbortController();
     const activate = (event?: Event) => {
-      // The router can restore scroll and synthesize a stationary pointer move.
+      // Browsers can send stationary pointer and scroll events on first paint.
+      if (event?.type === "scroll" && scrollY === 0) return;
       if (
-        !home &&
         event instanceof MouseEvent &&
         event.type === "pointermove" &&
         !event.movementX &&

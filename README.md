@@ -10,7 +10,7 @@ Personal portfolio of **Achmad Fahmi Ainur Ridho**, a Data Engineer building sof
 
 ## Signature Specs
 
-Vermilion pixel glasses, warm paper and the handwritten name frame Ridho’s portrait. The glasses reappear on the envelope seal. Native scroll takes the computer from the hero into a dashboard, follows a route through town and sends a letter through a printer. The envelope closes the story. Keep text, navigation and links in HTML so they work independently of the artwork.
+Vermilion pixel glasses, warm paper and the handwritten name frame Ridho’s portrait. Native scroll stacks three course books as grades arrive, builds a dashboard, follows a route through town and sends a letter through a printer. The Experience chapter assembles a miniature desk. Its red glasses reappear on the envelope seal as the story closes. Keep text, navigation and links in HTML so they work independently of the artwork.
 
 - Astro renders the complete page with WebP posters. On supported devices, Motion.astro loads Three.js at the first interaction on the homepage or a visible case introduction. Homepage deep links and restored scroll positions activate immediately. Reduced motion, data saving, low memory and unavailable WebGL retain the static artwork.
 - The studio in `src/lib/miniatures/studio.js` builds meshes. The engine maps scroll position to reversible poses, plays case intros and releases resources when the document is discarded. Avoid continuous rendering and scroll interception.
@@ -20,7 +20,7 @@ Vermilion pixel glasses, warm paper and the handwritten name frame Ridho’s por
 
 1. Copy `docs/project-template.mdx` into `src/content/projects/`. Use a unique slug and a category from `src/data/profile.ts`. Check public wording and evidence before publishing.
 2. Optionally supply `displayTitle` and `shortDescription`. Full title and summary are the defaults.
-3. Omit `scene` for the category default or choose `computer`, `town`, `machine`, `software`, `classifier` or `pipeline`. Data engineering defaults to pipeline. New scene families need a studio factory, a registry entry and a matching WebP under `public/miniatures/`.
+3. Omit `scene` for the category default or choose `computer`, `town`, `machine`, `semester`, `software`, `classifier` or `pipeline`. Data engineering defaults to pipeline. New scene families need a studio factory, a registry entry and a matching WebP under `public/miniatures/`.
 4. Set a unique positive `featuredOrder` for a homepage chapter. The first two also appear in the hero. Omit the field for archive-only projects. Test filtered Back navigation, mobile, keyboard and reduced motion after running validation.
 
 ## Stack
