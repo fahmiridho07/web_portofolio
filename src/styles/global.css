@@ -19,9 +19,6 @@
   --font-hand: Caveat, cursive;
 }
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
   .content-frame {
     view-transition-name: main-content;
   }

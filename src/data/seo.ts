@@ -4,8 +4,7 @@ export const defaultOg = {
   imagePath: "/ridho-portfolio.png",
   imageWidth: 1200,
   imageHeight: 630,
-  imageAlt:
-    "Ridho, Data Engineer, between a miniature computer and a town at sunset.",
+  imageAlt: "Ridho, Data Engineer, surrounded by miniature project scenes.",
   locale: "en_US",
   type: "website" as const,
 };
@@ -30,9 +29,9 @@ export const personEntity = {
 
 export const pageSeo = {
   home: {
-    title: "Achmad Fahmi Ainur Ridho | Software & Data Engineering",
+    title: "Achmad Fahmi Ainur Ridho | Data Engineer",
     description:
-      "Explore Ridho’s software and data engineering projects, from analytics and route optimization to workflow automation.",
+      "Explore Ridho’s data engineering work. Follow course registrations and grades through a data warehouse, or see how a workflow catches missing documents.",
   },
   about: {
     title: "About",
@@ -44,7 +43,7 @@ export const pageSeo = {
   projects: {
     title: "Projects",
     description:
-      "Project archive by Achmad Fahmi Ainur Ridho covering machine learning, production software engineering, decision support, and business analytics.",
+      "Explore Ridho’s projects in data engineering, database performance, machine learning, optimization, automation and analytics.",
   },
   notFound: {
     title: "Page Not Found",

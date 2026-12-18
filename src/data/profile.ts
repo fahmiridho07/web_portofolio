@@ -6,10 +6,9 @@ export const profile = {
   email: "achmadridho.id@gmail.com",
   emailHref: "mailto:achmadridho.id@gmail.com",
   contactHref: "/#contact",
-  headline:
-    "I build data systems that turn messy information into something useful.",
+  resumeHref: "/resume.pdf",
   summary:
-    "I build data systems that turn messy information into something useful. I currently work as a Data Engineer.",
+    "I’m a Data Engineer. I build data pipelines that bring scattered records together for reporting.",
   links: [
     {
       label: "LinkedIn",
@@ -21,6 +20,32 @@ export const profile = {
     },
   ],
 };
+
+export const experience = [
+  {
+    role: profile.role,
+    period: "Current role",
+    company: null,
+    projects: [
+      {
+        slug: "data-integration-overview",
+        label: "Combining data from different systems",
+      },
+    ],
+  },
+  {
+    role: "Software Engineer Intern",
+    company: "PT Kaltim Prima Coal",
+    period: "Jan – Apr 2026",
+    projects: [
+      { slug: "kpc-ideku-v3-dotnet-stabilization", label: "SQL tuning" },
+      {
+        slug: "kpc-power-automate-po-automation",
+        label: "Workflow automation",
+      },
+    ],
+  },
+];
 
 export const projectCategoryIds = [
   "machine-learning-data-science",

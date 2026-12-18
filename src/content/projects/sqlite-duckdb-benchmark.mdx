@@ -1,0 +1,147 @@
+---
+title: "SQLite vs. DuckDB"
+slug: "sqlite-duckdb-benchmark"
+summary: "I measured how long SQLite and DuckDB took to import three sizes of CSV data and run four analytical queries on one computer."
+category: "data-engineering"
+status: "Completed"
+year: 2025
+role: "University research project"
+stack:
+  - SQLite
+  - DuckDB
+  - TPC-H
+links: []
+coverImage: "/miniatures/computer.webp"
+scene: "computer"
+priority: 0.5
+story:
+  summary: "I tested how long two databases took to load the same files. At 1 GB, DuckDB took about 6 seconds and SQLite took 30."
+  question: "How long do you wait before you can start asking questions about a file?"
+  highlight: "6.09 seconds for DuckDB"
+  outcome: "and 29.97 seconds for SQLite to load 1 GB of CSV data on my test machine."
+  action: "Compare load times"
+---
+
+import Comparison from "@components/Comparison.astro";
+
+<section id="chapter-1">
+<p class="tag">The setup</p>
+
+## Start the clock before the first query.
+
+A report can run quickly and still leave someone waiting for the data to load. I timed the import separately so I could see how much of the wait came from reading the files and putting the records into each database.
+
+</section>
+
+<section id="chapter-2">
+<p class="tag">The import</p>
+
+## Same files, different waits.
+
+Choose a dataset size. Each bar shows the time spent loading CSV data on the same 30-second scale. Shorter is faster.
+
+<div data-gallery>
+  {[
+    { size: "1 GB", sqlite: 29.972, duckdb: 6.088 },
+    { size: "500 MB", sqlite: 16.762, duckdb: 1.662 },
+    { size: "100 MB", sqlite: 3.528, duckdb: 0.885 },
+  ].map(({ size, sqlite, duckdb }) => (
+    <figure data-step={size}>
+      <figcaption>
+        At {size}, DuckDB finished {(sqlite - duckdb).toFixed(2)} seconds
+        earlier.
+      </figcaption>
+      <Comparison
+        label={"CSV load times for " + size}
+        rows={[
+          [
+            "SQLite",
+            sqlite.toFixed(3) + " s",
+            (sqlite / 30) * 100,
+            "Loading " +
+              size +
+              " took " +
+              (sqlite / duckdb).toFixed(1) +
+              " times as long as in DuckDB.",
+          ],
+          [
+            "DuckDB",
+            duckdb.toFixed(3) + " s",
+            (duckdb / 30) * 100,
+            "Loading " +
+              size +
+              " took " +
+              Math.round((duckdb / sqlite) * 100) +
+              "% of SQLite’s time.",
+          ],
+        ]}
+      />
+    </figure>
+  ))}
+</div>
+
+DuckDB read the files directly. For SQLite, Python read the rows and sent them to the database in batches. The times include that extra step.
+
+<a href="/examples/import-times.csv" download>Download the six measurements from Table 5.1 (CSV) ↓</a>
+</section>
+
+<section id="chapter-3">
+<p class="tag">The decision</p>
+
+## When would those seconds matter?
+
+For a report that reloads the full 1 GB file every morning, I’d try DuckDB first. If the data stays in the database all year, that one-time saving matters less. I’d time the queries people run every day.
+
+### Try a smaller experiment.
+
+<a href="/examples/compare_imports.py" download>
+  Download the Python example ↓
+</a>
+
+This separate example generates 100,000 fictional sales, loads them into both databases and verifies the row count and total after every run. It reports the median of six loads per database. The chart above uses the original university study.
+
+With Python 3.10 or later, run these commands in a virtual environment from the download folder.
+
+```sh
+python -m pip install duckdb
+python compare_imports.py
+```
+
+</section>
+
+<details class="technical">
+<summary>Test method, measurements and limits</summary>
+
+## Context
+
+I ran this experiment for a Data-Intensive Systems paper in 2025.
+
+## Problem
+
+Import time, time to the first result and total query time measure different parts of the wait. A single speed comparison can hide those differences.
+
+## My Role
+
+I designed the comparison, ran the experiments and analyzed the results.
+
+## Approach
+
+I imported CSV datasets of 100 MB, 500 MB and 1 GB into each engine’s native storage. I also ran four TPC-H queries (Q1, Q3, Q6 and Q12) with 50 repetitions per engine, dataset size and query.
+
+## Key Decisions
+
+I timed imports separately from query execution and recorded query latency percentiles. The chart shows import times from Table 5.1 of my paper. The query repetitions apply only to the query tests.
+
+## Tech Stack
+
+Both databases ran in memory on one machine. DuckDB used COPY. SQLite used Python’s CSV reader and batches of 50,000 rows. The paper describes a single-thread test, but the appendix sets DuckDB to four threads. I can’t confirm which setting produced the published times. The smaller example above explicitly sets DuckDB to one thread.
+
+## Result
+
+DuckDB loaded all three datasets faster in this experiment. The results cover a subset of TPC-H queries and say little about frequent small writes or concurrent users.
+
+## What I’d Improve
+
+I’d log the thread settings and peak memory for every run, and compare CSV imports with querying Parquet files directly.
+
+</details>

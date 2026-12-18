@@ -1,0 +1,134 @@
+---
+title: "Academic Data Warehouse"
+shortDescription: "I helped build a pipeline that counts credits at enrollment and adds grades as they arrive."
+featuredOrder: 1
+slug: "academic-data-warehouse"
+summary: "Our team built a data warehouse for course enrollment and grades, with Pentaho workflows for historical loads and incremental updates."
+category: "data-engineering"
+status: "Completed"
+year: 2024
+role: "University team project"
+stack:
+  - Pentaho PDI
+  - SQL
+  - Power BI
+links: []
+coverImage: "/miniatures/semester.webp"
+scene: "semester"
+priority: 0
+story:
+  summary: "I helped build Pentaho pipelines that load past semesters and update the warehouse as new grades arrive."
+  question: "What should a student see before their final grade arrives?"
+  highlight: "One student, two timelines."
+  outcome: "Courses count from registration day. Grades arrive weeks later."
+  action: "Follow a semester"
+---
+
+<section id="chapter-1">
+<p class="tag">Registration</p>
+
+## A course counts before it has a grade.
+
+A student signs up in August and gets a grade in December. If the dashboard only counts classes with grades, that course disappears for months.
+
+I helped design two tables, one for registrations and one for grades. We linked both to the same student, course and semester so the dashboard could show a class while its grade was still pending.
+
+</section>
+
+<section id="chapter-2">
+<p class="tag">The semester</p>
+
+## Follow one student through three courses.
+
+This example uses fictional courses and grades. Watch what happens to the course load as results come in.
+
+<div data-gallery>
+  <figure data-step="Enrolled">
+    <p><strong>9 credits enrolled · 0 of 3 grades in</strong></p>
+    <p>Databases, Statistics and Networks each carry three credits. The student can see the full workload from day one.</p>
+    <figcaption>The enrollment records answer “How much am I taking?”</figcaption>
+  </figure>
+  <figure data-step="First grade">
+    <p><strong>9 credits enrolled · 1 of 3 grades in</strong></p>
+    <p>Databases comes back with an A. Statistics and Networks are still pending. Neither counts as a failed course.</p>
+    <figcaption>The grade records answer “Which results have arrived?”</figcaption>
+  </figure>
+  <figure data-step="Final grades">
+    <p><strong>9 credits enrolled · 3 of 3 grades in</strong></p>
+    <p>Statistics comes back with a B and Networks with an A. All three results now belong to the same semester.</p>
+    <figcaption>The shared semester connects the workload to the final results.</figcaption>
+  </figure>
+</div>
+</section>
+
+<section id="chapter-3">
+<p class="tag">The dashboard</p>
+
+## How did this term compare with last term?
+
+I worked on the Pentaho workflows that brought academic records into the warehouse. We loaded past semesters first. After that, each batch picked up changes, like a newly posted grade, without reloading every semester.
+
+In Power BI, students could compare their credit load and grade point average from one term to the next.
+
+### What if the same grades arrive twice?
+
+In this SQLite reconstruction, the final grades arrive twice. The student still has nine credits and three grades. Run the four checks in a fresh SQLite session using the fictional records from the story.
+
+<a href="/examples/semester.sql" download>
+  Download the SQLite example ↓
+</a>
+
+</section>
+
+<details class="technical">
+<summary>View the SQL query and warehouse design</summary>
+
+## How the example counts credits
+
+The query starts with enrollments. A left join keeps courses whose grades are still missing. The grade table allows just one result per student, term and course.
+
+```sql
+SELECT e.student, e.term,
+       SUM(c.credits) AS credits,
+       COUNT(g.mark) AS graded,
+       COUNT(*) - COUNT(g.mark) AS pending
+FROM enrollment AS e
+JOIN course AS c USING (course_id)
+LEFT JOIN grade AS g
+  USING (student, term, course_id)
+GROUP BY e.student, e.term;
+```
+
+## Context
+
+Our Data Lakehouse course project followed academic records from the university’s operational data model to a reporting warehouse.
+
+## Problem
+
+Registration and grading happen at different times. Counting only courses with grades would understate enrollment while results were pending.
+
+## My Role
+
+I worked on dimensional modeling, Pentaho transformations and the Power BI dashboard as part of the course team.
+
+## Approach
+
+We modeled course registrations and grades in separate fact tables. Shared dimensions let both tables refer to the same students, courses and academic periods.
+
+## Key Decisions
+
+We designed a historical load for the initial dataset and incremental jobs for later batches. Type 1 changes replace a value, while Type 2 changes preserve an earlier version for historical reporting.
+
+## Tech Stack
+
+SQL supplied the operational records. Pentaho Data Integration transformed and validated rows before loading the warehouse. Power BI read the results.
+
+## Result
+
+The dashboard brought semester GPA, course results and credit load into one view.
+
+## What I’d Improve
+
+I’d replay a batch with a corrected grade and check that the grade changes exactly once while the enrollment count stays fixed.
+
+</details>

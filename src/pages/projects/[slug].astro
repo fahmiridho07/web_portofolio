@@ -53,6 +53,7 @@ const projectOg = getProjectOpenGraph(project.data);
 const projectOgImage = getImageMeta(project.data.coverImage);
 const projectSchema = getCreativeWorkSchema({
   site: siteUrl,
+  anonymous: project.data.anonymous,
   title: project.data.title,
   description: project.data.summary,
   slug: project.data.slug,
@@ -71,6 +72,7 @@ const articlePublishedTime = `${project.data.year}-01-01T00:00:00.000Z`;
 <BaseLayout
   title={project.data.title}
   description={project.data.summary}
+  anonymous={project.data.anonymous}
   jsonLd={[projectSchema, breadcrumbSchema]}
   ogType="article"
   articlePublishedTime={articlePublishedTime}

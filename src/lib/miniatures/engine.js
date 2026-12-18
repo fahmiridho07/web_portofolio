@@ -254,6 +254,10 @@ export function mount(root) {
       let size = Math.min(W * (mob ? 0.154 : 0.099), H * (mob ? 0.082 : 0.112));
       let u = still ? 1 : ramp(v, -0.62, 0.22);
       let angle = a.scene === "town" ? 0.73 : a.scene === "mail" ? 0.1 : 0.32;
+      if (a.scene === "workspace") {
+        angle = 0.46;
+        size *= 0.93;
+      }
       let yaw =
         a.scene === "computer"
           ? -0.39
@@ -279,15 +283,15 @@ export function mount(root) {
         x += side * away * (0.47 - 0.7 * sin(pi * away)) * W;
         yy += away * H * (mob ? 0.77 : 0.56);
         size *= 0.64 + 0.36 * arrive + 0.44 * sin(pi * away);
-        yaw -= away * 1.62 * side;
-        angle += away * 0.65;
         if (i === 1 && intro > 0) {
           x = W * (mob ? 0.81 : 0.813) + W * 0.36 * (1 - intro);
           yy = H * (mob ? 0.47 : 0.6) - H * 0.38 * (1 - intro);
           size = Math.min(W * (mob ? 0.055 : 0.043), H * 0.052) * intro;
           u = 1;
-          yaw = 0.6 + 2.5 * (1 - intro);
-          angle = 0.63;
+          yaw += 2.5 * (1 - intro);
+        } else {
+          yaw -= away * 1.62 * side;
+          angle += away * 0.65;
         }
       }
       if (playing && playing.a === a) {
@@ -303,8 +307,8 @@ export function mount(root) {
           request();
         }
       }
-      if (i === 1) yaw -= 0.93 * ramp(v, -0.25, 0.55);
-      if (i === 2) angle += 0.28 * sin(u * pi);
+      if (a.scene === "town") yaw -= 0.93 * ramp(v, -0.25, 0.55);
+      if (a.scene === "machine") angle += 0.28 * sin(u * pi);
       const smoothExit = depart;
       yy -= smoothExit * 0.88 * H;
       x += side * smoothExit * 0.32 * W;

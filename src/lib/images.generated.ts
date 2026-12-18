@@ -6,6 +6,10 @@ export type ImageMeta = {
 };
 
 export const imageMeta: Record<string, ImageMeta> = {
+  "/miniatures/semester.webp": { width: 512, height: 512 },
+  "/miniatures/software.webp": { width: 512, height: 512 },
+  "/miniatures/pipeline.webp": { width: 512, height: 512 },
+  "/miniatures/computer.webp": { width: 512, height: 512 },
   "/assets/projects/orphanage-inspection-route-optimization/screenshots/aco-convergence-cluster0-400.webp":
     { width: 400, height: 239 },
   "/assets/projects/orphanage-inspection-route-optimization/screenshots/aco-convergence-cluster0-640.webp":

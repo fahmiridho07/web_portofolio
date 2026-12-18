@@ -387,6 +387,99 @@ export function studio() {
       p.position.y = 0.04 * sin(u * 7);
     };
   }
+  function workspace(p) {
+    const desk = group(p);
+    // The top of the desk is the local origin for everything placed on it.
+    box(desk, 4.38, 0.22, 2.48, tan, 0, -0.11, 0, 0.11);
+    box(desk, 4.32, 0.075, 2.42, cream, 0, -0.035, 0, 0.037);
+    for (const side of [-1, 1]) {
+      for (const depth of [-1, 1]) {
+        const x = side * 1.78,
+          z = depth * 0.93;
+        box(desk, 0.2, 1.32, 0.2, tan, x, -0.84, z, 0.06);
+        box(desk, 0.21, 0.17, 0.21, teal, x, -1.44, z, 0.05);
+      }
+      box(desk, 1.64, 0.34, 1.98, teal, side * 0.84, -0.39, 0, 0.06);
+      box(desk, 0.47, 0.075, 0.11, lemon, side * 0.84, -0.39, 1.01);
+    }
+    const laptop = group(desk, 0, 0, -0.08);
+    box(laptop, 2.05, 0.12, 1.42, blue, 0, 0.06, 0, 0.06);
+    box(laptop, 0.62, 0.014, 0.33, mint, 0, 0.127, 0.45);
+    for (let row = 0; row < 3; row++)
+      for (let col = 0; col < 9; col++)
+        box(
+          laptop,
+          0.165,
+          0.038,
+          0.14,
+          black,
+          (col - 4) * 0.194,
+          0.14,
+          row * 0.19 - 0.4,
+          0.017,
+        );
+    const lid = group(laptop, 0, 0.18, -0.64);
+    box(lid, 2.05, 1.36, 0.12, blue, 0, 0.68, 0, 0.06);
+    box(lid, 1.9, 1.19, 0.06, black, 0, 0.7, 0.067, 0.03);
+    box(lid, 1.78, 1.06, 0.03, 0x213f43, 0, 0.7, 0.1, 0.015);
+    for (let i = 0; i < 3; i++) {
+      ball(lid, 0.038, [coral, lemon, mint][i], -0.76 + i * 0.13, 1.1, 0.13);
+      drum(
+        lid,
+        0.22,
+        0.15,
+        i === 2 ? mint : teal,
+        -0.55,
+        0.36 + i * 0.19,
+        0.15,
+      );
+    }
+    const bars = [0.28, 0.48, 0.35, 0.65, 0.54].map((h, i) => {
+      const bar = group(lid, -0.1 + i * 0.21, 0.28, 0.15);
+      box(bar, 0.14, h, 0.06, i === 3 ? lemon : coral, 0, h / 2, 0, 0.03);
+      return bar;
+    });
+    const books = group(desk, -1.54, 0, 0.26);
+    books.rotation.y = -0.18;
+    for (const [i, color] of [coral, teal].entries()) {
+      const book = group(books, 0, i * 0.19, 0);
+      book.rotation.y = i * 0.18;
+      box(book, 0.92, 0.19, 1.18, color, 0, 0.095, 0);
+      box(book, 0.84, 0.105, 1.16, white, 0.025, 0.095, 0.02);
+    }
+    const glasses = group(books, 0, 0.57, 0.24);
+    pixelFrames(glasses);
+    for (const side of [-1, 1])
+      box(glasses, 0.055, 0.05, 0.53, red, side * 0.33, 0.11, -0.25);
+    glasses.scale.setScalar(1.28);
+    glasses.rotation.x = -0.3;
+    const mug = group(desk, 1.54, 0, 0.33);
+    drum(mug, 0.31, 0.64, coral, 0, 0.33, 0);
+    drum(mug, 0.29, 0.025, cream, 0, 0.65, 0);
+    drum(mug, 0.256, 0.02, black, 0, 0.66, 0);
+    line(
+      mug,
+      [
+        [0.24, 0.53, 0],
+        [0.52, 0.49, 0],
+        [0.52, 0.24, 0],
+        [0.24, 0.17, 0],
+      ],
+      coral,
+      0.058,
+    );
+    shadow(p, 0, -1.65, 0, 6.6, 4.7);
+    return (u) => {
+      desk.position.y = -0.12 - 0.42 * (1 - ramp(u, 0, 0.34));
+      books.position.y = 1.4 * (1 - ramp(u, 0.05, 0.41));
+      mug.position.y = 1.25 * (1 - ramp(u, 0.18, 0.51));
+      glasses.position.y = 0.57 + 1.37 * (1 - ramp(u, 0.35, 0.72));
+      lid.rotation.x = mix(pi / 2, -0.22, ramp(u, 0.21, 0.66));
+      bars.forEach((bar, i) => {
+        bar.scale.y = ramp(u, 0.56 + i * 0.04, 0.73 + i * 0.04);
+      });
+    };
+  }
   function mail(p) {
     let a = group(p);
     box(a, 4, 2.45, 0.27, cream, 0, 0, 0, 0.13);
@@ -405,6 +498,14 @@ export function studio() {
     stamp.rotation.x = pi / 2;
     // Raised pixel frames and pupils share the proportions of the header mark.
     const specs = group(a, 0, -0.18, 0.34);
+    pixelFrames(specs);
+    shadow(p, 0, -1.6, 0, 5, 3);
+    return (u) => {
+      a.rotation.z = mix(-0.58, 0.13, u);
+      a.position.y = 0.32 * sin(u * pi);
+    };
+  }
+  function pixelFrames(specs) {
     const ink = 0xc63e21;
     for (const x of [-0.205, 0.205]) {
       box(specs, 0.29, 0.07, 0.04, ink, x, 0.12, 0, 0);
@@ -414,10 +515,77 @@ export function studio() {
       box(specs, 0.06, 0.07, 0.04, ink, x + 0.025, 0.01, 0, 0);
     }
     box(specs, 0.13, 0.06, 0.04, ink, 0, 0.06, 0, 0);
-    shadow(p, 0, -1.6, 0, 5, 3);
+  }
+  function semester(p) {
+    // Three course books stay on the desk as the matching results arrive.
+    const board = group(p, -0.12, 0.75, -0.2);
+    board.rotation.x = -0.22;
+    box(board, 2.42, 2.42, 0.18, tan, 0, 0, 0, 0.09);
+    box(board, 2.23, 2.22, 0.06, white, 0, 0, 0.11);
+    box(board, 0.92, 0.28, 0.13, teal, 0, 1.12, 0.18);
+    box(board, 0.62, 0.06, 0.06, mint, 0, 1.14, 0.25);
+    label(board, "SEMESTER", 0, 0.69, 0.15, 1.41, 0.31);
+    const courses = [teal, coral, blue].map((color, i) => {
+      const book = group(p, 0, -1.43 + i * 0.4, 0);
+      const w = 3.72 - i * 0.2;
+      box(book, w - 0.13, 0.24, 2.13, cream, 0, 0, 0);
+      for (const y of [-0.16, 0.16]) box(book, w, 0.08, 2.23, color, 0, y, 0);
+      box(book, 0.24, 0.4, 2.23, color, 0.12 - w / 2, 0, 0, 0.1);
+      box(
+        book,
+        0.26,
+        0.05,
+        0.38,
+        i === 1 ? teal : lemon,
+        0.7 - i * 0.36,
+        0,
+        1.13,
+      );
+      const y = 0.26 - i * 0.48;
+      box(board, 0.23, 0.23, 0.05, color, -0.85, y, 0.16);
+      box(board, 1.01, 0.08, 0.05, tan, -0.08, y, 0.16);
+      box(board, 0.39, 0.39, 0.04, cream, 0.78, y, 0.15);
+      const grade = group(board, 0.78, y, 0.21);
+      box(grade, 0.39, 0.39, 0.09, color);
+      label(grade, ["A", "B", "A"][i], 0, 0, 0.05, 1.46, 0.39, "#fff8e9");
+      return { book, grade };
+    });
+
+    const pencil = group(p, 1.28, 0.71, 0.38);
+    drum(pencil, 0.105, 1.87, lemon, 0, 0, 0);
+    drum(pencil, 0.11, 0.17, blue, 0, 0.96, 0);
+    drum(pencil, 0.102, 0.15, coral, 0, 1.12, 0);
+    mesh(
+      pencil,
+      new T.ConeGeometry(0.105, 0.31, 16),
+      tan,
+      0,
+      -1.09,
+      0,
+    ).rotation.z = pi;
+    mesh(
+      pencil,
+      new T.ConeGeometry(0.035, 0.1, 16),
+      black,
+      0,
+      -1.2,
+      0,
+    ).rotation.z = pi;
+    shadow(p, 0, -1.65, 0, 6, 5);
     return (u) => {
-      a.rotation.z = mix(-0.58, 0.13, u);
-      a.position.y = 0.32 * sin(u * pi);
+      const setup = ramp(u, 0, 0.4);
+      board.scale.setScalar(setup);
+      board.position.y = -0.43 + setup * 1.18;
+      pencil.rotation.z = -0.28 - 0.3 * (1 - setup);
+      pencil.scale.setScalar(setup);
+      courses.forEach(({ book, grade }, i) => {
+        const slide = 1 - ramp(u, i * 0.07, 0.28 + i * 0.07);
+        book.position.x = (i === 1 ? 1 : -1) * (0.08 + slide * 1.6);
+        book.rotation.y = [0.04, -0.12, 0.1][i] + slide * 0.35;
+        const t = ramp(u, 0.39 + i * 0.16, 0.57 + i * 0.16);
+        grade.position.z = 0.21 + (1 - t) * 0.52;
+        grade.scale.setScalar(t + 0.28 * sin(pi * t));
+      });
     };
   }
   function software(p) {
@@ -512,9 +680,11 @@ export function studio() {
     computer,
     town,
     machine,
+    semester,
     software,
     classifier,
     pipeline,
+    workspace,
     mail,
   };
   function create(kind) {

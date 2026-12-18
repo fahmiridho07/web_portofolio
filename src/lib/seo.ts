@@ -104,6 +104,7 @@ export function getCollectionPageSchema(input: {
 
 export function getCreativeWorkSchema(input: {
   site: string;
+  anonymous?: boolean;
   title: string;
   description: string;
   slug: string;
@@ -119,9 +120,9 @@ export function getCreativeWorkSchema(input: {
     url: absoluteUrl(input.site, `/projects/${input.slug}/`),
     dateCreated: String(input.year),
     inLanguage: "en",
-    author: {
-      "@id": absoluteUrl(input.site, "/#person"),
-    },
+    author: input.anonymous
+      ? undefined
+      : { "@id": absoluteUrl(input.site, "/#person") },
     keywords: input.stack.join(", "),
     ...(input.imagePath
       ? { image: absoluteUrl(input.site, input.imagePath) }
