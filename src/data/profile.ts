@@ -2,6 +2,7 @@ export const profile = {
   name: "Achmad Fahmi Ainur Ridho",
   shortName: "Achmad Fahmi Ainur Ridho",
   role: "Data Engineer",
+  headline: "I build software and data systems that make work easier.",
   location: "Indonesia",
   email: "achmadridho.id@gmail.com",
   emailHref: "mailto:achmadridho.id@gmail.com",

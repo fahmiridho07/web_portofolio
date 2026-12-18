@@ -210,12 +210,6 @@ h1 svg {
   bottom: -24%;
   left: 0;
 }
-#intro p {
-  margin-top: 4.7svh;
-  font-weight: 550;
-  font-size: clamp(16px, min(2.35vw, 3.25svh), 34px);
-  letter-spacing: -0.026em;
-}
 .desc {
   line-height: 1.55;
   max-width: 35ch;
@@ -347,10 +341,6 @@ h1 svg {
   }
   h1 {
     font-size: 11.35vw;
-  }
-  #intro p {
-    margin-top: 4.7svh;
-    font-size: clamp(15px, 4.4vw, 28px);
   }
   #portrait img {
     width: min(64vw, 31svh);
