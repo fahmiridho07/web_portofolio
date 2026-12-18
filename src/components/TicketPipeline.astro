@@ -1,0 +1,344 @@
+---
+import { sortTickets } from "@lib/cinema-tickets";
+const tickets = sortTickets();
+---
+
+<ticket-pipeline>
+  <section id="chapter-2">
+    <p class="tag">The sorting station</p>
+    <h2>Three tickets, one format.</h2>
+    <p>
+      The sorter reads each show date. Can it tell which month all three tickets
+      belong to?
+    </p>
+    <div class="sorter" aria-hidden="true">
+      <img
+        src="/miniatures/ticket-sorter.webp"
+        alt=""
+        width="1440"
+        height="768"
+        loading="lazy"
+      />
+      <canvas hidden></canvas>
+    </div>
+    <div class="controls" hidden>
+      <button class="pill" type="button" data-run>Run the pipeline</button>
+      <span role="status">Three tickets waiting.</span>
+    </div>
+    <table aria-label="Fictional cinema tickets for 2026">
+      <thead
+        ><tr><th>Source</th><th>Show date</th><th>Sorted into</th></tr></thead
+      >
+      <tbody>
+        {
+          tickets.map(({ source, raw, result }) => (
+            <tr>
+              <>
+                <th scope="row">{source}</th>
+                <td>{raw}</td>
+                <td data-result>{result}</td>
+              </>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </section>
+  <section id="chapter-3">
+    <p class="tag">The date check</p>
+    <h2>March or April?</h2>
+    <p>
+      The kiosk printed <strong>03/04/2026</strong>. Which number represents the
+      day?
+    </p>
+    <div class="steps" role="group" aria-label="Kiosk date format" hidden>
+      <button type="button" data-order="unknown" aria-pressed="true"
+        >Unknown</button
+      >
+      <button type="button" data-order="day" aria-pressed="false"
+        >Day first</button
+      >
+      <button type="button" data-order="month" aria-pressed="false"
+        >Month first</button
+      >
+    </div>
+    <div data-report role="status">
+      <p data-explanation>
+        Day first means 3 April. Month first means 4 March. Until the kiosk
+        confirms the order, the third ticket stays in review.
+      </p>
+      <dl>
+        <div><dt>April</dt><dd>2</dd></div>
+        <div><dt>March</dt><dd>0</dd></div>
+        <div><dt>In review</dt><dd>1</dd></div>
+      </dl>
+    </div>
+  </section>
+</ticket-pipeline>
+
+<style>
+  ticket-pipeline {
+    display: block;
+  }
+  .sorter {
+    margin: 1.2em auto 0;
+    max-width: min(620px, 72svh);
+  }
+  .sorter :is(img, canvas) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.92em;
+  }
+  .pill {
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+    border: 0;
+    flex-shrink: 0;
+  }
+  .controls span {
+    color: var(--ink-muted);
+    line-height: 1.4;
+  }
+  ticket-pipeline table {
+    display: table;
+    border-collapse: collapse;
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.94em;
+  }
+  ticket-pipeline :is(td, th) {
+    padding: 0.52em 0;
+  }
+  ticket-pipeline :is(td, th):last-child {
+    text-align: right;
+    width: 30%;
+  }
+  [data-active],
+  [data-report] dd {
+    color: var(--red);
+  }
+  dl {
+    margin: 1.6em 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  dl div {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+  }
+  dl div + div {
+    border-left: 1px solid var(--line);
+  }
+  dt {
+    font-size: 0.92em;
+  }
+  dd {
+    margin: 0;
+    font: 700 clamp(42px, 6vw, 64px)/1 var(--font-hand);
+  }
+  [data-explanation] {
+    min-height: 3.5em;
+  }
+  @media (max-width: 560px) {
+    .controls {
+      flex-direction: column;
+      gap: 0.75em;
+      text-align: center;
+    }
+    .controls span {
+      min-height: 2.8em;
+    }
+    .steps {
+      justify-content: space-between;
+      gap: 4px;
+    }
+    [data-explanation] {
+      min-height: 7em;
+    }
+    table {
+      font-size: 0.86em;
+    }
+  }
+</style>
+
+<script>
+  import { sortTickets } from "@lib/cinema-tickets";
+  class TicketPipeline extends HTMLElement {
+    connectedCallback() {
+      const events = new AbortController();
+      this.events = events;
+      const { signal } = events;
+      const run = this.querySelector<HTMLButtonElement>("[data-run]")!;
+      const status = this.querySelector<HTMLElement>(".controls span")!;
+      const rows = [...this.querySelectorAll<HTMLElement>("[data-result]")];
+      const totals = [...this.querySelectorAll("dd")];
+      const explanation = this.querySelector("[data-explanation]")!;
+      const choices = [
+        ...this.querySelectorAll<HTMLButtonElement>("[data-order]"),
+      ];
+      const canvas = this.querySelector("canvas")!;
+      const poster = this.querySelector("img")!;
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+      let sorter:
+        | ReturnType<
+            typeof import("@lib/miniatures/ticket-sorter.js").createSorter
+          >
+        | undefined;
+      let order = "unknown";
+      let frame = 0;
+      let time = 0;
+      const original = explanation.textContent;
+
+      function draw() {
+        if (!sorter || reduced.matches) return;
+        sorter.draw(time || 1.255, order === "unknown");
+        canvas.hidden = false;
+        poster.hidden = true;
+      }
+
+      function report() {
+        const tickets = sortTickets(order);
+        rows.forEach((row, i) => {
+          row.textContent =
+            time >= i + 1 ? tickets[i].result : time > i ? "Reading…" : "—";
+          row.toggleAttribute("data-active", time > i && time < i + 1);
+        });
+        const done = time === 3;
+        run.textContent = done
+          ? reduced.matches || !sorter
+            ? "Reset pipeline"
+            : "Replay pipeline"
+          : time
+            ? "Skip to results"
+            : "Run the pipeline";
+        status.textContent = done
+          ? order === "unknown"
+            ? "Two ready. The kiosk ticket needs review."
+            : "All three tickets have a show date."
+          : time
+            ? "Checking the show dates…"
+            : "Three tickets waiting.";
+        if (!done) return;
+        explanation.textContent =
+          order === "unknown"
+            ? original
+            : order === "day"
+              ? "The kiosk puts the day first. All three tickets are for 3 April."
+              : "The kiosk puts the month first. One ticket belongs to 4 March, leaving two in April.";
+        ["2026-04", "2026-03", null].forEach((month, i) => {
+          totals[i].textContent = String(
+            tickets.filter(
+              ({ show_date }) => (show_date?.slice(0, 7) ?? null) === month,
+            ).length,
+          );
+        });
+      }
+
+      function finish() {
+        cancelAnimationFrame(frame);
+        time = 3;
+        report();
+        draw();
+      }
+
+      function play() {
+        if (time === 3 && (reduced.matches || !sorter)) {
+          time = 0;
+          report();
+          return;
+        }
+        if (reduced.matches || !sorter || (time > 0 && time < 3))
+          return finish();
+        const start = performance.now();
+        time = 0.001;
+        report();
+        function tick(now: number) {
+          const previous = Math.floor(time);
+          time = Math.max(0.001, (now - start) / 1300);
+          if (time >= 3) return finish();
+          if (previous !== Math.floor(time)) report();
+          draw();
+          frame = requestAnimationFrame(tick);
+        }
+        frame = requestAnimationFrame(tick);
+      }
+      run.addEventListener("click", play, { signal });
+      for (const button of choices) {
+        button.addEventListener(
+          "click",
+          () => {
+            order = button.dataset.order!;
+            for (const choice of choices)
+              choice.setAttribute("aria-pressed", String(button === choice));
+            finish();
+          },
+          { signal },
+        );
+      }
+      run.parentElement!.hidden = false;
+      choices[0].parentElement!.hidden = false;
+      report();
+
+      const observer = new IntersectionObserver(
+        async ([entry]) => {
+          if (!entry.isIntersecting || reduced.matches) return;
+          observer.disconnect();
+          const device = navigator as Navigator & {
+            connection?: { saveData?: boolean };
+            deviceMemory?: number;
+          };
+          if (
+            device.connection?.saveData ||
+            (device.deviceMemory ?? 8) <= 2 ||
+            !window.WebGL2RenderingContext
+          )
+            return;
+          try {
+            const { createSorter } =
+              await import("@lib/miniatures/ticket-sorter.js");
+            if (signal.aborted || reduced.matches) return;
+            sorter = createSorter(canvas);
+            if (time === 3) report();
+            draw();
+          } catch {
+            poster.hidden = false;
+            canvas.hidden = true;
+          }
+        },
+        { rootMargin: "450px" },
+      );
+      observer.observe(canvas.parentElement!);
+      reduced.addEventListener(
+        "change",
+        () => {
+          if (reduced.matches) {
+            if (time) finish();
+            canvas.hidden = true;
+            poster.hidden = false;
+          } else if (sorter) draw();
+          else observer.observe(canvas.parentElement!);
+        },
+        { signal },
+      );
+      signal.addEventListener("abort", () => {
+        observer.disconnect();
+        cancelAnimationFrame(frame);
+        sorter?.dispose();
+      });
+    }
+    private events?: AbortController;
+    disconnectedCallback() {
+      this.events?.abort();
+    }
+  }
+  customElements.define("ticket-pipeline", TicketPipeline);
+</script>

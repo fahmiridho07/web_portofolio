@@ -1,7 +1,7 @@
 ---
-title: "Data Integration Overview"
+title: "Different systems. One language."
 slug: "data-integration-overview"
-summary: "An anonymous overview of a workplace proof of concept for combining records from different systems into a consistent dataset."
+summary: "An anonymous workplace proof of concept explored how to combine records from different systems. A fictional cinema illustrates the challenge."
 category: "data-engineering"
 status: "Proof of concept"
 year: 2026
@@ -15,52 +15,63 @@ links: []
 coverImage: "/miniatures/pipeline.webp"
 priority: 0.25
 story:
-  summary: "A workplace proof of concept explored how to combine records from different systems without losing their meaning."
-  question: "What happens when two systems write the same date differently?"
-  highlight: "One shared format"
-  outcome: "gives the next team a consistent way to read the records."
-  action: "Follow a date"
+  summary: "A workplace proof of concept explored how to combine records from different systems. Follow three fictional cinema tickets to see why the details matter."
+  question: "The goal was one shared dataset across several systems. The challenge was knowing when two fields really meant the same thing."
+  highlight: "At a fictional cinema,"
+  outcome: "someone buys a ticket in March for an April show. Which month should it count toward?"
+  action: "Follow the tickets"
+  target: "chapter-1"
 ---
 
+import TicketPipeline from "@components/TicketPipeline.astro";
+
 <section id="chapter-1">
-<p class="tag">The problem</p>
+<p class="tag">The question</p>
 
-## Is that March or April?
+## How busy were April’s shows?
 
-One system writes **03/04/2026**. Another writes **2026-04-03**. They might mean the same day. Guess wrong and a record lands in the wrong monthly report.
+The manager wants to count tickets for April shows. That puts the March purchase in **April**, because the show date is what matters.
 
-This fictional example illustrates the integration problem. It uses no workplace records or implementation details.
+There’s one catch. The counter, the app and the kiosk each write that date differently.
 
+<small>The cinema, tickets and sorting rules are fictional. Company data and implementation details stay private.</small>
 </section>
 
-<section id="chapter-2">
-<p class="tag">The example</p>
+<TicketPipeline />
 
-## Try three ways to read the date.
-
-Keep the digits the same. Change what you know about the source.
-
-<div data-gallery>
-  <figure data-step="Day first">
-    <p><strong>03/04/2026 → 3 April 2026</strong></p>
-    <figcaption>The source puts the day first. The shared record reads 2026-04-03 and belongs in April.</figcaption>
-  </figure>
-  <figure data-step="Month first">
-    <p><strong>03/04/2026 → 4 March 2026</strong></p>
-    <figcaption>The source puts the month first. The shared record reads 2026-03-04 and belongs in March.</figcaption>
-  </figure>
-  <figure data-step="Unknown">
-    <p><strong>03/04/2026 → Needs review</strong></p>
-    <figcaption>Both readings are possible. Check the source convention before assigning a month.</figcaption>
-  </figure>
-</div>
-</section>
-
-<section id="chapter-3">
+<section id="chapter-4">
 <p class="tag">The handoff</p>
 
-## Agree on meaning before combining rows.
+## What goes into the report?
 
-The proof of concept explored how different sources could feed one dataset. The date example shows why the people supplying each field and the people reading it need to agree on what it means.
+Suppose the kiosk meant **4 March**. Reading it as **3 April** moves one ticket into the wrong month. The total still looks right.
 
+That’s why the sorter keeps uncertain tickets visible for review. The manager can see how many tickets count toward April and how many still need an answer.
+
+<details class="technical">
+<summary>Under the hood · Data engineering</summary>
+
+### How the sorter reads a ticket
+
+**Field mapping.** The counter’s `show_day`, the app’s `starts_on` and the kiosk’s `screening_date` all describe the day of the show. The sorter maps them to `show_date`.
+
+**Standardization.** Each source has its own date rule. Both `3 Apr 2026` and `2026-04-03` become `2026-04-03` in the shared dataset.
+
+**Reconciliation.** Add the March, April and review counts. They should always sum to three, even when the kiosk rule changes.
+
+### Two decisions behind the report
+
+**Why hold a ticket for review?** Guessing would give the manager an immediate count. It could also put a ticket in the wrong month without anyone noticing. The sorter leaves the monthly count provisional and shows what’s still unresolved.
+
+**Why keep the original date?** A converted date alone hides how the sorter read it. Keeping the source and the original `03/04/2026` takes a little more space, but lets the manager check the reading and run the ticket again.
+
+### What if the cinema grew?
+
+These are possible extensions to the fictional sorter.
+
+**What if the kiosk sends a ticket twice?** Two people can buy tickets for the same show, so matching dates won’t catch a duplicate reliably. A stable ticket ID paired with its source would let a retry update the same record. That’s called _idempotency_.
+
+**What if years of tickets pile up?** Rebuilding every month is simple but gets slower as sales grow. An incremental pipeline could process only new or changed tickets and partition the data by show month. A correction from March to April would need to refresh both months.
+
+</details>
 </section>

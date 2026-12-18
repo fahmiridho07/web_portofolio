@@ -709,5 +709,8 @@ export function studio() {
     for (const resource of resources) resource.dispose();
     scene.clear();
   }
-  return { scene, cam, create, release };
+  return {
+    scene, cam, create, release,
+    parts: { group, box, drum, ball, line, shadow, label, cream, white, coral, red, lemon, black, blue, teal, mint, tan },
+  };
 }
