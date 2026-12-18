@@ -64,6 +64,9 @@ const sitemap = readFileSync(join(distDir, "sitemap.xml"), "utf8");
 const experience = homepage.indexOf('id="experience"');
 const contact = homepage.indexOf('id="contact"');
 expectFile("resume.pdf", "résumé");
+const redirects = readFileSync(join(distDir, "_redirects"), "utf8");
+if (/^\s*\/resume\.pdf\s+/m.test(redirects))
+  errors.push("The résumé download is shadowed by a Cloudflare redirect");
 for (const section of [
   homepage.slice(experience, contact),
   homepage.slice(contact),
