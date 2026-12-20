@@ -1,0 +1,84 @@
+---
+import { example } from "../lib/weather";
+import "../styles/weather.css";
+---
+
+<section
+  class="station"
+  data-scene="weather"
+  data-api={import.meta.env.PUBLIC_WEATHER_API === "/v1" ? "/v1" : undefined}
+  aria-labelledby="weather-title"
+>
+  <div class="heading">
+    <a class="back" href="/projects/">← All projects</a>
+    <p class="tag">Little Weather Station</p>
+    <h1 id="weather-title">Will I need<br /> an <em>umbrella?</em></h1>
+    <p class="trip">
+      Surabaya · <span data-date>15 Aug 2026</span> · 17:00–18:00 WIB
+    </p>
+  </div>
+  <div
+    class="world"
+    style="view-transition-name: art-little-weather-station"
+    aria-hidden="true"
+  >
+    <img
+      src="/miniatures/weather.webp"
+      alt=""
+      width="640"
+      height="640"
+      fetchpriority="high"
+    />
+    <canvas></canvas>
+  </div>
+  <div class="desk" id="forecast">
+    <div class="legend">
+      <span data-mode>Fictional example</span><span>Forecast issued · WIB</span>
+    </div>
+    <div
+      class="controls"
+      role="group"
+      aria-label="Choose a forecast for the same trip"
+      hidden
+    >
+      <button type="button" data-prev aria-label="Previous forecast">←</button>
+      <div data-times></div>
+      <button type="button" data-next aria-label="Next forecast">→</button>
+    </div>
+    <noscript
+      ><p>Forecasts for the same hour</p><ol>
+        {
+          example.map((r) => (
+            <li>
+              {r.label} WIB · {r.rain_mm} mm
+            </li>
+          ))
+        }
+      </ol></noscript
+    >
+    <div class="report" aria-live="polite" aria-atomic="true">
+      <strong data-amount>1.2 mm</strong>
+      <p data-sentence>
+        At noon, rain entered the forecast. Time to pack the umbrella.
+      </p>
+    </div>
+    <p class="source">
+      <span data-source>Compare three predictions for the same bus ride.</span>
+      <span data-credit hidden
+        >Source <a
+          href="https://api.met.no/weatherapi/locationforecast/2.0/documentation"
+          >MET Norway</a
+        > · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a
+        ></span>
+    </p>
+  </div>
+  <div class="strip">
+    <a href="#chapter-1">How the station works ↓</a>
+    <span>Data engineering · Python, PostgreSQL, dbt, FastAPI</span>
+  </div>
+</section>
+<script>
+  import { initOnPageLoad } from "@lib/page-script";
+  import { startStation } from "@lib/weather";
+  initOnPageLoad(startStation);
+</script>

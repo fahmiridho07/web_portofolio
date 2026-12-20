@@ -1,0 +1,43 @@
+---
+title: "Little Weather Station"
+slug: "little-weather-station"
+summary: "A miniature bus stop in Surabaya shows how three forecasts changed for one ride home. Follow the rain from a stored snapshot to a checked release."
+shortDescription: "I built a data pipeline that keeps every forecast for the 5 pm bus ride and protects the last good forecast when an update fails."
+category: "data-engineering"
+status: "Local prototype"
+year: 2026
+role: "Personal project"
+stack:
+  - Python
+  - PostgreSQL
+  - dbt
+  - FastAPI
+  - Airflow
+  - Three.js
+links: []
+coverImage: "/miniatures/weather.webp"
+scene: "weather"
+priority: 0.1
+---
+
+import WeatherStation from "@components/WeatherStation.astro";
+import WeatherEvidence from "@components/WeatherEvidence.astro";
+
+<WeatherStation />
+
+<div class="narrative">
+<section id="chapter-1">
+<p class="tag">Same trip, different forecast</p>
+
+## Why did the umbrella come out?
+
+At breakfast, the forecast said 0 mm. At noon it said 1.2 mm. By 3 pm it had dropped to 0.4 mm. All three predictions were for the same hour on the same street.
+
+I wanted to see when the forecast changed, so I built a pipeline that saves each update before the next one arrives. It keeps track of when the forecast was issued, when my station received it and when the bus leaves.
+
+That distinction matters when a forecast arrives late. If the noon prediction turns up after 3 pm, it fills a gap in the history. The latest forecast still says **0.4 mm**.
+
+</section>
+</div>
+
+<WeatherEvidence />

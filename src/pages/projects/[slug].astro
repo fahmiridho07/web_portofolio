@@ -83,8 +83,18 @@ const articlePublishedTime = `${project.data.year}-01-01T00:00:00.000Z`;
 >
   <article class="case">
     <div id="readline" aria-hidden="true"></div>
-    <CaseSnapshotHero project={project} />
-    <div class="narrative"><Content components={{ img: ContentImage }} /></div>
+    {
+      project.data.scene === "weather" ? (
+        <Content />
+      ) : (
+        <>
+          <CaseSnapshotHero project={project} />
+          <div class="narrative">
+            <Content components={{ img: ContentImage }} />
+          </div>
+        </>
+      )
+    }
     <section class="more">
       <h2>Related work</h2>{
         relatedProjects.map(({ data }) => (

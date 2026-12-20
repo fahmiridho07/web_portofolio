@@ -1,0 +1,102 @@
+<section class="actual-forecast" aria-labelledby="actual-title">
+  <p class="tag">From the real station</p>
+  <h2 id="actual-title">An evening in Surabaya</h2>
+  <p>
+    The bus ride above uses fictional forecasts. For a real comparison, I
+    matched two MET Norway updates across 11 shared hours. Here’s what each
+    predicted for <strong>20 December 2026, 20:00–21:00 WIB</strong>.
+  </p>
+  <dl>
+    <div>
+      <dt>
+        <time datetime="2026-12-18T16:17:22+07:00">
+          <span>Issued 18 Dec</span>
+          <span class="separator" aria-hidden="true">·</span>
+          <span>16:17 WIB</span>
+        </time>
+      </dt>
+      <dd>0 mm</dd>
+    </div>
+    <div>
+      <dt>
+        <time datetime="2026-12-20T18:17:29+07:00">
+          <span>Issued 20 Dec</span>
+          <span class="separator" aria-hidden="true">·</span>
+          <span>18:17 WIB</span>
+        </time>
+      </dt>
+      <dd>1.4 mm</dd>
+    </div>
+  </dl>
+  <p>
+    The prediction changed by 1.4 mm. How much rain actually fell is a different
+    question. This station tracks forecasts.
+  </p>
+  <p class="source">
+    Adapted from
+    <a href="https://api.met.no/weatherapi/locationforecast/2.0/documentation"
+      >MET Norway Locationforecast</a
+    >
+    · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+    · <a href="/examples/weather/surabaya-2026-12-20.csv" download
+      >Download the comparison</a
+    >
+  </p>
+</section>
+<section class="rehearsal" aria-labelledby="failure-title">
+  <div>
+    <p class="tag">A local recovery drill</p>
+    <h2 id="failure-title">What if an hour goes missing?</h2>
+    <p class="drill-proof">
+      I tested this by making the expected hour count disagree with the data. My
+      check blocked the update. Readers kept the last verified forecast.
+    </p>
+  </div>
+  <div>
+    <p data-check>
+      Back at the fictional bus stop, the last check was at 15:00 WIB on 15 Aug
+      2026.
+    </p>
+    <button type="button" data-outage aria-pressed="false" hidden
+      >Try the failed update</button
+    >
+    <p role="status" data-result></p>
+    <noscript
+      >In the rehearsal, a failed update leaves the last checked forecast in
+      place.</noscript
+    >
+  </div>
+</section>
+<details class="engineering">
+  <summary>Under the hood <span>Data pipeline &amp; recovery</span></summary>
+  <p>
+    My Python collector saves the original MET Norway response so I can rebuild
+    the history. In PostgreSQL, a retry of the same forecast adds no duplicate.
+    A new issue still counts even when the rain stays the same.
+  </p>
+  <p>
+    I use dbt to compare the same place, hour and forecast duration. I publish
+    the checked rows and switch the active release in one database transaction.
+    In the drill, release 4 failed the row count check, so FastAPI kept reading
+    release 3. I also restored an encrypted backup and verified all three
+    revisions in a clean database.
+  </p>
+  <ul>
+    <li>
+      <a href="/examples/weather/station-source.zip" download
+        >Reproduce the forecast and recovery · Source ZIP</a
+      >
+    </li>
+    <li><a href="/examples/weather/revisions.csv">Three forecasts · CSV</a></li>
+    <li>
+      <a href="/examples/weather/revisions.sql.txt">Comparison query · SQL</a>
+    </li>
+    <li>
+      <a href="/examples/weather/dag.py.txt">Airflow workflow · Python</a>
+    </li>
+    <li><a href="/examples/weather/check.sql.txt">Row count test · SQL</a></li>
+    <li>
+      <a href="/examples/weather/recovery.txt">Recovery drill · 20 Dec 2026</a>
+    </li>
+  </ul>
+</details>

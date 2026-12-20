@@ -1,0 +1,42 @@
+"""Optional local Airflow 2.10 DAG. Keep paused when the timer is in use."""
+
+import os
+import subprocess
+from datetime import datetime, timezone
+from pathlib import Path
+from uuid import UUID
+
+from airflow.decorators import dag, task
+
+
+@dag(
+    schedule="17 * * * *",
+    start_date=datetime(2026, 8, 1, tzinfo=timezone.utc),
+    catchup=False,
+    max_active_runs=1,
+    is_paused_upon_creation=True,
+)
+def weather_station():
+    @task(retries=0)
+    def stage(name, run_id=None):
+        root = Path(os.environ["STATION_HOME"])
+        script = (
+            "from station.pipeline import begin, step; import sys; "
+            "print(step(sys.argv[2] or begin(True),sys.argv[1]))"
+        )
+        result = subprocess.run(
+            [str(root / ".venv/bin/python"), "-c", script, name, run_id or ""],
+            cwd=root,
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=450,
+        )
+        return str(UUID(result.stdout.strip().splitlines()[-1]))
+
+    collected = stage.override(task_id="collect")("collect")
+    loaded = stage.override(task_id="load")("load", collected)
+    stage.override(task_id="publish")("publish", loaded)
+
+
+weather_station()

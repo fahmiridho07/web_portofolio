@@ -6,6 +6,7 @@ export type ImageMeta = {
 };
 
 export const imageMeta: Record<string, ImageMeta> = {
+  "/miniatures/weather.webp": { width: 640, height: 640 },
   "/miniatures/semester.webp": { width: 512, height: 512 },
   "/miniatures/software.webp": { width: 512, height: 512 },
   "/miniatures/pipeline.webp": { width: 512, height: 512 },

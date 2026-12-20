@@ -1,0 +1,6 @@
+select s.sha256
+from {{ source('raw', 'snapshot') }} s
+left join {{ ref('stg_forecast_hours') }} h using (provider, location_id, sha256)
+where s.provider = 'metno' and s.location_id = 'surabaya'
+group by s.sha256, s.hourly_count
+having count(h.valid_at) <> s.hourly_count
