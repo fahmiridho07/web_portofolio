@@ -49,6 +49,7 @@ export function mount(root) {
     root.classList.remove("animated");
     for (const a of pages) {
       a.copy?.removeAttribute("style");
+      a.copy?.classList.remove("in-view");
       const button = a.el.querySelector(".actions button");
       if (button) button.hidden = true;
     }
@@ -56,8 +57,6 @@ export function mount(root) {
       hero.removeAttribute("style");
       hero.inert = false;
       person.removeAttribute("style");
-      idx.classList.remove("show");
-      idx.inert = false;
       document.body.style.removeProperty("background-color");
       document.querySelector(".mast")?.classList.remove("moving");
     }
@@ -83,14 +82,12 @@ export function mount(root) {
     g = sky?.getContext("2d"),
     hero = $("#intro"),
     person = $("#portrait"),
-    idx = $(".index"),
-    meter = $(".meter b"),
     mast = document.querySelector(".mast");
   const colors = ["#fff2dc", "#e5f0ec", "#ffe8cf", "#fff5e3"].map(
     (hex) => new T.Color(hex),
   );
   const color = new T.Color();
-  let heroHeight, scrollRange;
+  let heroHeight;
   let W,
     H,
     U,
@@ -221,38 +218,34 @@ export function mount(root) {
     hero.style.pointerEvents = "none";
     hero.inert = p > 0.29;
     mast.classList.toggle("moving", !still && q > 0.08);
-    idx.classList.toggle("show", q > 0.75);
-    idx.inert = q <= 0.75;
-    meter.style.transform = "scaleX(" + clamp(scroll / scrollRange) + ")";
     color.copy(colors[0]);
     for (let [i, a] of pages.entries()) {
       let y = (scroll - a.top) / H;
       if (i > 0) color.lerp(colors[i % colors.length], ramp(y, -0.83, -0.09));
-      const copyIn = ramp(y, i === 0 ? -0.36 : -0.48, -0.025),
-        copyOut = ramp(y, 0.31, 0.69);
-      const opacity = still ? 1 : copyIn * (1 - copyOut);
-      a.copy.style.opacity = opacity;
+      // CSS finishes the fade even if scrolling stops right at the handoff.
+      const next = pages[i + 1];
+      const exit = next ? (scroll - next.top + H) / H : 0;
+      const active = scroll >= a.start && (!next || scroll < next.start);
+      a.copy.classList.toggle("in-view", still || active);
+      const offset = Math.min(y, 0) + Math.max(exit, 0);
       a.copy.style.transform = still
         ? "none"
-        : "translateY(" +
-          H *
-            (Math.max(0, -y) * -0.68 +
-              Math.max(0, y - a.height / H + 1) * 0.77) +
-          "px)";
-      a.copy.style.pointerEvents = opacity < 0.35 ? "none" : "auto";
+        : "translateY(" + H * 0.88 * offset + "px)";
       let v = still ? (y < -0.52 ? -1 : y > 0.7 ? 1 : 0) : y;
+      // On wide screens the new object enters the previous text column.
+      const enterAt = mob ? -0.83 : -0.68;
       const lead = i === 0 || i === 1,
-        arrive = i === 0 ? ramp(p, 0.02, 0.88) : ramp(v, -1.02, -0.02),
-        depart = i === pages.length - 1 ? 0 : ramp(v, 0.24, 1.15);
+        arrive = i === 0 ? ramp(p, 0.02, 0.88) : ramp(v, enterAt, -0.12),
+        depart = i === pages.length - 1 ? 0 : ramp(exit, 0.12, 0.63);
       const intro = lead ? 1 - ramp(p, 0.045, i === 0 ? 0.99 : 0.55) : 0;
-      let visible = (v >= -1.02 && v <= 1.15) || intro > 0;
+      const visible = (v >= enterAt && exit <= 0.63) || intro > 0;
       a.mount.visible = visible;
       if (!visible) continue;
       const side = i % 2 ? -1 : 1;
       let x = (mob ? 0.5 : 0.5 + side * 0.224) * W;
       let yy = H * (mob ? 0.286 : 0.514);
       let size = Math.min(W * (mob ? 0.154 : 0.099), H * (mob ? 0.082 : 0.112));
-      let u = still ? 1 : ramp(v, -0.62, 0.22);
+      let u = still ? 1 : ramp(v, -0.55, 0);
       let angle = a.scene === "town" ? 0.73 : a.scene === "mail" ? 0.1 : 0.32;
       if (a.scene === "workspace") {
         angle = 0.46;
@@ -277,12 +270,12 @@ export function mount(root) {
           (1 + flight * 0.55);
         yaw += sin(arrive * Tau) * 0.64;
         angle += flight * 0.4;
-        u = still ? 1 : 1 - ramp(p, 0.015, 0.48) + ramp(p, 0.48, 1.12);
+        u = still ? 1 : 1 - ramp(p, 0.015, 0.48) + ramp(p, 0.48, 1);
       } else {
         let away = 1 - arrive;
-        x += side * away * (0.47 - 0.7 * sin(pi * away)) * W;
-        yy += away * H * (mob ? 0.77 : 0.56);
-        size *= 0.64 + 0.36 * arrive + 0.44 * sin(pi * away);
+        x += side * away * (0.57 - 0.55 * sin(pi * away)) * W;
+        if (!mob) yy += away * H * 0.22;
+        size *= arrive + 0.36 * sin(pi * away);
         if (i === 1 && intro > 0) {
           x = W * (mob ? 0.81 : 0.813) + W * 0.36 * (1 - intro);
           yy = H * (mob ? 0.47 : 0.6) - H * 0.38 * (1 - intro);
@@ -303,16 +296,18 @@ export function mount(root) {
           playing = null;
         else {
           let t = clamp((now - playing.at) / 2100);
-          u = t < 0.21 ? 1 - ramp(t, 0, 0.21) : ramp(t, 0.21, 0.94);
+          // Replay the full route even if scrolling paused partway through it.
+          if (t < 0.21) u *= 1 - ramp(t, 0, 0.21);
+          else u = mix(ramp(t, 0.21, 0.82), u, ramp(t, 0.88, 1));
           request();
         }
       }
       if (a.scene === "town") yaw -= 0.93 * ramp(v, -0.25, 0.55);
       if (a.scene === "machine") angle += 0.28 * sin(u * pi);
       const smoothExit = depart;
-      yy -= smoothExit * 0.88 * H;
+      yy -= smoothExit * 0.74 * H;
       x += side * smoothExit * 0.32 * W;
-      size *= 1 + sin(smoothExit * pi) * 0.3;
+      size *= 1 - ramp(smoothExit, 0.46, 1);
       a.mount.scale.setScalar(Math.max(size, 0.01));
       a.mount.position.set(x - W / 2, H / 2 - yy, 0);
       a.mount.rotation.order = "XYZ";
@@ -334,10 +329,9 @@ export function mount(root) {
     // geometry reads before changing canvas sizes or writing per-frame styles.
     if (!isCase) {
       heroHeight = hero.offsetHeight;
-      scrollRange = Math.max(1, document.documentElement.scrollHeight - H);
       for (const a of pages) {
         a.top = a.el.offsetTop;
-        a.height = a.el.offsetHeight;
+        a.start = a === pages[0] ? heroHeight * 0.66 : a.top - H * 0.6;
       }
     }
     U = Math.min(W, H);
@@ -390,7 +384,10 @@ export function mount(root) {
         on(button, "click", () => replay(a));
       }
       on(a.el, "focusin", (e) => {
-        if (e.target.matches(":focus-visible") && +a.copy.style.opacity < 0.7)
+        if (
+          e.target.matches(":focus-visible") &&
+          !a.copy.classList.contains("in-view")
+        )
           window.scrollTo({ top: a.el.offsetTop, behavior: "instant" });
       });
     }

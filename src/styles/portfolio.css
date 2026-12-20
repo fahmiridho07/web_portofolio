@@ -124,9 +124,6 @@ html:has(.journey .chapter:target) {
 .animated .still {
   position: absolute;
 }
-.journey:not(.animated) .index {
-  display: none;
-}
 #contact .contact-email {
   margin-block: 1.25rem 0.75rem;
   font-size: clamp(14px, 1.35vw, 20px);
