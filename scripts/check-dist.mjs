@@ -63,17 +63,8 @@ const homepage = readFileSync(join(distDir, "index.html"), "utf8");
 const sitemap = readFileSync(join(distDir, "sitemap.xml"), "utf8");
 const experience = homepage.indexOf('id="experience"');
 const contact = homepage.indexOf('id="contact"');
-expectFile("resume.pdf", "résumé");
-const redirects = readFileSync(join(distDir, "_redirects"), "utf8");
-if (/^\s*\/resume\.pdf\s+/m.test(redirects))
-  errors.push("The résumé download is shadowed by a Cloudflare redirect");
-for (const section of [
-  homepage.slice(experience, contact),
-  homepage.slice(contact),
-]) {
-  if (!section.includes('href="/resume.pdf"'))
-    errors.push("Missing résumé link in Experience or Contact");
-}
+if (existsSync(join(distDir, "resume.pdf")) || homepage.includes("/resume.pdf"))
+  errors.push("The résumé should be absent from the public portfolio");
 if (
   experience < 0 ||
   contact < experience ||
