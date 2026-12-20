@@ -7,7 +7,6 @@ export const profile = {
   email: "achmadridho.id@gmail.com",
   emailHref: "mailto:achmadridho.id@gmail.com",
   contactHref: "/#contact",
-  resumeHref: "/resume.pdf",
   summary:
     "I’m a Data Engineer. I build data pipelines that bring scattered records together for reporting.",
   links: [

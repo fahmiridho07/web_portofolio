@@ -162,20 +162,6 @@ html:has(.journey .chapter:target) {
 #experience h2 {
   font-size: min(5.85vw, 8.5svh);
 }
-.experience-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5em;
-}
-.experience-heading a {
-  color: var(--rust-deep);
-  font-size: clamp(13px, 1.1vw, 17px);
-  font-weight: 600;
-  padding-block: 0.45em;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
 .roles {
   list-style: none;
   padding: 0;

@@ -167,12 +167,7 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
           alt=""
         />
         <div class="copy">
-          <div class="experience-heading">
-            <p class="tag">Experience</p>
-            <a href={profile.resumeHref} download="Ridho-Data-Engineer.pdf"
-              >Résumé (PDF) ↓</a
-            >
-          </div>
+          <p class="tag">Experience</p>
           <h2 id="experience-title">Where I’ve <em>worked.</em></h2>
           <ol class="roles">
             {
@@ -216,9 +211,6 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
                 <a href={link.href}>{link.label} ↗</a>
               ))
             }
-            <a href={profile.resumeHref} download="Ridho-Data-Engineer.pdf"
-              >Résumé (PDF) ↓</a
-            >
           </div>
         </div>
       </div>
