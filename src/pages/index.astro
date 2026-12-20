@@ -1,7 +1,7 @@
 ---
 import { experience, profile } from "@data/profile";
 import { pageSeo } from "@data/seo";
-import { sceneFor, replayLabels } from "@data/scenes";
+import { sceneFor } from "@data/scenes";
 import { getSortedProjects } from "@lib/projects";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import Motion from "@components/Motion.astro";
@@ -137,12 +137,10 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
                   </p>
                 )}
                 <div class="actions">
-                  <>
-                    <a class="pill" href={"/projects/" + data.slug + "/"}>
-                      Read case study ↗
-                    </a>
-                    <button hidden>{replayLabels[scene]} ↻</button>
-                  </>
+                  <a class="pill" href={"/projects/" + data.slug + "/"}>
+                    Read case study ↗
+                  </a>
+                  {scene === "town" && <button hidden>Run route ↻</button>}
                 </div>
               </div>
             </div>
@@ -215,11 +213,6 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
         </div>
       </div>
     </section>
-    <div class="index">
-      <a href="#intro">↑ Top</a><div class="meter"><b></b></div><a
-        href="/projects/">All projects ↗</a
-      >
-    </div>
     <Motion />
   </div></BaseLayout
 >
