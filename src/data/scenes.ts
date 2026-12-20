@@ -7,6 +7,7 @@ export const scenes = [
   "software",
   "classifier",
   "pipeline",
+  "weather",
 ] as const;
 export type Scene = (typeof scenes)[number];
 const defaults: Record<(typeof projectCategoryIds)[number], Scene> = {

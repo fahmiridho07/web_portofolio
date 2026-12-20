@@ -1,0 +1,11 @@
+with revisions as (
+    select *,
+        lag(rain_mm) over timeline as prior_mm,
+        row_number() over timeline as revision_number,
+        lead(issued_at) over timeline is null as is_latest
+    from {{ ref('int_valid_revisions') }}
+    window timeline as (
+        partition by provider, location_id, valid_at, period_minutes order by issued_at
+    )
+)
+select *, rain_mm - prior_mm as delta_mm from revisions

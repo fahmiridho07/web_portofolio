@@ -1,0 +1,20 @@
+Little Weather Station  /  20 December 2026
+Local recovery drill using fictional data
+
+The last checked release stayed readable during two simulated provider
+timeouts. In an isolated database the scheduler heartbeat was aged by
+three hours. One successful check restored the healthy state. Release 1
+and its forecast values stayed the same throughout.
+
+In a separate warehouse rehearsal a wrong row count failed the dbt
+reconciliation check. Release 4 was rejected. Readers stayed on 3.
+The operator verified rollback to 1, then returned to 3.
+
+The application rehearsal swapped in an unavailable API image.
+HTTPS returned 200, then 503, then 200 after restoring the previous
+image. The forecast still contained three revisions ending at 0.4 mm.
+
+A downloaded encrypted PostgreSQL dump restored three matching rows in
+a clean local database. All three source manifests passed verification.
+The object store and database share one host. This drill did not test
+loss of the host.
