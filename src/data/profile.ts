@@ -26,10 +26,12 @@ export const experience = [
     role: profile.role,
     period: "Current role",
     company: null,
+    summary:
+      "A team prototype explored how to combine and validate records from different systems.",
     projects: [
       {
         slug: "data-integration-overview",
-        label: "Combining data from different systems",
+        label: "See how data integration works",
       },
     ],
   },

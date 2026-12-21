@@ -5,7 +5,8 @@ import { sceneFor } from "@data/scenes";
 import { getSortedProjects } from "@lib/projects";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import Motion from "@components/Motion.astro";
-const projects = (await getSortedProjects())
+const allProjects = await getSortedProjects();
+const projects = allProjects
   .filter((p) => p.data.featuredOrder !== undefined)
   .sort((a, b) => a.data.featuredOrder! - b.data.featuredOrder!);
 const chapters: Record<string, { title: [string, string]; toolCount: number }> =
@@ -141,6 +142,11 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
                     Read case study ↗
                   </a>
                   {scene === "town" && <button hidden>Run route ↻</button>}
+                  {i === projects.length - 1 && (
+                    <a href="/projects/">
+                      Explore all {allProjects.length} projects ↗
+                    </a>
+                  )}
                 </div>
               </div>
             </div>
@@ -169,13 +175,14 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
           <h2 id="experience-title">Where I’ve <em>worked.</em></h2>
           <ol class="roles">
             {
-              experience.map(({ role, period, company, projects }) => (
+              experience.map(({ role, period, company, summary, projects }) => (
                 <li>
                   <h3>{role}</h3>
                   <p>
                     {company && <>{company} · </>}
                     {period}
                   </p>
+                  {summary && <p>{summary}</p>}
                   <div>
                     {projects.map(({ slug, label }) => (
                       <a href={`/projects/${slug}/`}>{label} ↗</a>
