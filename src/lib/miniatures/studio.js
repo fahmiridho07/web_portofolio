@@ -55,27 +55,31 @@ export function studio() {
     p.add(a);
     return a;
   }
+  // Tiny bevels need fewer faces than the large rounded silhouettes.
   function box(p, w, h, d, c, x = 0, y = 0, z = 0, r = 0.045) {
     let key = [w, h, d, r].join();
     if (!geos.has(key))
       geos.set(
         key,
-        r ? new RoundedBoxGeometry(w, h, d, 2, r) : new T.BoxGeometry(w, h, d),
+        r
+          ? new RoundedBoxGeometry(w, h, d, r <= 0.06 ? 1 : 2, r)
+          : new T.BoxGeometry(w, h, d),
       );
     return mesh(p, geos.get(key), c, x, y, z);
   }
-  const sphere = new T.SphereGeometry(1, 24, 16);
+  const sphere = new T.SphereGeometry(1, 18, 12);
   function ball(p, r, c, x, y, z) {
     let a = mesh(p, sphere, c, x, y, z);
     a.scale.setScalar(r);
     return a;
   }
   function drum(p, r, h, c, x, y, z) {
-    return mesh(p, new T.CylinderGeometry(r, r, h, 36), c, x, y, z);
+    return mesh(p, new T.CylinderGeometry(r, r, h, r < 0.2 ? 18 : 32), c, x, y, z);
   }
   function line(p, points, c, r) {
     const path = new T.CatmullRomCurve3(points.map((a) => new T.Vector3(...a)));
-    const a = mesh(p, new T.TubeGeometry(path, 84, r, 8, false), c, 0, 0, 0);
+    const segments = Math.min(84, points.length * 10);
+    const a = mesh(p, new T.TubeGeometry(path, segments, r, 6, false), c, 0, 0, 0);
     a.path = path;
     return a;
   }

@@ -12,27 +12,53 @@ export function mount(root) {
     reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const isCase = root.dataset.motion === "case",
     art = $("canvas#art") || $("canvas");
+  // Multisampling a full viewport is expensive even when only a small
+  // miniature is visible. Keep it on the smaller case-study canvases.
+  const antialias = isCase;
   const gl = art.getContext("webgl2", {
     alpha: true,
-    antialias: true,
+    antialias,
     powerPreference: "low-power",
   });
   if (!gl) return;
   const renderer = new T.WebGLRenderer({
     canvas: art,
     context: gl,
-    antialias: true,
+    antialias,
     alpha: true,
   });
   const { scene, cam, create, release } = studio();
   const pages = [...(isCase ? [root] : root.querySelectorAll(".chapter"))].map(
     (el) => ({
-      ...create(el.dataset.scene),
+      mount: null,
       el,
       scene: el.dataset.scene,
       copy: el.querySelector(".copy"),
     }),
   );
+  function prepare(page) {
+    if (!page.mount) Object.assign(page, create(page.scene));
+  }
+  // Build only the visible models on the first frame. Prepare later chapters
+  // one at a time during idle periods, with a synchronous path for anchor jumps.
+  let idle;
+  function warm() {
+    if (destroyed || !window.requestIdleCallback || document.hidden || isCase)
+      return;
+    const next = pages.find((page) => !page.mount);
+    if (!next) return;
+    idle = requestIdleCallback((deadline) => {
+      idle = undefined;
+      if (destroyed || document.hidden) return;
+      if (deadline.timeRemaining() > 6) {
+        if (!next.mount) {
+          prepare(next);
+          next.mount.visible = false;
+        }
+      }
+      warm();
+    });
+  }
   const events = new AbortController(),
     on = (target, type, fn) =>
       target.addEventListener(type, fn, {
@@ -45,6 +71,7 @@ export function mount(root) {
     if (destroyed) return;
     destroyed = true;
     cancelAnimationFrame(raf);
+    if (idle !== undefined) cancelIdleCallback(idle);
     events.abort();
     root.classList.remove("animated");
     for (const a of pages) {
@@ -66,6 +93,7 @@ export function mount(root) {
   function caseFrame(now) {
     const a = pages[0],
       u = ramp(now - start, 0, 1350);
+    prepare(a);
     a.mount.visible = true;
     a.mount.scale.setScalar(Math.min(W, H) / 5.7);
     a.mount.rotation.set(
@@ -87,7 +115,8 @@ export function mount(root) {
     (hex) => new T.Color(hex),
   );
   const color = new T.Color();
-  let heroHeight;
+  let heroHeight,
+    heroHidden = false;
   let W,
     H,
     U,
@@ -112,7 +141,10 @@ export function mount(root) {
     g.fillStyle = col;
     g.fill();
   }
+  let skyClear = false;
   function sun(q) {
+    if (skyClear && q >= 0.78) return;
+    skyClear = q >= 0.78;
     const mob = mobile.matches,
       travel = ramp(q, 0, 0.96);
     const x = W * (0.5 + 0.24 * travel),
@@ -187,36 +219,45 @@ export function mount(root) {
       g.restore();
     }
   }
+  let lastFrame = 0,
+    ratio;
   function render(now) {
     raf = 0;
     if (destroyed) return;
     if (isCase) return caseFrame(now);
+    const elapsed = now - lastFrame;
+    lastFrame = now;
     const mob = mobile.matches,
       still = reduced.matches;
     if (still) {
       mx = my = 0;
     } else {
-      mx += (dx - mx) * 0.13;
-      my += (dy - my) * 0.13;
+      // Time-based damping keeps pointer response consistent across displays.
+      const follow = 1 - Math.exp(-Math.min(elapsed, 48) / 120);
+      mx += (dx - mx) * follow;
+      my += (dy - my) * follow;
       if (Math.abs(mx - dx) + Math.abs(my - dy) > 0.003) request();
     }
     const scroll = scrollY;
     const q = scroll / heroHeight,
       p = still ? Math.round(q) : q;
     sun(p);
-    const drop = ramp(p, 0, 0.63);
-    person.style.transform =
-      "translate3d(" +
-      mx * U * 0.08 +
-      "px," +
-      drop * H * 0.58 +
-      "px,0) scale(" +
-      (1 + drop * 0.6) +
-      ")";
-    person.style.opacity = 1 - ramp(p, 0.12, 0.58);
-    hero.style.opacity = still ? 1 : 1 - ramp(p, 0.025, 0.27);
-    hero.style.pointerEvents = "none";
-    hero.inert = p > 0.29;
+    if (p < 0.78 || !heroHidden) {
+      const drop = ramp(p, 0, 0.63);
+      person.style.transform =
+        "translate3d(" +
+        mx * U * 0.08 +
+        "px," +
+        drop * H * 0.58 +
+        "px,0) scale(" +
+        (1 + drop * 0.6) +
+        ")";
+      person.style.opacity = 1 - ramp(p, 0.12, 0.58);
+      hero.style.opacity = still ? 1 : 1 - ramp(p, 0.025, 0.27);
+      hero.style.pointerEvents = "none";
+      hero.inert = p > 0.29;
+      heroHidden = p >= 0.78;
+    }
     mast.classList.toggle("moving", !still && q > 0.08);
     color.copy(colors[0]);
     for (let [i, a] of pages.entries()) {
@@ -227,7 +268,10 @@ export function mount(root) {
       const exit = next ? (scroll - next.top + H) / H : 0;
       const active = scroll >= a.start && (!next || scroll < next.start);
       a.copy.classList.toggle("in-view", still || active);
-      const offset = Math.min(y, 0) + Math.max(exit, 0);
+      const offset = Math.max(
+        -1,
+        Math.min(1, Math.min(y, 0) + Math.max(exit, 0)),
+      );
       a.copy.style.transform = still
         ? "none"
         : "translateY(" + H * 0.88 * offset + "px)";
@@ -239,8 +283,12 @@ export function mount(root) {
         depart = i === pages.length - 1 ? 0 : ramp(exit, 0.12, 0.63);
       const intro = lead ? 1 - ramp(p, 0.045, i === 0 ? 0.99 : 0.55) : 0;
       const visible = (v >= enterAt && exit <= 0.63) || intro > 0;
-      a.mount.visible = visible;
-      if (!visible) continue;
+      if (!visible) {
+        if (a.mount) a.mount.visible = false;
+        continue;
+      }
+      prepare(a);
+      a.mount.visible = true;
       const side = i % 2 ? -1 : 1;
       let x = (mob ? 0.5 : 0.5 + side * 0.224) * W;
       let yy = H * (mob ? 0.286 : 0.514);
@@ -322,9 +370,18 @@ export function mount(root) {
     renderer.render(scene, cam);
   }
   function resize() {
-    W = art.clientWidth;
-    H = art.clientHeight;
-    if (!W || !H) return;
+    const width = art.clientWidth,
+      height = art.clientHeight;
+    if (!width || !height) return;
+    // Use one stable backing size throughout a scroll, even on high-DPI displays.
+    const d = Math.min(
+      1.65,
+      devicePixelRatio,
+      Math.sqrt(1500000 / (width * height)),
+    );
+    const changed = W !== width || H !== height || d !== ratio;
+    W = width;
+    H = height;
     // Sections have fixed viewport-based heights while animated. Batch all
     // geometry reads before changing canvas sizes or writing per-frame styles.
     if (!isCase) {
@@ -335,15 +392,18 @@ export function mount(root) {
       }
     }
     U = Math.min(W, H);
-    let d = Math.min(1.65, devicePixelRatio);
+    if (!changed) {
+      request();
+      return;
+    }
+    ratio = d;
+    lastFrame = 0;
     if (sky) {
-      sky.width = W * d;
-      sky.height = H * d;
+      sky.width = W * Math.min(1.25, d);
+      sky.height = H * Math.min(1.25, d);
+      skyClear = false;
     }
-    if (renderer) {
-      renderer.setPixelRatio(d);
-      renderer.setSize(W, H, false);
-    }
+    renderer.setDrawingBufferSize(W, H, ratio);
     cam.left = -W / 2;
     cam.right = W / 2;
     cam.top = H / 2;
@@ -361,7 +421,13 @@ export function mount(root) {
   events.signal.addEventListener("abort", () => sizing.disconnect());
   on(window, "resize", resize);
   on(document, "visibilitychange", () => {
-    if (!document.hidden) request();
+    if (document.hidden) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    } else {
+      request();
+      if (idle === undefined) warm();
+    }
   });
   on(art, "webglcontextlost", dispose);
   if (!isCase) {
@@ -399,5 +465,6 @@ export function mount(root) {
   if (target)
     window.scrollTo({ top: target.el.offsetTop, behavior: "instant" });
   resize();
+  warm();
   return dispose;
 }
