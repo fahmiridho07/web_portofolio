@@ -19,6 +19,42 @@ export function createWeather(canvas) {
   const { scene, cam, parts, release } = studio();
   cam.position.z = 1600;
   cam.far = 3200;
+  const stage = parts.group();
+  stage.rotation.set(0.31, -0.39, 0.018);
+  const update = buildWeather(parts, stage);
+  function draw(rain, phase = 0, open = rain > 0 ? 1 : 0) {
+    const w = canvas.clientWidth || 640,
+      h = canvas.clientHeight || 640;
+    const scale = Math.min(w / 6.47, h / 5.84);
+    cam.left = -w / 2;
+    cam.right = w / 2;
+    cam.top = h / 2;
+    cam.bottom = -h / 2;
+    cam.updateProjectionMatrix();
+    const ratio = Math.min(window.devicePixelRatio, 1.65);
+    if (
+      canvas.width !== Math.floor(w * ratio) ||
+      canvas.height !== Math.floor(h * ratio)
+    ) {
+      renderer.setPixelRatio(ratio);
+      renderer.setSize(w, h, false);
+    }
+    stage.scale.setScalar(scale);
+    stage.position.y = -scale * 0.11;
+    update(rain, phase, open);
+    renderer.render(scene, cam);
+  }
+  return {
+    draw,
+    dispose() {
+      release();
+      renderer.dispose();
+    },
+  };
+}
+
+// Both the scrolling homepage and the forecast controls drive this model.
+export function buildWeather(parts, stage) {
   const {
     group,
     box,
@@ -39,8 +75,6 @@ export function createWeather(canvas) {
     tan,
   } = parts;
   const pi = Math.PI;
-  const stage = group();
-  stage.rotation.set(0.31, -0.39, 0.018);
   const oval = (p, x, y, z, w, h, d, c) => {
     const a = ball(p, 1, c, x, y, z);
     a.scale.set(w, h, d);
@@ -334,30 +368,12 @@ export function createWeather(canvas) {
     a.rotation.z = -0.19;
     return a;
   });
-  function draw(rain, phase = 0, open = rain > 0 ? 1 : 0) {
+  return (rain, phase, open) => {
     sun.visible = rain !== null;
     umbrella.visible = rain !== null;
     water.visible = rain !== null;
     const intensity = Math.min(1, Math.max(0, (rain ?? 0) / 1.2)),
       wet = rain > 0;
-    const w = canvas.clientWidth || 640,
-      h = canvas.clientHeight || 640;
-    const scale = Math.min(w / 6.47, h / 5.84);
-    cam.left = -w / 2;
-    cam.right = w / 2;
-    cam.top = h / 2;
-    cam.bottom = -h / 2;
-    cam.updateProjectionMatrix();
-    const ratio = Math.min(window.devicePixelRatio, 1.65);
-    if (
-      canvas.width !== Math.floor(w * ratio) ||
-      canvas.height !== Math.floor(h * ratio)
-    ) {
-      renderer.setPixelRatio(ratio);
-      renderer.setSize(w, h, false);
-    }
-    stage.scale.setScalar(scale);
-    stage.position.y = -scale * 0.11;
     cloud.scale.setScalar(0.49 + intensity * 0.57);
     cloud.position.x = 0.63 - intensity * 0.68;
     fluff.color.set(white).lerp(new T.Color(blue), intensity * 0.47);
@@ -383,14 +399,6 @@ export function createWeather(canvas) {
       if (a.position.y < 1.08 && a.position.x > 0.72 && a.position.x < 2.48)
         a.visible = false;
     });
-    renderer.render(scene, cam);
-  }
-  return {
-    draw,
-    dispose() {
-      release();
-      renderer.dispose();
-    },
   };
 }
 

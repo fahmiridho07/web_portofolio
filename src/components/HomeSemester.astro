@@ -1,0 +1,127 @@
+---
+import { courses } from "../lib/miniatures/semester.js";
+const credits = courses.reduce((sum, course) => sum + course.credits, 0);
+---
+
+<p class="desc">
+  I tracked enrollment separately so a class still counts while its grade is
+  pending.
+</p>
+<div class="semester" data-semester data-count="0">
+  <div class="summary">
+    <strong>{credits} credits enrolled</strong>
+    <span><b data-total>0</b> of {courses.length} grades in</span>
+  </div>
+  <div class="subjects">
+    {
+      courses.map((course) => (
+        <span>
+          {course.name} <b data-grade={course.grade}>—</b>
+        </span>
+      ))
+    }
+  </div>
+  <button type="button"
+    >Release a grade <span aria-hidden="true">→</span></button
+  >
+  <span class="announcement" role="status" aria-atomic="true"></span>
+</div>
+<noscript
+  ><p>
+    All {credits} credits count from enrollment. Grades arrive later.
+  </p></noscript
+>
+
+<script>
+  const semester = document.querySelector<HTMLElement>("[data-semester]");
+  if (semester) {
+    const button = semester.querySelector("button")!;
+    const grades = semester.querySelectorAll<HTMLElement>("[data-grade]");
+    const poster = semester
+      .closest(".chapter")!
+      .querySelector<HTMLImageElement>(".still")!;
+    const total = semester.querySelector("[data-total]")!;
+    const live = semester.querySelector('[role="status"]')!;
+    const credits = semester.querySelector("strong")!.textContent;
+    button.addEventListener("click", () => {
+      const count = (Number(semester.dataset.count) + 1) % (grades.length + 1);
+      semester.dataset.count = total.textContent = String(count);
+      grades.forEach((grade, index) => {
+        grade.textContent = index < count ? grade.dataset.grade! : "—";
+      });
+      const complete = count === grades.length;
+      button.firstChild!.textContent = complete
+        ? "Start over "
+        : "Release a grade ";
+      button.querySelector("span")!.textContent = complete ? "↻" : "→";
+      const result = count
+        ? grades[count - 1].parentElement!.textContent
+        : "Semester reset";
+      live.textContent = `${result}. ${count} of ${grades.length} grades in. ${credits}.`;
+      poster.src = `/miniatures/semester-stage-${count}.webp`;
+      semester.dispatchEvent(new Event("gradechange"));
+    });
+  }
+</script>
+
+<style>
+  .semester {
+    max-width: 23rem;
+    font-size: clamp(14px, 1.12vw, 17px);
+    font-variant-numeric: tabular-nums;
+  }
+  .summary,
+  .subjects {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.35em;
+  }
+  .summary {
+    padding-bottom: 0.55em;
+    border-bottom: 1px solid var(--line);
+  }
+  .subjects {
+    padding-top: 0.55em;
+    font-size: 0.95em;
+    color: var(--ink-muted);
+  }
+  .subjects b {
+    display: inline-block;
+    text-align: center;
+    width: 1.1em;
+    color: var(--rust-deep);
+  }
+  button {
+    min-height: 44px;
+    font-weight: 650;
+    color: var(--rust-deep);
+  }
+  button:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .announcement {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  @media (max-width: 360px), (max-height: 600px) {
+    .semester {
+      font-size: 13px;
+    }
+    .summary {
+      padding-bottom: 0.3em;
+    }
+    .subjects {
+      padding-top: 0.3em;
+    }
+  }
+  @media (scripting: none) {
+    .semester {
+      display: none;
+    }
+  }
+</style>

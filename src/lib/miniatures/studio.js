@@ -1,3 +1,5 @@
+import { plans, stops } from "./routes.js";
+import { courses as semesterCourses } from "./semester.js";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 const pi = Math.PI,
@@ -235,21 +237,29 @@ export function studio() {
       });
     };
   }
-  function town(p) {
+  function town(p, compare = false) {
     box(p, 4.35, 0.37, 3.9, 0xc88042, 0, -0.58, 0, 0.16);
     box(p, 4.4, 0.24, 3.94, 0xc0d89e, 0, -0.38, 0, 0.12);
     shadow(p, 0, -0.83, 0, 6.7, 5.9);
     const houses = [],
       trees = [];
-    for (let [x, z, h, c] of [
-      [-1.35, -1.2, 0.68, coral],
-      [-0.25, -1.18, 1.4, blue],
-      [0.89, -1.18, 0.86, lemon],
-      [1.43, 0.16, 1.12, red],
-      [-1.36, 0.39, 0.57, teal],
-      [0.06, 0.5, 0.83, coral],
-      [0.93, 1.27, 0.54, blue],
-    ]) {
+    const buildings = compare
+      ? stops.map(([x, z], i) => [
+          x,
+          z * 2.1,
+          z > 0 ? 0.32 : 0.64,
+          [blue, coral, lemon, teal, coral, red][i],
+        ])
+      : [
+          [-1.35, -1.2, 0.68, coral],
+          [-0.25, -1.18, 1.4, blue],
+          [0.89, -1.18, 0.86, lemon],
+          [1.43, 0.16, 1.12, red],
+          [-1.36, 0.39, 0.57, teal],
+          [0.06, 0.5, 0.83, coral],
+          [0.93, 1.27, 0.54, blue],
+        ];
+    for (const [x, z, h, c] of buildings) {
       let a = group(p, x, -0.25, z);
       houses.push(a);
       shadow(p, x + 0.12, -0.249, z + 0.03, 1.35, 1);
@@ -264,16 +274,25 @@ export function studio() {
           box(a, 0.035, 0.14, 0.11, blue, 0.32, row, i, 0.01);
         }
     }
-    for (let [x, z] of [
-      [-1.8, 1.3],
-      [-1.58, 1.55],
-      [1.7, -1.38],
-      [1.81, 1.18],
-      [-0.8, -1.56],
-      [0.64, 0.22],
-      [-0.65, 1.48],
-      [-1.9, -0.95],
-    ]) {
+    for (let [x, z] of compare
+      ? [
+          [-1.85, -0.05],
+          [1.85, 0.21],
+          [-0.68, -1.54],
+          [0.68, 1.49],
+          [-0.68, 1.56],
+          [0.68, -1.56],
+        ]
+      : [
+          [-1.8, 1.3],
+          [-1.58, 1.55],
+          [1.7, -1.38],
+          [1.81, 1.18],
+          [-0.8, -1.56],
+          [0.64, 0.22],
+          [-0.65, 1.48],
+          [-1.9, -0.95],
+        ]) {
       let a = group(p, x, -0.25, z);
       trees.push(a);
       drum(a, 0.048, 0.4, tan, 0, 0.2, 0);
@@ -297,19 +316,60 @@ export function studio() {
       [1.16, -0.19, 0.74],
       [1.96, -0.19, 0.69],
     ];
-    line(p, pts, white, 0.115);
-    const route = line(
-      p,
-      pts.map(([x, y, z]) => [x, y + 0.095, z]),
-      coral,
-      0.044,
-    );
+    const routes = compare
+      ? plans.map(({ order, color }) => {
+          // Add short tangents at each stop so the road bends without overshooting.
+          const points = order.map(
+            (i) => new T.Vector3(stops[i][0], -0.19, stops[i][1]),
+          );
+          const path = [];
+          points.forEach((point, i) => {
+            if (i)
+              path.push(
+                point
+                  .clone()
+                  .lerp(points[i - 1], 0.085)
+                  .toArray(),
+              );
+            path.push(point.toArray());
+            if (i + 1 < points.length)
+              path.push(
+                point
+                  .clone()
+                  .lerp(points[i + 1], 0.085)
+                  .toArray(),
+              );
+          });
+          return road(path, color);
+        })
+      : [road(pts, coral)];
+    function road(path, color) {
+      const base = line(p, path, white, 0.115);
+      const trace = line(
+        p,
+        path.map(([x, y, z]) => [x, y + 0.095, z]),
+        color,
+        compare ? 0.063 : 0.044,
+      );
+      // Shared studio materials must stay opaque on the buildings.
+      if (compare)
+        for (const part of [base, trace]) {
+          part.material = part.material.clone();
+          part.material.transparent = true;
+        }
+      return { base, trace };
+    }
+    if (compare)
+      for (const [x, z] of stops) {
+        drum(p, 0.15, 0.04, white, x, -0.045, z);
+        drum(p, 0.095, 0.05, black, x, -0.03, z);
+      }
     let car = group(p);
     box(car, 0.34, 0.18, 0.22, red, 0, 0.1, 0);
     box(car, 0.19, 0.12, 0.2, white, 0, 0.23, 0);
     for (let x of [-0.095, 0.095])
       for (let z of [-0.11, 0.11]) ball(car, 0.06, black, x, 0.06, z);
-    const marker = group(p, 1.93, 0, 0.69);
+    const marker = group(p, compare ? 1.36 : 1.93, 0, compare ? -0.7 : 0.69);
     ball(marker, 0.24, coral, 0, 0.54, 0);
     mesh(
       marker,
@@ -320,7 +380,7 @@ export function studio() {
       0,
     ).rotation.z = pi;
     ball(marker, 0.09, white, 0.04, 0.55, 0.207);
-    return (u) => {
+    return (u, plan = 0, progress = 1, opacity = 1) => {
       houses.forEach(
         (a, i) =>
           (a.scale.y = 0.02 + 0.98 * ramp(u, i * 0.036, 0.38 + i * 0.036)),
@@ -330,12 +390,20 @@ export function studio() {
           0.01 + 0.99 * ramp(u, i * 0.04 + 0.12, i * 0.04 + 0.52),
         ),
       );
-      let k = ramp(u, 0.12, 1);
-      route.geometry.setDrawRange(0, Math.floor(k * 84) * 48);
+      const k = ramp(u, 0.12, 1) * progress;
+      routes.forEach(({ base, trace }, i) => {
+        trace.visible = base.visible = i === plan;
+        if (compare) trace.material.opacity = base.material.opacity = opacity;
+      });
+      const route = routes[plan].trace;
+      const segments = route.geometry.parameters.tubularSegments;
+      const ring = route.geometry.index.count / segments;
+      route.geometry.setDrawRange(0, Math.floor(k * segments) * ring);
+      car.scale.setScalar(opacity);
       car.position.copy(route.path.getPointAt(k));
       let d = route.path.getTangentAt(k);
       car.rotation.y = -Math.atan2(d.z, d.x);
-      marker.scale.setScalar(0.01 + 0.99 * ramp(u, 0.71, 0.99));
+      marker.scale.setScalar(opacity * (0.01 + 0.99 * ramp(k, 0.8, 1)));
     };
   }
   function machine(p) {
@@ -551,7 +619,7 @@ export function studio() {
       box(board, 0.39, 0.39, 0.04, cream, 0.78, y, 0.15);
       const grade = group(board, 0.78, y, 0.21);
       box(grade, 0.39, 0.39, 0.09, color);
-      label(grade, ["A", "B", "A"][i], 0, 0, 0.05, 1.46, 0.39, "#fff8e9");
+      label(grade, semesterCourses[i].grade, 0, 0, 0.05, 1.46, 0.39, "#fff8e9");
       return { book, grade };
     });
 
@@ -576,18 +644,30 @@ export function studio() {
       0,
     ).rotation.z = pi;
     shadow(p, 0, -1.65, 0, 6, 5);
-    return (u) => {
+    return (u, results, writing = -1, stroke = 0) => {
       const setup = ramp(u, 0, 0.4);
       board.scale.setScalar(setup);
       board.position.y = -0.43 + setup * 1.18;
-      pencil.rotation.z = -0.28 - 0.3 * (1 - setup);
+      // Position the graphite tip at the active row on the tilted clipboard.
+      const reach = setup * (ramp(stroke, 0, 0.32) - ramp(stroke, 0.61, 1));
+      const mark = ramp(stroke, 0.32, 0.61);
+      const row = 0.26 - writing * 0.48;
+      const tilt = mix(-0.28 - 0.3 * (1 - setup), -0.62, reach);
+      pencil.rotation.z = tilt;
+      pencil.position.set(
+        mix(1.28, 0.56 + mark * 0.2 - 1.25 * sin(tilt), reach),
+        mix(0.71, 0.8 + row * cos(0.22) + 1.25 * cos(tilt) + 0.055 * sin(mark * 3 * pi), reach),
+        mix(0.38, 0.12 - row * sin(0.22), reach),
+      );
       pencil.scale.setScalar(setup);
       courses.forEach(({ book, grade }, i) => {
         const slide = 1 - ramp(u, i * 0.07, 0.28 + i * 0.07);
-        book.position.x = (i === 1 ? 1 : -1) * (0.08 + slide * 1.6);
+        const nudge = i === writing ? reach * 0.21 : 0;
+        book.position.x = (i === 1 ? 1 : -1) * (0.08 + slide * 1.6 + nudge);
         book.rotation.y = [0.04, -0.12, 0.1][i] + slide * 0.35;
-        const t = ramp(u, 0.39 + i * 0.16, 0.57 + i * 0.16);
-        grade.position.z = 0.21 + (1 - t) * 0.52;
+        const reveal = ramp(u, 0.39 + i * 0.16, 0.57 + i * 0.16);
+        const t = reveal * (results ? results[i] : 1);
+        grade.position.z = 0.21 + (1 - t) * (results ? 0.08 : 0.52);
         grade.scale.setScalar(t + 0.28 * sin(pi * t));
       });
     };
@@ -691,10 +771,10 @@ export function studio() {
     workspace,
     mail,
   };
-  function create(kind) {
+  function create(kind, compare = false) {
     const mount = group(),
       body = group(mount);
-    return { mount, animate: catalog[kind](body) };
+    return { mount, animate: catalog[kind](body, compare) };
   }
   function release() {
     const resources = new Set([
