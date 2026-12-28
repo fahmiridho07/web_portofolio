@@ -1,4 +1,5 @@
 import { studio } from "./studio.js";
+import { buildWeather } from "./weather.js";
 import * as T from "three";
 const pi = Math.PI,
   Tau = pi * 2,
@@ -27,7 +28,7 @@ export function mount(root) {
     antialias,
     alpha: true,
   });
-  const { scene, cam, create, release } = studio();
+  const { scene, cam, create, release, parts } = studio();
   const pages = [...(isCase ? [root] : root.querySelectorAll(".chapter"))].map(
     (el) => ({
       mount: null,
@@ -36,8 +37,145 @@ export function mount(root) {
       copy: el.querySelector(".copy"),
     }),
   );
+  // Resolve pins by destination so the second shortcut can skip chapters.
+  for (const pin of root.querySelectorAll(".pin")) {
+    const page = pages.find((a) => "#" + a.el.id === pin.hash);
+    if (page) page.poster = pin.querySelector("img");
+  }
   function prepare(page) {
-    if (!page.mount) Object.assign(page, create(page.scene));
+    if (page.mount) return;
+    if (page.scene === "weather") {
+      page.mount = parts.group();
+      const update = buildWeather(parts, page.mount);
+      const selectedRain = () =>
+        Number(
+          page.el.querySelector('[data-rain][aria-pressed="true"]')?.dataset
+            .rain ?? 1.2,
+        );
+      let rain = selectedRain(),
+        open = Number(rain > 0),
+        phase = 0;
+      let change;
+      on(page.el, "weatherchange", () => {
+        change = {
+          at: performance.now(),
+          rain,
+          open,
+          phase,
+          target: selectedRain(),
+        };
+        request();
+      });
+      page.animate = (u, now, progress) => {
+        if (change) {
+          const t = ramp(now - change.at, 0, 720);
+          rain = mix(change.rain, change.target, t);
+          open = mix(change.open, Number(change.target > 0), t);
+          phase = change.phase + t;
+          if (t < 1) request();
+          else change = null;
+        }
+        // Keep the rainy hero poster intact when scrolling back from a dry forecast.
+        const blend = ramp(progress, 0.12, 0.55);
+        update(
+          mix(1.2, rain, blend) * u,
+          u + phase * blend,
+          mix(1, open, blend) * u,
+        );
+      };
+    } else if (page.scene === "semester" && !isCase) {
+      const controls = page.el.querySelector("[data-semester]");
+      const model = create("semester");
+      page.mount = model.mount;
+      const grades = Array.from(
+        controls.querySelectorAll("[data-grade]"),
+        (_, i) => Number(i < Number(controls.dataset.count)),
+      );
+      let change;
+      on(controls, "gradechange", () => {
+        change = {
+          at: performance.now(),
+          count: Number(controls.dataset.count),
+          from: grades.slice(),
+        };
+        request();
+      });
+      page.animate = (u, now) => {
+        let stroke = 0,
+          writing = -1;
+        if (change) {
+          const { count, from, at } = change;
+          stroke = clamp((now - at) / (count ? 820 : 360));
+          writing = count - 1;
+          for (let i = 0; i < grades.length; i++) {
+            const t =
+              i === writing
+                ? ramp(stroke, 0.39, 0.75)
+                : ramp(stroke, 0, count ? 0.35 : 1);
+            grades[i] = mix(from[i], Number(i < count), t);
+          }
+          if (stroke < 1) request();
+          else change = null;
+        }
+        model.animate(u, grades, writing, stroke);
+      };
+    } else if (page.scene === "town" && !isCase) {
+      const controls = page.el.querySelector("[data-routes]");
+      const town = create("town", true);
+      page.mount = town.mount;
+      const counter = controls.querySelector("[data-counter]");
+      const distances = [...controls.querySelectorAll("[data-km]")].map(
+        (button) => Number(button.dataset.km),
+      );
+      let plan = Number(controls.dataset.plan);
+      let progress = 1,
+        opacity = 1,
+        distance = distances[plan],
+        change;
+      function finish() {
+        plan = Number(controls.dataset.plan);
+        distance = distances[plan];
+        progress = opacity = 1;
+        counter.textContent = "";
+        change = null;
+      }
+      on(controls, "routechange", () => {
+        if (reduced.matches) return finish();
+        change = {
+          at: performance.now(),
+          target: Number(controls.dataset.plan),
+          opacity,
+          distance,
+        };
+        counter.textContent = Math.round(distance) + " km";
+        request();
+      });
+      // Leave scrolling in control, including jumps that skip the whole chapter.
+      on(window, "scroll", () => {
+        if (change) finish();
+      });
+      events.signal.addEventListener("abort", finish, { once: true });
+      page.animate = (u, now) => {
+        if (change) {
+          const elapsed = now - change.at;
+          if (elapsed >= 1900) finish();
+          else {
+            if (elapsed < 230)
+              opacity = change.opacity * (1 - ramp(elapsed, 0, 230));
+            else {
+              plan = change.target;
+              opacity = ramp(elapsed, 230, 420);
+              progress = ramp(elapsed, 230, 1900);
+              distance = mix(change.distance, distances[plan], progress);
+              const value = Math.round(distance) + " km";
+              if (counter.textContent !== value) counter.textContent = value;
+            }
+            request();
+          }
+        }
+        town.animate(u, plan, progress, opacity);
+      };
+    } else Object.assign(page, create(page.scene));
   }
   // Build only the visible models on the first frame. Prepare later chapters
   // one at a time during idle periods, with a synchronous path for anchor jumps.
@@ -77,8 +215,6 @@ export function mount(root) {
     for (const a of pages) {
       a.copy?.removeAttribute("style");
       a.copy?.classList.remove("in-view");
-      const button = a.el.querySelector(".actions button");
-      if (button) button.hidden = true;
     }
     if (!isCase) {
       hero.removeAttribute("style");
@@ -124,16 +260,10 @@ export function mount(root) {
     mx = 0,
     my = 0,
     dx = 0,
-    dy = 0,
-    playing = null;
+    dy = 0;
   function request() {
     if (!destroyed && !raf && !document.hidden)
       raf = requestAnimationFrame(render);
-  }
-  function replay(a) {
-    if (reduced.matches) return;
-    playing = { a, at: performance.now(), scroll: scrollY };
-    request();
   }
   function disk(x, y, r, col) {
     g.beginPath();
@@ -261,110 +391,115 @@ export function mount(root) {
     mast.classList.toggle("moving", !still && q > 0.08);
     color.copy(colors[0]);
     for (let [i, a] of pages.entries()) {
-      let y = (scroll - a.top) / H;
-      if (i > 0) color.lerp(colors[i % colors.length], ramp(y, -0.83, -0.09));
-      // CSS finishes the fade even if scrolling stops right at the handoff.
+      const y = (scroll - a.top) / H;
+      // A handoff spans one viewport. Keep the two halves in sync even
+      // when scrolling backwards, jumping to an anchor or skipping frames.
       const next = pages[i + 1];
       const exit = next ? (scroll - next.top + H) / H : 0;
       const active = scroll >= a.start && (!next || scroll < next.start);
       a.copy.classList.toggle("in-view", still || active);
-      const offset = Math.max(
-        -1,
-        Math.min(1, Math.min(y, 0) + Math.max(exit, 0)),
-      );
+      const side = i % 2 ? -1 : 1;
+      const offset = clamp(-y) - clamp(exit);
+      const drift =
+        Math.min(32, H * 0.04) * (ramp(-y, 0.08, 0.62) - ramp(exit, 0.1, 0.58));
+      const clearance = mob
+        ? 0
+        : -side * W * 0.045 * ramp(Math.abs(offset), 0.16, 0.48);
       a.copy.style.transform = still
         ? "none"
-        : "translateY(" + H * 0.88 * offset + "px)";
-      let v = still ? (y < -0.52 ? -1 : y > 0.7 ? 1 : 0) : y;
-      // On wide screens the new object enters the previous text column.
-      const enterAt = mob ? -0.83 : -0.68;
-      const lead = i === 0 || i === 1,
-        arrive = i === 0 ? ramp(p, 0.02, 0.88) : ramp(v, enterAt, -0.12),
-        depart = i === pages.length - 1 ? 0 : ramp(exit, 0.12, 0.63);
+        : "translate(" + clearance + "px," + (drift - H * offset) + "px)";
+
+      const v = still ? Math.round(y) : y;
+      const lead = a.poster;
       const intro = lead ? 1 - ramp(p, 0.045, i === 0 ? 0.99 : 0.55) : 0;
-      const visible = (v >= enterAt && exit <= 0.63) || intro > 0;
+      const enter = 1 + v;
+      const arrive =
+        i === 0
+          ? ramp(p, 0.02, 0.9)
+          : ramp(enter, mob ? 0.22 : 0.34, a.scene === "mail" ? 0.88 : 0.81);
+      const depart = mob ? ramp(exit, 0.22, 0.65) : ramp(exit, 0.16, 0.62);
+      if (i > 0) color.lerp(colors[i % colors.length], ramp(enter, 0.08, 0.88));
+      const visible = (arrive > 0 && depart < 1) || intro > 0;
       if (!visible) {
         if (a.mount) a.mount.visible = false;
         continue;
       }
       prepare(a);
       a.mount.visible = true;
-      const side = i % 2 ? -1 : 1;
       let x = (mob ? 0.5 : 0.5 + side * 0.224) * W;
       let yy = H * (mob ? 0.286 : 0.514);
       let size = Math.min(W * (mob ? 0.154 : 0.099), H * (mob ? 0.082 : 0.112));
-      let u = still ? 1 : ramp(v, -0.55, 0);
-      let angle = a.scene === "town" ? 0.73 : a.scene === "mail" ? 0.1 : 0.32;
-      if (a.scene === "workspace") {
-        angle = 0.46;
-        size *= 0.93;
-      }
-      let yaw =
-        a.scene === "computer"
-          ? -0.39
-          : a.scene === "town"
-            ? 0.51
-            : a.scene === "mail"
-              ? -0.19
-              : -0.45;
-      if (i === 0) {
-        let flight = sin(pi * arrive);
-        x = mix(W * (mob ? 0.19 : 0.185), x, arrive);
-        yy =
-          mix(H * (mob ? 0.447 : 0.55), yy, arrive) +
-          flight * H * (mob ? 0.09 : 0.06);
+      // Stage the model's own animation after it has room to be read.
+      let u = ramp(enter, 0.48, 0.98);
+      let angle = 0.32,
+        yaw = -0.45,
+        roll = 0;
+      const away = 1 - arrive;
+      // Pass through the space between columns on wide screens. On phones
+      // the two objects share the upper half, moving past each other sideways.
+      const lift = mob ? 0.09 : 0.27;
+      const shift = side * W * (mob ? 0.33 : -0.224);
+
+      if (i === 0 && lead) {
+        const flight = sin(pi * arrive);
+        x = mix(a.pinX, x, mob ? 1 - (1 - arrive) ** 2 : arrive);
+        yy = mix(a.pinY, yy, arrive) + flight * H * (mob ? 0.08 : 0.05);
         size =
-          mix(Math.min(W * (mob ? 0.059 : 0.048), H * 0.059), size, arrive) *
-          (1 + flight * 0.55);
-        yaw += sin(arrive * Tau) * 0.64;
-        angle += flight * 0.4;
-        u = still ? 1 : 1 - ramp(p, 0.015, 0.48) + ramp(p, 0.48, 1);
+          mix(a.pinSize, size * 0.84, arrive) *
+          (1 + flight * (mob ? 0.12 : 0.38));
+        yaw = -0.39 + sin(arrive * Tau) * 0.38;
+        angle = 0.31 + flight * 0.26;
+        roll = 0.018 * intro;
+        u = still ? 1 : 1 - ramp(p, 0.015, 0.44) + ramp(p, 0.44, 0.96);
+      } else if (lead && intro > 0) {
+        x = a.pinX + W * 0.22 * (1 - intro);
+        yy = a.pinY - H * 0.18 * (1 - intro);
+        size = a.pinSize * intro;
+        yaw = -0.39 + 0.48 * (1 - intro);
+        roll = 0.018 * intro;
+        u = 1;
       } else {
-        let away = 1 - arrive;
-        x += side * away * (0.57 - 0.55 * sin(pi * away)) * W;
-        if (!mob) yy += away * H * 0.22;
-        size *= arrive + 0.36 * sin(pi * away);
-        if (i === 1 && intro > 0) {
-          x = W * (mob ? 0.81 : 0.813) + W * 0.36 * (1 - intro);
-          yy = H * (mob ? 0.47 : 0.6) - H * 0.38 * (1 - intro);
-          size = Math.min(W * (mob ? 0.055 : 0.043), H * 0.052) * intro;
-          u = 1;
-          yaw += 2.5 * (1 - intro);
-        } else {
-          yaw -= away * 1.62 * side;
-          angle += away * 0.65;
+        size *= arrive;
+        x += shift * (mob ? away : 1 - ramp(enter, 0.44, 0.72));
+        yy += H * lift * away;
+        switch (a.scene) {
+          case "semester":
+            // The books slide into their stack, then lift out together.
+            u = ramp(enter, 0.3, 0.98);
+            yaw += 0.55 * away;
+            roll = -0.12 * sin(pi * arrive) + 0.16 * depart;
+            yy -= H * lift * depart * 0.3;
+            break;
+          case "computer":
+            // Turn the monitor face-on before the bars rise.
+            yaw = -0.39 - 0.54 * away + depart * 0.65;
+            angle += 0.16 * away;
+            u = ramp(enter, 0.39, 0.98);
+            yy += H * 0.04 * sin(pi * arrive);
+            break;
+          case "town":
+            // Lower the map into perspective, then follow the route.
+            angle = 1.04 + 0.24 * away + 0.19 * depart;
+            yaw = 0.36 - 0.59 * ramp(v, -0.34, 0.38);
+            u = ramp(enter, 0.42, 1);
+            break;
+          case "mail":
+            // Glide in seal-first, with a shallow arc to finish.
+            angle = 0.1 + 0.17 * away;
+            yaw = -0.19 - 0.25 * away;
+            roll = 0.22 * sin(pi * arrive);
+            yy -= H * 0.06 * sin(pi * arrive);
+            break;
         }
       }
-      if (playing && playing.a === a) {
-        if (
-          Math.abs(scroll - playing.scroll) > 15 ||
-          still ||
-          now - playing.at > 2100
-        )
-          playing = null;
-        else {
-          let t = clamp((now - playing.at) / 2100);
-          // Replay the full route even if scrolling paused partway through it.
-          if (t < 0.21) u *= 1 - ramp(t, 0, 0.21);
-          else u = mix(ramp(t, 0.21, 0.82), u, ramp(t, 0.88, 1));
-          request();
-        }
-      }
-      if (a.scene === "town") yaw -= 0.93 * ramp(v, -0.25, 0.55);
-      if (a.scene === "machine") angle += 0.28 * sin(u * pi);
-      const smoothExit = depart;
-      yy -= smoothExit * 0.74 * H;
-      x += side * smoothExit * 0.32 * W;
-      size *= 1 - ramp(smoothExit, 0.46, 1);
+      yy -= H * lift * depart;
+      x += shift * (mob ? depart : ramp(exit, 0.22, 0.52));
+      size *= 1 - depart;
       a.mount.scale.setScalar(Math.max(size, 0.01));
       a.mount.position.set(x - W / 2, H / 2 - yy, 0);
       a.mount.rotation.order = "XYZ";
-      a.mount.rotation.set(
-        angle + my * 0.19 + depart * 0.48,
-        yaw + mx * 0.38 + depart * 1.6,
-        -side * (0.1 * intro + depart * 0.37),
-      );
-      a.animate(u);
+      a.mount.rotation.set(angle + my * 0.19, yaw + mx * 0.38, roll);
+      a.animate(u, now, p);
     }
     document.body.style.backgroundColor = "#" + color.getHexString();
     renderer.render(scene, cam);
@@ -387,8 +522,20 @@ export function mount(root) {
     if (!isCase) {
       heroHeight = hero.offsetHeight;
       for (const a of pages) {
+        // Match the static poster framing before the first scroll frame.
+        if (a.poster) {
+          const rect = a.poster.getBoundingClientRect();
+          const weather = a.scene === "weather";
+          a.pinSize = rect.width / (weather ? 6.47 : 5.7);
+          a.pinX = rect.left + rect.width / 2;
+          a.pinY =
+            rect.top +
+            scrollY +
+            rect.height / 2 +
+            (weather ? a.pinSize * 0.11 : 0);
+        }
         a.top = a.el.offsetTop;
-        a.start = a === pages[0] ? heroHeight * 0.66 : a.top - H * 0.6;
+        a.start = a === pages[0] ? heroHeight * 0.66 : a.top - H * 0.52;
       }
     }
     U = Math.min(W, H);
@@ -444,11 +591,6 @@ export function mount(root) {
       request();
     });
     for (const a of pages) {
-      const button = a.el.querySelector("button");
-      if (button) {
-        button.hidden = false;
-        on(button, "click", () => replay(a));
-      }
       on(a.el, "focusin", (e) => {
         if (
           e.target.matches(":focus-visible") &&

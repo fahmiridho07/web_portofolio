@@ -2,7 +2,8 @@ export const profile = {
   name: "Achmad Fahmi Ainur Ridho",
   shortName: "Achmad Fahmi Ainur Ridho",
   role: "Data Engineer",
-  headline: "I build software and data systems that make work easier.",
+  headline: "I’m a data engineer.",
+  tagline: "I build the little systems behind everyday decisions.",
   location: "Indonesia",
   email: "achmadridho.id@gmail.com",
   emailHref: "mailto:achmadridho.id@gmail.com",
@@ -20,34 +21,6 @@ export const profile = {
     },
   ],
 };
-
-export const experience = [
-  {
-    role: profile.role,
-    period: "Current role",
-    company: null,
-    summary:
-      "A team prototype explored how to combine and validate records from different systems.",
-    projects: [
-      {
-        slug: "data-integration-overview",
-        label: "See how data integration works",
-      },
-    ],
-  },
-  {
-    role: "Software Engineer Intern",
-    company: "PT Kaltim Prima Coal",
-    period: "Jan – Apr 2026",
-    projects: [
-      { slug: "kpc-ideku-v3-dotnet-stabilization", label: "SQL tuning" },
-      {
-        slug: "kpc-power-automate-po-automation",
-        label: "Workflow automation",
-      },
-    ],
-  },
-];
 
 export const projectCategoryIds = [
   "machine-learning-data-science",

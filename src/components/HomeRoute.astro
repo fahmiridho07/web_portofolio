@@ -1,0 +1,124 @@
+---
+import { plans } from "../lib/miniatures/routes.js";
+
+// The published reduction is rounded, so the inferred baseline is approximate.
+const km = 153.34;
+const reduction = 38.3;
+const baseline = Math.round(km / (1 - reduction / 100));
+---
+
+<p class="desc">
+  I grouped nearby stops to fit 24 inspections into five workdays.
+</p>
+<div class="routes" data-routes data-plan="0">
+  <div class="switch" role="group" aria-label="Compare inspection routes">
+    {
+      plans.map((plan, i) => (
+        <button
+          type="button"
+          data-index={i}
+          data-km={i ? km : baseline}
+          aria-pressed={i === 0 ? "true" : "false"}
+        >
+          {plan.label}
+        </button>
+      ))
+    }
+    <small>Illustrative map</small>
+  </div>
+  <div class="result" role="status" aria-atomic="true">
+    <strong data-counter aria-hidden="true"></strong>
+    <span data-before><strong>≈{baseline} km</strong> · Weekly estimate</span>
+    <span data-after><strong>{km} km</strong> · {reduction}% less driving</span>
+  </div>
+  <noscript
+    ><p>
+      Weekly estimate — ≈{baseline} km before, {km} km optimized. That’s {
+        reduction
+      }% less driving.
+    </p></noscript
+  >
+</div>
+<script>
+  const routes = document.querySelector<HTMLElement>("[data-routes]");
+  if (routes) {
+    const options = routes.querySelectorAll("button");
+    for (const option of options) {
+      option.addEventListener("click", () => {
+        if (option.getAttribute("aria-pressed") === "true") return;
+        for (const button of options) {
+          button.setAttribute("aria-pressed", String(button === option));
+        }
+        routes.dataset.plan = option.dataset.index;
+        routes.dispatchEvent(new Event("routechange"));
+      });
+    }
+  }
+</script>
+<style>
+  .routes {
+    max-width: 23rem;
+    margin-bottom: 0.85em;
+    font-size: clamp(14px, 1.12vw, 17px);
+    font-variant-numeric: tabular-nums;
+  }
+  .switch {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    border-bottom: 1px solid var(--line);
+  }
+  button {
+    min-height: 44px;
+    min-width: 44px;
+    font-weight: 600;
+    border-bottom: 2px solid transparent;
+  }
+  button[aria-pressed="true"] {
+    border-color: currentColor;
+    color: var(--red);
+  }
+  small {
+    margin-left: auto;
+    color: var(--ink-muted);
+    font-size: 0.88em;
+  }
+  .result {
+    position: relative;
+    margin-top: 0.65em;
+  }
+  [data-counter] {
+    position: absolute;
+    left: 0;
+  }
+  [data-counter]:not(:empty) ~ span {
+    opacity: 0;
+  }
+  [data-counter]:not(:empty)::after {
+    content: " · Tracing route…";
+    color: var(--ink-muted);
+    font-weight: 400;
+  }
+  strong {
+    color: var(--rust-deep);
+  }
+  [data-plan="0"] [data-after],
+  [data-plan="1"] [data-before] {
+    display: none;
+  }
+  @media (scripting: none) {
+    .switch,
+    .result {
+      display: none;
+    }
+  }
+  @media (max-width: 360px), (max-height: 600px) {
+    .routes {
+      font-size: 13px;
+      margin-bottom: 0.45em;
+    }
+    .result {
+      margin-top: 0.35em;
+    }
+  }
+</style>

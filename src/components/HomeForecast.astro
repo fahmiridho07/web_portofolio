@@ -1,0 +1,140 @@
+---
+import { example } from "../lib/weather";
+
+const forecasts = example.map(({ label, rain_mm }) => ({
+  label,
+  rain: rain_mm,
+  advice: !rain_mm
+    ? "Leave it at home."
+    : rain_mm < 1
+      ? "Keep it handy."
+      : "Pack an umbrella.",
+}));
+const initial = forecasts[1];
+---
+
+<p class="desc">
+  Compare three forecasts my pipeline saved for the same 5 pm bus ride.
+</p>
+<div class="forecast" data-forecast>
+  <div
+    class="times"
+    role="group"
+    aria-label="Choose a forecast issue time in WIB for the same 5 pm ride"
+  >
+    <span>Issued · WIB</span>
+    {
+      forecasts.map((f) => (
+        <button
+          type="button"
+          aria-pressed={f === initial ? "true" : "false"}
+          data-rain={f.rain}
+          data-advice={f.advice}
+        >
+          {f.label}
+        </button>
+      ))
+    }
+  </div>
+  <p role="status" aria-atomic="true">
+    <strong>{initial.rain} mm</strong>
+    <span>{initial.advice}</span>
+    <small>Example</small>
+  </p>
+</div>
+<noscript>
+  <p>
+    Example forecasts (WIB) · {
+      forecasts.map((f) => f.label + " — " + f.rain + " mm").join(" · ")
+    }
+  </p>
+</noscript>
+
+<script>
+  const forecast = document.querySelector<HTMLElement>("[data-forecast]");
+  if (forecast) {
+    const chapter = forecast.closest<HTMLElement>(".chapter")!;
+    const poster = chapter.querySelector<HTMLImageElement>(".still")!;
+    const options = forecast.querySelectorAll("button");
+    for (const option of options) {
+      option.addEventListener("click", () => {
+        if (option.getAttribute("aria-pressed") === "true") return;
+        for (const button of options) {
+          button.setAttribute("aria-pressed", String(button === option));
+        }
+        const rain = Number(option.dataset.rain);
+        forecast.querySelector("strong")!.textContent = rain + " mm";
+        forecast.querySelector('[role="status"] span')!.textContent =
+          option.dataset.advice!;
+        poster.src =
+          "/miniatures/weather" +
+          (rain === 0 ? "-dry" : rain < 1 ? "-light" : "") +
+          ".webp";
+        chapter.dispatchEvent(new Event("weatherchange"));
+      });
+    }
+  }
+</script>
+
+<style>
+  .forecast {
+    max-width: 23rem;
+    margin: 0 0 0.85em;
+    font-size: clamp(14px, 1.12vw, 17px);
+    font-variant-numeric: tabular-nums;
+  }
+  .times,
+  [role="status"] {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+  }
+  .times {
+    border-bottom: 1px solid var(--line);
+  }
+  .times span,
+  small {
+    font-size: 0.88em;
+    color: var(--ink-muted);
+  }
+  .times span {
+    margin-right: auto;
+  }
+  .times button {
+    min-height: 44px;
+    min-width: 44px;
+    padding-inline: 0.45em;
+    font-weight: 600;
+  }
+  .times [aria-pressed="true"] {
+    color: var(--red);
+    border-bottom: 2px solid currentColor;
+    padding-top: 2px;
+  }
+  [role="status"] {
+    margin-top: 0.65em;
+  }
+  strong {
+    color: var(--rust-deep);
+  }
+  small {
+    margin-left: auto;
+  }
+  @media (scripting: none) {
+    .forecast {
+      display: none;
+    }
+  }
+  @media (max-width: 360px), (max-height: 600px) {
+    .forecast {
+      font-size: 13px;
+      margin-bottom: 0.45em;
+    }
+    .times {
+      gap: 0.2em;
+    }
+    [role="status"] {
+      margin-top: 0.35em;
+    }
+  }
+</style>

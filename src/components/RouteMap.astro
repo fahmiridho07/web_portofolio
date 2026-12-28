@@ -1,0 +1,47 @@
+---
+import { plans, stops } from "../lib/miniatures/routes.js";
+---
+
+<svg class="still route-map" viewBox="-2 -1.6 4 3.2" aria-hidden="true">
+  <rect x="-1.92" y="-1.35" width="3.84" height="2.7" rx="0.18" fill="#c0d89e"
+  ></rect>
+  {
+    plans.map((plan) => (
+      <polyline
+        points={plan.order.map((i) => stops[i].join(",")).join(" ")}
+        stroke={plan.color}
+        stroke-width="0.075"
+        fill="none"
+        stroke-linejoin="round"
+      />
+    ))
+  }
+  {
+    stops.map(([x, y], i) => (
+      <g transform={`translate(${x} ${y})`}>
+        <circle
+          r="0.112"
+          stroke="#fff8e9"
+          stroke-width="0.04"
+          fill="var(--ink)"
+        />
+        <g transform={`translate(0 ${y > 0 ? 0.35 : -0.35})`}>
+          <path d="M-.15 .13V-.05L0-.15L.15-.05V.13Z" fill="#fff8e9" />
+          <path
+            d="M-.19-.04L0-.2L.19-.04Z M-.04 .13V.02H.04V.13Z"
+            fill={plans[i % 2].color}
+          />
+        </g>
+      </g>
+    ))
+  }
+</svg>
+<style>
+  .route-map polyline:nth-of-type(2),
+  :global(.chapter:has([data-plan="1"])) .route-map polyline:first-of-type {
+    display: none;
+  }
+  :global(.chapter:has([data-plan="1"])) .route-map polyline:nth-of-type(2) {
+    display: block;
+  }
+</style>

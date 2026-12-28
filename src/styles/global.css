@@ -246,14 +246,20 @@ h1 svg {
   position: absolute;
   top: 72%;
   left: 19%;
-  transform: translateX(-50%) rotate(-8deg);
+  transform: translateX(-50%);
   white-space: nowrap;
   font-size: clamp(18px, 2.3vw, 36px);
 }
 .pin.right {
   left: 81%;
   top: 75%;
-  transform: translateX(-50%) rotate(6deg);
+}
+.pin span {
+  display: block;
+  transform: rotate(-8deg);
+}
+.pin.right span {
+  transform: rotate(6deg);
 }
 .pin:hover {
   text-decoration: underline;
@@ -283,12 +289,12 @@ h1 svg {
   will-change: transform;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 90ms ease-out;
+  transition: opacity 120ms ease-out;
 }
 .animated .copy.in-view {
   opacity: 1;
   pointer-events: auto;
-  transition: opacity 160ms ease-out 75ms;
+  transition: opacity 200ms ease-out 50ms;
 }
 .copy h2 {
   font-size: clamp(44px, min(6.7vw, 10.2svh), 118px);
@@ -307,6 +313,10 @@ h1 svg {
   height: 100svh;
 }
 @media (max-width: 600px), (max-aspect-ratio: 4/5) {
+  /* Stacked chapters share one text area. Finish the outgoing fade first. */
+  .animated .copy.in-view {
+    transition-delay: 120ms;
+  }
   .bar {
     padding: 20px 5%;
   }

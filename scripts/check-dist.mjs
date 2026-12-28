@@ -61,24 +61,22 @@ for (const filename of readdirSync(projectsDir).filter((name) =>
 
 const homepage = readFileSync(join(distDir, "index.html"), "utf8");
 const sitemap = readFileSync(join(distDir, "sitemap.xml"), "utf8");
-const experience = homepage.indexOf('id="experience"');
 const contact = homepage.indexOf('id="contact"');
 if (existsSync(join(distDir, "resume.pdf")) || homepage.includes("/resume.pdf"))
   errors.push("The résumé should be absent from the public portfolio");
+const nav = homepage.match(/<nav\b[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? "";
 if (
-  experience < 0 ||
-  contact < experience ||
-  !homepage.includes('href="/#experience"')
+  !nav.includes("linkedin.com/in/") ||
+  homepage.includes("#experience") ||
+  homepage.includes('id="experience"')
 )
-  errors.push("Expected Experience navigation and a chapter before contact");
-for (const [, slug] of homepage
-  .slice(experience, contact)
-  .matchAll(/href="\/projects\/([^/"]+)\/"/g))
-  expectFile("projects/" + slug + "/index.html", "experience link");
+  errors.push("Expected LinkedIn navigation without an Experience chapter");
 let last = homepage.indexOf('id="work"');
+if (last < 0 || contact <= last)
+  errors.push("Expected featured work followed by contact");
 for (const [, slug] of featured.sort(([a], [b]) => a - b)) {
   const pos = homepage.indexOf("/projects/" + slug + "/", last + 1);
-  if (pos <= last || pos >= experience)
+  if (pos <= last || pos >= contact)
     errors.push("Missing or misplaced homepage chapter " + slug);
   last = pos;
 }

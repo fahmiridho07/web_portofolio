@@ -1,10 +1,14 @@
 ---
-import { experience, profile } from "@data/profile";
+import { profile } from "@data/profile";
 import { pageSeo } from "@data/seo";
 import { sceneFor } from "@data/scenes";
 import { getSortedProjects } from "@lib/projects";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import Motion from "@components/Motion.astro";
+import HomeForecast from "@components/HomeForecast.astro";
+import HomeSemester from "@components/HomeSemester.astro";
+import RouteMap from "@components/RouteMap.astro";
+import HomeRoute from "@components/HomeRoute.astro";
 const allProjects = await getSortedProjects();
 const projects = allProjects
   .filter((p) => p.data.featuredOrder !== undefined)
@@ -19,15 +23,23 @@ const chapters: Record<string, { title: [string, string]; toolCount: number }> =
       title: ["A shorter", "way around."],
       toolCount: 1,
     },
-    "kpc-power-automate-po-automation": {
-      title: ["Less", "paperwork."],
-      toolCount: 1,
+    "little-weather-station": {
+      title: ["Will I need", "an umbrella?"],
+      toolCount: 3,
     },
     "academic-data-warehouse": {
       title: ["Credits now,", "grades later."],
       toolCount: 3,
     },
   };
+const heroPins = [
+  { slug: "little-weather-station", label: "check the sky" },
+  { slug: "bank-jatim-performance-dashboard", label: "see the data" },
+].map(({ slug, label }) => {
+  const index = projects.findIndex(({ data }) => data.slug === slug);
+  if (index < 0) throw new Error("Hero project must be featured: " + slug);
+  return { index, label, scene: sceneFor(projects[index].data) };
+});
 // Only request a smaller preview when the display size allows it.
 const posterSources = (scene: string) =>
   scene === "computer" || scene === "town" || scene === "semester"
@@ -64,30 +76,26 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
           ></em
         >.
       </h1>
-      <p class="intro-line">{profile.headline}</p>
+      <p class="intro-line">
+        {profile.headline}
+        <span>{profile.tagline}</span>
+      </p>
       {
-        projects.slice(0, 2).map(({ data }, i) => (
+        heroPins.map(({ index, label, scene }, i) => (
           <a
-            href={"#" + chapterId(i)}
+            href={"#" + chapterId(index)}
             class:list={["tag", "pin", { right: i === 1 }]}
           >
             <img
-              width="512"
-              height="512"
+              width={scene === "weather" ? 640 : 512}
+              height={scene === "weather" ? 640 : 512}
               alt=""
-              src={"/miniatures/" + sceneFor(data) + ".webp"}
+              src={"/miniatures/" + scene + ".webp"}
               decoding="async"
-              sizes="(max-width: 600px) 34vw, min(26vw, 35svh)"
-              srcset={posterSources(sceneFor(data))}
+              sizes="(max-width: 600px), (max-aspect-ratio: 4/5) min(33vw, 24svh), min(26vw, 35svh)"
+              srcset={posterSources(scene)}
             />
-            {data.scene === "semester"
-              ? "count credits"
-              : data.scene === "computer"
-                ? "see the data"
-                : data.scene === "town"
-                  ? "take a detour"
-                  : (data.displayTitle ?? data.title)}{" "}
-            ↗
+            <span>{label} ↗</span>
           </a>
         ))
       }
@@ -104,17 +112,27 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
         return (
           <section class="chapter" id={chapterId(i)} data-scene={scene}>
             <div>
-              <img
-                class="still"
-                src={"/miniatures/" + scene + ".webp"}
-                decoding="async"
-                sizes="(max-width: 600px) 65vw, 40vw"
-                srcset={posterSources(scene)}
-                width="512"
-                height="512"
-                loading="lazy"
-                alt=""
-              />
+              {scene === "town" ? (
+                <RouteMap />
+              ) : (
+                <img
+                  class="still"
+                  src={
+                    scene === "semester"
+                      ? "/miniatures/semester-stage-0.webp"
+                      : "/miniatures/" + scene + ".webp"
+                  }
+                  decoding="async"
+                  sizes="(max-width: 600px) 65vw, 40vw"
+                  srcset={
+                    scene === "semester" ? undefined : posterSources(scene)
+                  }
+                  width="512"
+                  height="512"
+                  loading="lazy"
+                  alt=""
+                />
+              )}
               <div class="copy">
                 <p class="tag">
                   {heading
@@ -130,7 +148,15 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
                     (data.displayTitle ?? data.title)
                   )}
                 </h2>
-                <p class="desc">{data.shortDescription ?? data.summary}</p>
+                {scene === "weather" ? (
+                  <HomeForecast />
+                ) : scene === "semester" ? (
+                  <HomeSemester />
+                ) : scene === "town" ? (
+                  <HomeRoute />
+                ) : (
+                  <p class="desc">{data.shortDescription ?? data.summary}</p>
+                )}
                 {chapter && (
                   <p class="tools">
                     <span>Built with</span>{" "}
@@ -141,7 +167,6 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
                   <a class="pill" href={"/projects/" + data.slug + "/"}>
                     Read case study ↗
                   </a>
-                  {scene === "town" && <button hidden>Run route ↻</button>}
                   {i === projects.length - 1 && (
                     <a href="/projects/">
                       Explore all {allProjects.length} projects ↗
@@ -154,47 +179,6 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
         );
       })
     }
-    <section
-      class="chapter"
-      id="experience"
-      data-scene="workspace"
-      aria-labelledby="experience-title"
-    >
-      <div>
-        <img
-          class="still"
-          src="/miniatures/workspace.webp"
-          width="512"
-          height="512"
-          loading="lazy"
-          decoding="async"
-          alt=""
-        />
-        <div class="copy">
-          <p class="tag">Experience</p>
-          <h2 id="experience-title">Where I’ve <em>worked.</em></h2>
-          <ol class="roles">
-            {
-              experience.map(({ role, period, company, summary, projects }) => (
-                <li>
-                  <h3>{role}</h3>
-                  <p>
-                    {company && <>{company} · </>}
-                    {period}
-                  </p>
-                  {summary && <p>{summary}</p>}
-                  <div>
-                    {projects.map(({ slug, label }) => (
-                      <a href={`/projects/${slug}/`}>{label} ↗</a>
-                    ))}
-                  </div>
-                </li>
-              ))
-            }
-          </ol>
-        </div>
-      </div>
-    </section>
     <section class="chapter end" id="contact" data-scene="mail">
       <div>
         <img
