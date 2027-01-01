@@ -76,6 +76,23 @@ body:not(:has(.journey)) .mast {
   transform: translateX(-50%);
   bottom: 1.8svh;
 }
+.model-preview,
+.journey #art {
+  transition: opacity 140ms ease-out;
+}
+.model-preview {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.model-preview img {
+  position: absolute;
+  width: 256px;
+  max-width: none;
+  top: -128px;
+  left: -128px;
+}
 .animated :is(.pin img, .still),
 .animated .exhibit img {
   visibility: hidden;
@@ -114,6 +131,48 @@ html:has(.journey .chapter:target) {
 }
 .journey:not(.animated) .chapter .copy {
   margin: 0;
+}
+/* Reserve the scroll track while the poster is still on screen. */
+.journey.preparing:not(.animated) .chapter {
+  height: 110svh;
+  display: grid;
+  align-content: center;
+}
+.journey.preparing:not(.animated) .still {
+  max-height: 70svh;
+  object-fit: contain;
+}
+/* Keep the first swipe moving while WebGL waits for a quiet frame. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .journey.preparing .still {
+      animation: poster-arrival linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+    .journey.preparing .chapter:nth-of-type(odd) .still {
+      --turn: 6deg;
+    }
+    @keyframes poster-arrival {
+      from {
+        transform: translateY(5svh) rotate(var(--turn, -6deg)) scale(0.82);
+      }
+      to {
+        transform: none;
+      }
+    }
+  }
+}
+@media (max-width: 600px), (max-aspect-ratio: 4/5) {
+  .journey.preparing:not(.animated) .chapter {
+    height: 106svh;
+  }
+  .journey.preparing:not(.animated) .still {
+    max-height: 35svh;
+  }
+}
+.journey.preparing:not(.animated) #contact {
+  height: 100svh;
 }
 .journey:not(.animated) .chapter:nth-of-type(even) > div {
   flex-direction: row-reverse;

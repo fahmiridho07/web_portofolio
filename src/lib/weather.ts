@@ -165,14 +165,10 @@ export function startStation() {
   }
   motion.addEventListener("change", enhance, { signal });
   const intent = new AbortController();
-  for (const name of [
-    "pointermove",
-    "pointerdown",
-    "touchstart",
-    "keydown",
-    "scroll",
-  ]) {
-    window.addEventListener(
+  // Reading the story needs only the poster. Prepare the model when someone
+  // approaches the forecast controls, never in response to page scrolling.
+  for (const name of ["pointerenter", "pointerdown", "focusin"]) {
+    get(".station .controls").addEventListener(
       name,
       () => {
         intent.abort();
