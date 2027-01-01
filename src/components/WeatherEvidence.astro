@@ -1,3 +1,9 @@
+---
+import { example } from "../lib/weather";
+import WeatherPipeline from "./WeatherPipeline.astro";
+const verifiedRain = example[2].rain_mm;
+---
+
 <section class="actual-forecast" aria-labelledby="actual-title">
   <p class="tag">From the real station</p>
   <h2 id="actual-title">An evening in Surabaya</h2>
@@ -45,27 +51,96 @@
 </section>
 <section class="rehearsal" aria-labelledby="failure-title">
   <div>
-    <p class="tag">A local recovery drill</p>
+    <p class="tag">Back at the bus stop</p>
     <h2 id="failure-title">What if an hour goes missing?</h2>
     <p class="drill-proof">
-      I tested this by making the expected hour count disagree with the data. My
-      check blocked the update. Readers kept the last verified forecast.
+      An hour before your 5 pm ride, a new forecast comes in. It should cover
+      three hours. What if the one you need is missing?
     </p>
   </div>
-  <div>
-    <p data-check>
-      Back at the fictional bus stop, the last check was at 15:00 WIB on 15 Aug
-      2026.
-    </p>
-    <button type="button" data-outage aria-pressed="false" hidden
-      >Try the failed update</button
-    >
-    <p role="status" data-result></p>
-    <noscript
-      >In the rehearsal, a failed update leaves the last checked forecast in
-      place.</noscript
-    >
+  <div class="update-demo" data-update-demo>
+    <div class="update-heading">
+      <strong>New forecast</strong>
+      <span>Simulation · WIB</span>
+    </div>
+    <div class="hour-checks">
+      {
+        ["15:00", "16:00", "17:00"].map((hour, i) => (
+          <div class:list={["hour-check", { missing: i === 2 }]}>
+            <time datetime={hour}>{hour}</time>
+            <div class="check-line" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24">
+                <circle cx="12" cy="12" r="10" />
+                <path d={i === 2 ? "M8 12h8" : "m7 12 3.5 3.5 6.5-7"} />
+              </svg>
+            </div>
+            <span class="checked">{i === 2 ? "Missing" : "Received"}</span>
+          </div>
+        ))
+      }
+    </div>
+    <div class="verified">
+      <div>
+        <strong>Last verified forecast</strong>
+        <span>5 pm ride · Checked at 15:00</span>
+      </div>
+      <strong>{verifiedRain} mm</strong>
+    </div>
+    <div role="status" aria-atomic="true" data-result>
+      <span class="pending"
+        >The station checks all three hours before replacing the forecast.</span
+      >
+      <span class="rejected"
+        ><strong>Rejected · 2 of 3 hours received.</strong>
+        A missing hour doesn’t mean zero rain. The last checked forecast stays at
+        {verifiedRain}&nbsp;mm.</span
+      >
+    </div>
+    <button type="button" data-outage hidden>Check the update →</button>
   </div>
+</section>
+<WeatherPipeline />
+<section class="recovery" aria-labelledby="recovery-title">
+  <p class="tag">Putting it to the test</p>
+  <h2 id="recovery-title">Could I get the forecast back?</h2>
+  <p>
+    On 20 December 2026, I used fictional forecasts to test the station on my
+    own machine. I wanted to know what you’d still see if something broke.
+  </p>
+  <dl>
+    <div>
+      <dt>The weather service didn’t reply</dt>
+      <dd>
+        The last checked forecast stayed available both times the service timed
+        out.
+      </dd>
+    </div>
+    <div>
+      <dt>The hour count was wrong</dt>
+      <dd>
+        The station blocked the update and kept showing the last checked
+        forecast.
+      </dd>
+    </div>
+    <div>
+      <dt>The app went offline</dt>
+      <dd>
+        I restored the previous app version. The 5 pm forecast was back at <strong
+          >0.4&nbsp;mm</strong
+        >.
+      </dd>
+    </div>
+    <div>
+      <dt>I started with an empty database</dt>
+      <dd>I restored a backup. All three forecasts matched the originals.</dd>
+    </div>
+  </dl>
+  <p class="limit">
+    <strong>What I haven’t tested</strong>
+    The database and the saved weather files share one machine. I haven’t tested whether
+    I could recover everything if I lost that machine.
+  </p>
+  <a href="/examples/weather/recovery.txt">Read the recovery log ↗</a>
 </section>
 <details class="engineering">
   <summary>Under the hood <span>Data pipeline &amp; recovery</span></summary>
@@ -77,9 +152,9 @@
   <p>
     I use dbt to compare the same place, hour and forecast duration. I publish
     the checked rows and switch the active release in one database transaction.
-    In the drill, release 4 failed the row count check, so FastAPI kept reading
-    release 3. I also restored an encrypted backup and verified all three
-    revisions in a clean database.
+    In a local drill, I deliberately changed the expected hour count. Release 4
+    failed the row count check, so FastAPI kept reading release 3. I rolled back
+    to release 1, then switched back to release 3.
   </p>
   <ul>
     <li>
@@ -95,8 +170,5 @@
       <a href="/examples/weather/dag.py.txt">Airflow workflow · Python</a>
     </li>
     <li><a href="/examples/weather/check.sql.txt">Row count test · SQL</a></li>
-    <li>
-      <a href="/examples/weather/recovery.txt">Recovery drill · 20 Dec 2026</a>
-    </li>
   </ul>
 </details>

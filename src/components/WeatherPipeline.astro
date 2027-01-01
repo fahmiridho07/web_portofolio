@@ -1,0 +1,347 @@
+---
+const stages = [
+  {
+    title: "Predict the rain",
+    tool: "MET Norway",
+    story: "The weather service sends a forecast for each hour in Surabaya.",
+  },
+  {
+    title: "Save each update",
+    tool: "Python",
+    story: "I keep the original forecast so I can trace what changed.",
+  },
+  {
+    title: "Check the hours",
+    tool: "PostgreSQL · dbt",
+    story:
+      "I store each revision and check for missing hours before publishing.",
+  },
+  {
+    title: "Show the forecast",
+    tool: "FastAPI",
+    story:
+      "The station shows the latest verified prediction for your 5 pm ride.",
+  },
+];
+---
+
+<section class="pipeline" aria-labelledby="pipeline-title">
+  <p class="tag">Behind the umbrella</p>
+  <h2 id="pipeline-title">How the forecast reaches you</h2>
+  <ol role="list">
+    {
+      stages.map(({ title, tool, story }, i) => (
+        <li>
+          <svg
+            viewBox="0 0 116 90"
+            width="116"
+            height="90"
+            aria-hidden="true"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <ellipse
+              cx="58"
+              cy="81"
+              rx="37"
+              ry="4"
+              fill="#823709"
+              opacity=".1"
+            />
+            {i === 0 && (
+              <g>
+                <circle cx="75" cy="32" r="20" fill="#ffad37" />
+                <path
+                  d="M75 5v-3M94 13l3-3M102 32h4M56 13l-3-3"
+                  stroke="#e47426"
+                  stroke-width="4"
+                />
+                <path
+                  d="M28 61a14 14 0 1 1 3-28 23 23 0 0 1 44 5 12 12 0 1 1 4 23Z"
+                  fill="#a4c7c2"
+                />
+                <path
+                  d="M28 55a12 12 0 0 1 2-24 22 22 0 0 1 43 6 10 10 0 1 1 6 18Z"
+                  fill="#dfede1"
+                  stroke="#527872"
+                  stroke-width="2"
+                />
+                <path
+                  d="M38 65l-4 7m21-4-4 8m22-11-4 7"
+                  stroke="#308477"
+                  stroke-width="4"
+                />
+              </g>
+            )}
+            {i === 1 && (
+              <g>
+                <path d="M17 55l12-24h58l12 24v18H17Z" fill="#a94420" />
+                <g transform="rotate(8 58 42)">
+                  <rect
+                    x="33"
+                    y="9"
+                    width="50"
+                    height="54"
+                    rx="5"
+                    fill="#fffdf3"
+                    stroke="#aa784b"
+                    stroke-width="2"
+                  />
+                  <path
+                    d="M43 20h26M43 27h17"
+                    stroke="#dcbb8b"
+                    stroke-width="3"
+                  />
+                  <path
+                    d="M58 34v16m-7-7 7 7 7-7"
+                    stroke="#277869"
+                    stroke-width="4"
+                    fill="none"
+                  />
+                </g>
+                <path
+                  d="M17 53h24l5 8h24l5-8h24v20q0 5-5 5H22q-5 0-5-5Z"
+                  fill="#eb6538"
+                />
+                <path
+                  d="M19 54h21l5 8h26l5-8h21"
+                  stroke="#ffb672"
+                  stroke-width="3"
+                  fill="none"
+                />
+                <rect
+                  x="49"
+                  y="67"
+                  width="18"
+                  height="5"
+                  rx="2"
+                  fill="#ffeac8"
+                />
+              </g>
+            )}
+            {i === 2 && (
+              <g>
+                {[50, 34, 18].map((y) => (
+                  <g transform={"translate(0 " + y + ")"}>
+                    <path d="M19 0v15a31 10 0 0 0 62 0V0Z" fill="#438778" />
+                    <ellipse
+                      cx="50"
+                      cy="0"
+                      rx="31"
+                      ry="10"
+                      fill="#a7d8c4"
+                      stroke="#397569"
+                      stroke-width="2"
+                    />
+                    <path d="M29 12v4" stroke="#c8e5d2" stroke-width="3" />
+                  </g>
+                ))}
+                <circle
+                  cx="81"
+                  cy="60"
+                  r="19"
+                  fill="#ffbf53"
+                  stroke="#fff5e3"
+                  stroke-width="3"
+                />
+                <path
+                  d="m73 60 6 6 10-12"
+                  stroke="#704126"
+                  stroke-width="4"
+                  fill="none"
+                />
+              </g>
+            )}
+            {i === 3 && (
+              <g>
+                <path d="M21 25v51m-6 0h12" stroke="#386a61" stroke-width="5" />
+                <rect
+                  x="10"
+                  y="11"
+                  width="23"
+                  height="27"
+                  rx="5"
+                  fill="#397569"
+                />
+                <rect
+                  x="14"
+                  y="15"
+                  width="15"
+                  height="16"
+                  rx="3"
+                  fill="#fff2dc"
+                />
+                <path
+                  d="M18 20h7m-7 7h1m5 0h1"
+                  stroke="#397569"
+                  stroke-width="3"
+                />
+                <g transform="rotate(10 68 45)">
+                  <path
+                    d="M68 13v55a8 8 0 0 1-16 0"
+                    stroke="#68412f"
+                    stroke-width="4"
+                    fill="none"
+                  />
+                  <path
+                    d="M32 48a36 31 0 0 1 72 0q-8-8-19 0-17-9-34 0-11-8-19 0Z"
+                    fill="#cd4826"
+                  />
+                  <path
+                    d="M51 48Q52 21 68 17q16 5 17 31-17-9-34 0Z"
+                    fill="#ff8850"
+                  />
+                </g>
+              </g>
+            )}
+          </svg>
+          <div>
+            <h3>{title}</h3>
+            <p>{story}</p>
+            <small>{tool}</small>
+          </div>
+          {i < stages.length - 1 && (
+            <svg class="arrow" viewBox="0 0 48 18" aria-hidden="true">
+              <path
+                d="M2 13Q21 2 44 9m-8-7 9 7-11 6"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                fill="none"
+              />
+            </svg>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+  <p class="schedule">
+    I can schedule these updates with <strong>Airflow</strong>. Each hour, it
+    collects the forecast, loads it and runs the checks before publishing.
+  </p>
+</section>
+
+<script>
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        entry.target.classList.add("arrived");
+      }
+    });
+    document
+      .querySelectorAll(".pipeline li")
+      .forEach((step) => observer.observe(step));
+  }
+</script>
+
+<style>
+  .pipeline {
+    padding-block: clamp(40px, 5vw, 76px);
+    border-bottom: 1px solid var(--line);
+  }
+  .pipeline .tag {
+    font-size: clamp(24px, 2vw, 32px);
+    transform: rotate(-3deg);
+    margin-bottom: 0.6em;
+  }
+  h2 {
+    font-size: clamp(32px, 3.4vw, 52px);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  ol {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3%;
+    list-style: none;
+    margin: clamp(28px, 3vw, 48px) 0;
+    padding: 0;
+  }
+  li {
+    position: relative;
+    font-size: clamp(15px, 1.14vw, 18px);
+    line-height: 1.5;
+  }
+  li > svg:first-child {
+    display: block;
+    margin-bottom: 1em;
+  }
+  .arrow {
+    position: absolute;
+    top: 37px;
+    left: calc(50% + 58px);
+    width: min(3.6vw, 54px);
+    color: var(--rust-deep);
+  }
+  h3 {
+    font-size: 1.18em;
+    margin: 0;
+    letter-spacing: -0.035em;
+  }
+  li p {
+    color: var(--ink-muted);
+    margin: 0.45em 0;
+  }
+  small {
+    color: var(--rust-deep);
+    font-size: 0.88em;
+    font-weight: 650;
+  }
+  .schedule {
+    font-size: clamp(14px, 1.12vw, 17px);
+    color: var(--ink-muted);
+    line-height: 1.55;
+  }
+  @media (max-width: 900px) {
+    ol {
+      grid-template-columns: 1fr;
+      gap: 1.65rem;
+      max-width: 38rem;
+    }
+    li {
+      display: grid;
+      grid-template-columns: min(22vw, 96px) 1fr;
+      gap: 4vw;
+      align-items: center;
+    }
+    li > svg:first-child {
+      width: 100%;
+      height: auto;
+      margin: 0;
+    }
+    .arrow {
+      width: 26px;
+      top: calc(100% + 8px);
+      left: min(11vw, 48px);
+      transform: translateX(-50%) rotate(90deg);
+    }
+    li p {
+      margin: 0.2em 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .arrived > svg:first-child {
+      animation: settle 420ms var(--ease-out) backwards;
+    }
+    @media (min-width: 901px) {
+      .arrived:nth-child(2) > svg:first-child {
+        animation-delay: 75ms;
+      }
+      .arrived:nth-child(3) > svg:first-child {
+        animation-delay: 150ms;
+      }
+      .arrived:nth-child(4) > svg:first-child {
+        animation-delay: 225ms;
+      }
+    }
+    @keyframes settle {
+      from {
+        opacity: 0.45;
+        transform: translateY(7px);
+      }
+    }
+  }
+</style>

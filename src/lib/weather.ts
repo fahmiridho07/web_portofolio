@@ -110,17 +110,31 @@ export function startStation() {
     { signal },
   );
   controls();
+  const timeline = get("[data-late-forecast]");
+  const deliver = get<HTMLButtonElement>("[data-deliver]");
+  timeline.setAttribute("data-waiting", "");
+  deliver.hidden = false;
+  deliver.addEventListener(
+    "click",
+    () => {
+      const waiting = timeline.toggleAttribute("data-waiting");
+      deliver.textContent = waiting
+        ? "Deliver the noon forecast →"
+        : "Reset example ↻";
+    },
+    { signal },
+  );
+
   const fail = get<HTMLButtonElement>("[data-outage]");
+  const drill = get("[data-update-demo]");
+  drill.dataset.state = "ready";
   fail.hidden = false;
   fail.addEventListener(
     "click",
     () => {
-      const show = fail.getAttribute("aria-pressed") !== "true";
-      fail.setAttribute("aria-pressed", String(show));
-      fail.textContent = show ? "Reset rehearsal" : "Try the failed update";
-      get("[data-result]").textContent = show
-        ? "Rehearsal · The update has 2 of 3 expected hours. The station rejects it and keeps the previous forecast. One hour has passed since the last good check."
-        : "";
+      const run = drill.dataset.state === "ready";
+      drill.dataset.state = run ? "rejected" : "ready";
+      fail.textContent = run ? "Reset example ↻" : "Check the update →";
     },
     { signal },
   );
@@ -201,16 +215,10 @@ export function startStation() {
         const check = f.checked_at
           ? day(f.checked_at) + " at " + hour(f.checked_at) + " WIB"
           : "unavailable";
-        get("[data-check]").textContent =
-          "Last successful check · " +
-          check +
-          ". Release " +
-          f.release_id +
-          ".";
         source.textContent = [
           f.freshness === "stale" ? "Stale forecast." : "",
           notice,
-          "Checked " + check + ".",
+          "Checked " + check + ". Release " + f.release_id + ".",
         ]
           .filter(Boolean)
           .join(" ");
