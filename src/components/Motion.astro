@@ -3,6 +3,13 @@
     const root = document.querySelector<HTMLElement>("[data-motion]");
     if (!root) return;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    // A fixed chapter needs room for both the miniature and its controls.
+    const compact =
+      root.dataset.motion === "home"
+        ? matchMedia(
+            "(height < 390px), (max-width: 600px) and (height < 568px)",
+          )
+        : null;
     const device = navigator as Navigator & {
       connection?: { saveData?: boolean };
       deviceMemory?: number;
@@ -16,6 +23,7 @@
       if (
         !root ||
         reduced.matches ||
+        compact?.matches ||
         device.connection?.saveData ||
         (device.deviceMemory ?? 8) <= 2 ||
         !window.WebGL2RenderingContext
@@ -63,11 +71,13 @@
         });
       }
     reduced.addEventListener("change", start);
+    compact?.addEventListener("change", start);
     window.addEventListener("pagehide", (event) => {
       if (event.persisted) return;
       generation++;
       intent.abort();
       reduced.removeEventListener("change", start);
+      compact?.removeEventListener("change", start);
       stop?.();
     });
   }

@@ -1,5 +1,6 @@
 import { plans, stops } from "./routes.js";
 import { courses as semesterCourses } from "./semester.js";
+import { signature } from "./signature.js";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 const pi = Math.PI,
@@ -144,7 +145,7 @@ export function studio() {
       z,
     );
   }
-  function computer(p) {
+  function computer(p, compare = false) {
     const head = group(p, 0, 0.42, 0);
     box(head, 3.56, 2.62, 1.76, cream, 0, 0, 0, 0.27);
     box(head, 3.25, 2.04, 0.24, tan, 0, 0.12, 0.79, 0.16);
@@ -179,6 +180,12 @@ export function studio() {
         );
       }
     box(kb, 1.41, 0.1, 0.16, white, 0, 0.13, 0.33);
+    const metrics = compare ? group(head, -1.28, 0, 1.03) : null;
+    if (metrics) {
+      box(metrics, 2.56, 0.24, 0.04, 0x77d6c0, 1.28, 0.36);
+      box(metrics, 2.56 * 0.82, 0.24, 0.04, lemon, 1.28 * 0.82, -0.23);
+      box(metrics, 0.045, 0.48, 0.04, white, 2.56 * 0.95, -0.23);
+    }
     const bars = [],
       dots = [];
     for (let i = 0; i < 10; i++) {
@@ -222,7 +229,12 @@ export function studio() {
     box(mouse, 0.58, 0.37, 0.8, coral, 0, 0.05, 0, 0.17);
     box(mouse, 0.045, 0.1, 0.22, black, 0, 0.21, -0.13);
     shadow(p, 0, -1.31, 0.55, 6, 4);
-    return (u) => {
+    return (u, reveal = 0, pulse = 0) => {
+      if (metrics) {
+        dots[1].scale.setScalar(0.04 + 0.048 * pulse);
+        metrics.scale.x = ramp(reveal, 0.2, 1) * ramp(u, 0.35, 0.95);
+        metrics.visible = metrics.scale.x > 0;
+      }
       head.position.y = 0.42 + (1 - ramp(u, 0, 0.56)) * 1.48;
       head.rotation.y = (1 - ramp(u, 0, 0.58)) * 0.9;
       kb.position.z = 1.46 + 1.35 * (1 - ramp(u, 0.08, 0.74));
@@ -232,8 +244,9 @@ export function studio() {
           h =
             0.04 +
             v * [0.25, 0.44, 0.64, 0.48, 0.68, 0.82, 0.67, 0.95, 0.87, 1.13][i];
-        a.scale.y = h;
-        a.position.y = -0.54 + h / 2;
+        a.scale.y = h * (1 - ramp(reveal, 0, 0.2));
+        a.visible = a.scale.y > 0;
+        a.position.y = -0.54 + a.scale.y / 2;
       });
     };
   }
@@ -553,28 +566,74 @@ export function studio() {
     };
   }
   function mail(p) {
-    let a = group(p);
-    box(a, 4, 2.45, 0.27, cream, 0, 0, 0, 0.13);
-    for (let dir of [-1, 1])
-      line(
-        a,
-        [
-          [1.91 * dir, 1.07, 0.16],
-          [dir, 0.32, 0.16],
-          [0, -0.28, 0.16],
-        ],
-        tan,
-        0.023,
-      );
-    const stamp = drum(a, 0.51, 0.14, cream, 0, -0.18, 0.25);
+    const a = group(p);
+    function paper(parent, points, color, z) {
+      const shape = new T.Shape(points.map(([x, y]) => new T.Vector2(x, y)));
+      const sheet = new T.ExtrudeGeometry(shape, {
+        depth: 0.04, bevelThickness: 0.018, bevelSize: 0.025, bevelSegments: 3,
+      });
+      return mesh(parent, sheet, color, 0, 0, z);
+    }
+    box(a, 4, 2.26, 0.15, 0xeab17a, 0, 0, -0.13, 0.07);
+    const hinge = group(a, 0, 1.1, 0.18);
+    paper(hinge, [[-1.94, 0], [0, -1.03], [1.94, 0]], cream, 0);
+    const note = group(a);
+    box(note, 3.62, 1.94, 0.08, 0xfffdf5, 0, 0, 0, 0.04);
+    // Draw into a small texture so the ink stays smooth even when the full
+    // viewport renderer runs without multisampling.
+    const canvas = document.createElement("canvas");
+    canvas.width = 480;
+    canvas.height = 176;
+    const pen = canvas.getContext("2d");
+    pen.scale(2, 2);
+    pen.lineWidth = 4;
+    pen.lineCap = pen.lineJoin = "round";
+    pen.strokeStyle = "#ba341a";
+    const ink = new T.CanvasTexture(canvas);
+    ink.colorSpace = T.SRGBColorSpace;
+    ink.generateMipmaps = false;
+    ink.minFilter = T.LinearFilter;
+    mesh(note, new T.PlaneGeometry(2.88, 1.056),
+      new T.MeshBasicMaterial({ map: ink, transparent: true, depthWrite: false }),
+      0, 0.382, 0.05);
+    let length = 0;
+    const strokes = signature.map((d) => {
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", d);
+      const distance = path.getTotalLength();
+      length += distance;
+      return { path: new Path2D(d), start: length - distance, distance };
+    });
+    let previous = 0;
+    paper(a, [[-1.97, 1.08], [0, 0.04], [1.97, 1.08], [1.97,-1.08], [-1.97,-1.08]], 0xffe3b8, 0.09);
+    for (const dir of [-1, 1]) {
+      line(a, [[1.94 * dir, -1.06, 0.15], [0.52 * dir, 0.3, 0.15]], tan, 0.014);
+    }
+    const stamp = drum(a, 0.49, 0.14, cream, 0, -0.36, 0.24);
     stamp.rotation.x = pi / 2;
     // Raised pixel frames and pupils share the proportions of the header mark.
-    const specs = group(a, 0, -0.18, 0.34);
+    const specs = group(a, 0, -0.36, 0.34);
     pixelFrames(specs);
-    shadow(p, 0, -1.6, 0, 5, 3);
-    return (u) => {
-      a.rotation.z = mix(-0.58, 0.13, u);
-      a.position.y = 0.32 * sin(u * pi);
+    const shade = shadow(p, 0, -1.6, 0, 5, 3);
+    return (u, elapsed = 0) => {
+      const open = ramp(elapsed, 280, 730);
+      const lift = ramp(elapsed, 640, 1190);
+      a.rotation.z = mix(-0.4, 0.085, u);
+      a.position.y = 0.24 * sin(u * pi) - 0.53 * open;
+      shade.position.y = a.position.y - 1.38;
+      hinge.rotation.x = -open * (pi + 0.22);
+      hinge.position.z = mix(0.18, -0.13, ramp(open, 0.32, 0.75));
+      note.position.y = 1.08 * lift;
+      const written = length * ramp(elapsed, 1000, 1600);
+      if (written === previous) return;
+      previous = written;
+      pen.clearRect(0, 0, 240, 88);
+      for (const { path, start, distance } of strokes) {
+        if (written <= start) break;
+        pen.setLineDash(written >= start + distance ? [] : [written - start, distance]);
+        pen.stroke(path);
+      }
+      ink.needsUpdate = true;
     };
   }
   function pixelFrames(specs) {

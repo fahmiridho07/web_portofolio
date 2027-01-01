@@ -7,6 +7,8 @@ import BaseLayout from "@layouts/BaseLayout.astro";
 import Motion from "@components/Motion.astro";
 import HomeForecast from "@components/HomeForecast.astro";
 import HomeSemester from "@components/HomeSemester.astro";
+import HomeDashboard from "@components/HomeDashboard.astro";
+import ClosingLetter from "@components/ClosingLetter.astro";
 import RouteMap from "@components/RouteMap.astro";
 import HomeRoute from "@components/HomeRoute.astro";
 const allProjects = await getSortedProjects();
@@ -16,7 +18,7 @@ const projects = allProjects
 const chapters: Record<string, { title: [string, string]; toolCount: number }> =
   {
     "bank-jatim-performance-dashboard": {
-      title: ["Four views,", "one bank."],
+      title: ["Everything’s online.", "Is everyone happy?"],
       toolCount: 1,
     },
     "orphanage-inspection-route-optimization": {
@@ -110,7 +112,11 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
         const chapter = chapters[data.slug];
         const heading = chapter?.title;
         return (
-          <section class="chapter" id={chapterId(i)} data-scene={scene}>
+          <section
+            class="chapter showcase"
+            id={chapterId(i)}
+            data-scene={scene}
+          >
             <div>
               {scene === "town" ? (
                 <RouteMap />
@@ -134,7 +140,7 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
                 />
               )}
               <div class="copy">
-                <p class="tag">
+                <p class="project-name">
                   {heading
                     ? (data.displayTitle ?? data.title)
                     : data.stack.slice(0, 2).join(" · ")}
@@ -152,6 +158,8 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
                   <HomeForecast />
                 ) : scene === "semester" ? (
                   <HomeSemester />
+                ) : scene === "computer" ? (
+                  <HomeDashboard />
                 ) : scene === "town" ? (
                   <HomeRoute />
                 ) : (
@@ -163,9 +171,11 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
                     {data.stack.slice(0, chapter.toolCount).join(" · ")}
                   </p>
                 )}
-                <div class="actions">
-                  <a class="pill" href={"/projects/" + data.slug + "/"}>
-                    Read case study ↗
+                <div class="project-links">
+                  <a href={"/projects/" + data.slug + "/"}>
+                    {scene === "computer"
+                      ? "Explore the four views ↗"
+                      : "Read case study ↗"}
                   </a>
                   {i === projects.length - 1 && (
                     <a href="/projects/">
@@ -181,19 +191,14 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
     }
     <section class="chapter end" id="contact" data-scene="mail">
       <div>
-        <img
-          src="/miniatures/mail.webp?v=specs1"
-          alt=""
-          width="512"
-          height="512"
-          class="still"
-          loading="lazy"
-        />
+        <ClosingLetter />
         <div class="copy">
-          <p class="tag">Have something in mind?</p><h2>Say <em>hello.</em></h2>
-          <a class="pill contact-email" href={profile.emailHref}
-            >{profile.email} ↗</a
-          >
+          <h2>Thanks for <em>stopping by.</em></h2>
+          <p class="desc">
+            I’m always curious about what other people are building. What are
+            you working on?
+          </p>
+          <a class="pill contact-email" href={profile.emailHref}>Say hello ↗</a>
           <div class="actions">
             {
               profile.links.map((link) => (
@@ -205,5 +210,76 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
       </div>
     </section>
     <Motion />
-  </div></BaseLayout
->
+  </div>
+  <script>
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const journey = document.querySelector(".journey")!;
+    for (const chapter of journey.querySelectorAll<HTMLElement>(".showcase")) {
+      const frame = chapter.firstElementChild!;
+      const controls = chapter.querySelector("button")?.parentElement;
+      if (!controls) continue;
+
+      let timer: number | undefined;
+      let shown = false;
+      const events = new AbortController();
+      const stop = () => {
+        window.clearTimeout(timer);
+        timer = undefined;
+        chapter.removeAttribute("data-invite");
+        if (shown) {
+          observer.disconnect();
+          events.abort();
+        }
+      };
+      // In the scroll scene the frame fills one viewport. Static layouts can
+      // be taller, so only the controls need to be in view there.
+      // Allow the last bit of the scroll-driven entrance to settle while
+      // the controls are already fully readable on tall phones.
+      const frameThreshold = 0.84;
+      const controlThreshold = 0.95;
+      let settled = false,
+        visible = false;
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.target === frame)
+              settled = entry.intersectionRatio >= frameThreshold;
+            else visible = entry.intersectionRatio >= controlThreshold;
+          }
+          if (
+            !visible ||
+            (!settled && journey.classList.contains("animated"))
+          ) {
+            stop();
+            return;
+          }
+          if (shown || timer !== undefined) return;
+          timer = window.setTimeout(() => {
+            shown = true;
+            if (document.hidden || reduced.matches) return stop();
+            chapter.setAttribute("data-invite", "");
+            if (
+              chapter.dataset.scene === "computer" &&
+              journey.classList.contains("animated")
+            )
+              chapter.dispatchEvent(new Event("dashboardcue"));
+            timer = window.setTimeout(stop, 1050);
+          }, 340);
+        },
+        { threshold: [frameThreshold, controlThreshold] },
+      );
+      observer.observe(frame);
+      observer.observe(controls);
+      for (const type of ["click", "focusin"]) {
+        controls.addEventListener(
+          type,
+          () => {
+            shown = true;
+            stop();
+          },
+          { signal: events.signal },
+        );
+      }
+    }
+  </script>
+</BaseLayout>

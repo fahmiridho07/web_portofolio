@@ -83,6 +83,40 @@ export function mount(root) {
           mix(1, open, blend) * u,
         );
       };
+    } else if (page.scene === "computer" && !isCase) {
+      const controls = page.el.querySelector("[data-dashboard]");
+      const model = create("computer", true);
+      page.mount = model.mount;
+      const readTarget = () => Number(controls.hasAttribute("data-revealed"));
+      let level = readTarget(),
+        cueStart,
+        change;
+      on(page.el, "dashboardcue", () => {
+        cueStart = performance.now();
+        request();
+      });
+      on(controls, "servicechange", () => {
+        change = { at: performance.now(), from: level, to: readTarget() };
+        request();
+      });
+      page.animate = (u, now) => {
+        if (change) {
+          const { at, from, to } = change;
+          const t = clamp((now - at) / (to ? 740 : 320));
+          level = mix(from, to, ramp(t, 0, 1));
+          if (t < 1) request();
+          else change = null;
+        }
+        let pulse = 0;
+        if (cueStart !== undefined) {
+          const t = clamp((now - cueStart) / 820);
+          if (t < 1 && page.el.hasAttribute("data-invite")) {
+            pulse = sin(pi * t) ** 2;
+            request();
+          } else cueStart = undefined;
+        }
+        model.animate(u, level, pulse);
+      };
     } else if (page.scene === "semester" && !isCase) {
       const controls = page.el.querySelector("[data-semester]");
       const model = create("semester");
@@ -174,6 +208,16 @@ export function mount(root) {
           }
         }
         town.animate(u, plan, progress, opacity);
+      };
+    } else if (page.scene === "mail" && !isCase) {
+      const model = create("mail");
+      page.mount = model.mount;
+      let arrived;
+      page.animate = (u, now) => {
+        if (u >= 0.8) arrived ??= now;
+        const elapsed = arrived === undefined ? 0 : now - arrived;
+        if (arrived !== undefined && elapsed < 1600) request();
+        model.animate(u, elapsed);
       };
     } else Object.assign(page, create(page.scene));
   }
@@ -272,25 +316,26 @@ export function mount(root) {
     g.fill();
   }
   let skyClear = false;
-  function sun(q) {
-    if (skyClear && q >= 0.78) return;
-    skyClear = q >= 0.78;
+  function sun(q, closing) {
+    const clear = q >= 0.78 && !closing;
+    if (skyClear && clear) return;
+    skyClear = clear;
     const mob = mobile.matches,
-      travel = ramp(q, 0, 0.96);
-    const x = W * (0.5 + 0.24 * travel),
-      y = mix(
+      travel = closing ? 0 : ramp(q, 0, 0.96);
+    const x = W * (closing ? (mob ? 0.5 : 0.724) : 0.5 + 0.24 * travel),
+      y = closing ? H * ((mob ? 0.3 : 0.52) + 0.08 * (1 - closing)) : mix(
         H - Math.min(W * (mob ? 0.31 : 0.205), H * 0.264),
         H * 0.51,
         travel,
       );
-    const r = mix(
+    const r = closing ? Math.min(W * (mob ? 0.34 : 0.186), H * (mob ? 0.16 : 0.27)) : mix(
       Math.min(W * (mob ? 0.273 : 0.177), H * 0.25),
       Math.max(W, H) * 0.76,
       ramp(q, 0.06, 0.72),
     );
     g.setTransform(sky.width / W, 0, 0, sky.height / H, 0, 0);
     g.clearRect(0, 0, W, H);
-    let fade = 1 - ramp(q, 0.42, 0.78);
+    const fade = closing || 1 - ramp(q, 0.42, 0.78);
     if (fade > 0.001) {
       g.save();
       g.globalAlpha = fade;
@@ -313,6 +358,7 @@ export function mount(root) {
         g.stroke();
       }
       g.restore();
+      if (closing) g.globalAlpha *= 0.72;
       g.translate(x + mx * U * 0.09, y + my * U * 0.06);
       g.rotate(-0.23 + travel * 0.9);
       for (let j = 0; j < 2; j++) {
@@ -371,7 +417,8 @@ export function mount(root) {
     const scroll = scrollY;
     const q = scroll / heroHeight,
       p = still ? Math.round(q) : q;
-    sun(p);
+    const closing = ramp(1 + (scroll - pages.at(-1).top) / H, 0.38, 1);
+    sun(p, closing);
     if (p < 0.78 || !heroHidden) {
       const drop = ramp(p, 0, 0.63);
       person.style.transform =
@@ -472,6 +519,10 @@ export function mount(root) {
             break;
           case "computer":
             // Turn the monitor face-on before the bars rise.
+            if (mob && H <= 610) {
+              size *= 0.73;
+              yy -= H * 0.035;
+            }
             yaw = -0.39 - 0.54 * away + depart * 0.65;
             angle += 0.16 * away;
             u = ramp(enter, 0.39, 0.98);
@@ -485,6 +536,8 @@ export function mount(root) {
             break;
           case "mail":
             // Glide in seal-first, with a shallow arc to finish.
+            size *= 1.06;
+            yy += H * 0.014;
             angle = 0.1 + 0.17 * away;
             yaw = -0.19 - 0.25 * away;
             roll = 0.22 * sin(pi * arrive);
