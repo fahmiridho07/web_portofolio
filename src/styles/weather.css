@@ -168,20 +168,25 @@
   margin-bottom: 16px;
   line-height: 1.6;
 }
-.actual-forecast {
+.actual-forecast,
+.recovery {
   max-width: 76ch;
   margin-inline: auto;
-  border-top: 1px solid var(--line);
   padding-top: clamp(36px, 5vw, 72px);
   font-size: clamp(16px, 1.4vw, 20px);
   line-height: 1.65;
 }
-.actual-forecast .tag {
+.actual-forecast {
+  border-top: 1px solid var(--line);
+}
+.actual-forecast .tag,
+.recovery .tag {
   font-size: clamp(24px, 2vw, 32px);
   transform: rotate(-3deg);
   margin-bottom: 0.6em;
 }
-.actual-forecast h2 {
+.actual-forecast h2,
+.recovery h2 {
   font-size: clamp(32px, 3.4vw, 52px);
   line-height: 1.08;
   letter-spacing: -0.055em;
@@ -224,6 +229,58 @@
 .actual-forecast dl div + div dd {
   color: var(--rust-deep);
 }
+.recovery h2 {
+  text-wrap: balance;
+}
+.recovery dl {
+  margin: 1.5em 0;
+  font-size: clamp(15px, 1.2vw, 18px);
+  line-height: 1.55;
+  border-bottom: 1px solid var(--line);
+}
+.recovery dl div {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 6%;
+  border-top: 1px solid var(--line);
+  padding-block: 1em;
+}
+.recovery dt {
+  font-weight: 650;
+  text-wrap: balance;
+}
+.recovery dd {
+  margin: 0;
+  color: var(--ink-muted);
+  text-wrap: pretty;
+}
+.recovery .limit {
+  border-left: 3px solid var(--signal);
+  padding-left: 1em;
+  font-size: clamp(15px, 1.2vw, 18px);
+  text-wrap: pretty;
+}
+.recovery .limit strong {
+  display: block;
+  margin-bottom: 0.2em;
+}
+.recovery a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 0.8em;
+  font-size: clamp(14px, 1.15vw, 17px);
+  font-weight: 650;
+  color: var(--rust-deep);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 650px) {
+  .recovery dl div {
+    grid-template-columns: 1fr;
+    gap: 0.25em;
+  }
+}
 .rehearsal .drill-proof {
   margin-top: 1em;
 }
@@ -254,6 +311,133 @@
   border-bottom: 1px solid;
   margin-block: 12px;
   min-height: 44px;
+}
+.update-demo {
+  font-size: clamp(15px, 1.2vw, 18px);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.update-heading,
+.verified {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5em;
+  align-items: center;
+}
+.update-heading span,
+.verified span,
+.checked {
+  display: block;
+  font-size: 0.86em;
+  color: var(--ink-muted);
+}
+.hour-checks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 1.15em 0;
+  text-align: center;
+}
+.check-line {
+  display: grid;
+  place-items: center;
+  margin-block: 0.4em;
+  position: relative;
+}
+.check-line::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--line-strong);
+}
+.hour-check:first-child .check-line::before {
+  left: 50%;
+}
+.hour-check:last-child .check-line::before {
+  right: 50%;
+}
+.check-line svg {
+  position: relative;
+  stroke: #27695e;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: var(--paper);
+}
+.missing svg {
+  stroke: var(--rust-deep);
+}
+.missing .checked,
+.rejected strong,
+.verified > strong {
+  color: var(--rust-deep);
+}
+.verified {
+  border-block: 1px solid var(--line);
+  padding-block: 0.85em;
+}
+.verified > strong {
+  font-size: clamp(23px, 2.2vw, 34px);
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+.update-demo [data-result] {
+  display: grid;
+  margin-top: 1em;
+}
+.update-demo [data-result] > span {
+  grid-area: 1 / 1;
+}
+.rejected strong {
+  display: block;
+}
+.update-demo .pending,
+.update-demo[data-state="ready"] :is(.rejected, .checked, path) {
+  visibility: hidden;
+}
+.update-demo[data-state="ready"] .pending {
+  visibility: visible;
+}
+.update-demo[data-state="ready"] svg {
+  stroke: var(--line-strong);
+  stroke-dasharray: 3 4;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hour-check:nth-child(2) {
+    --delay: 160ms;
+  }
+  .hour-check:nth-child(3) {
+    --delay: 320ms;
+  }
+  .update-demo[data-state="rejected"] .check-line circle {
+    animation: check-ring 220ms var(--delay, 0ms) ease-out backwards;
+  }
+  @keyframes check-ring {
+    from {
+      stroke: var(--line-strong);
+    }
+  }
+  .update-demo[data-state="rejected"] .check-line path {
+    stroke-dasharray: 16;
+    animation: check-hour 240ms var(--delay, 0ms) ease-out backwards;
+  }
+  .update-demo[data-state="rejected"] .checked {
+    animation: reveal-check 240ms var(--delay, 0ms) ease-out backwards;
+  }
+  .update-demo[data-state="rejected"] .rejected {
+    animation: reveal-check 280ms 530ms ease-out backwards;
+  }
+  @keyframes check-hour {
+    from {
+      stroke-dashoffset: 16;
+    }
+  }
+  @keyframes reveal-check {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
 }
 .engineering summary {
   cursor: pointer;
@@ -349,8 +533,8 @@
   .rehearsal h2 {
     margin-bottom: 18px;
   }
-  .rehearsal [data-check] {
-    margin-top: 1.25em;
+  .update-demo {
+    margin-top: 1.5em;
   }
   .source,
   .strip span {
@@ -358,6 +542,15 @@
   }
 }
 @media (max-width: 360px) {
+  .hour-checks {
+    margin-block: 0.75em;
+  }
+  .verified {
+    padding-block: 0.6em;
+  }
+  .rehearsal button {
+    margin-block: 0.4em 0;
+  }
   .station .legend {
     font-size: 12px;
   }
