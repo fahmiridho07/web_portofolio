@@ -58,25 +58,22 @@ const baseline = Math.round(km / (1 - reduction / 100));
 <style>
   .routes {
     max-width: 23rem;
-    margin-bottom: 0.85em;
     font-size: clamp(14px, 1.12vw, 17px);
     font-variant-numeric: tabular-nums;
   }
   .switch {
     display: flex;
     align-items: center;
-    gap: 1em;
-    border-bottom: 1px solid var(--line);
+    gap: 0.3em;
   }
   button {
     min-height: 44px;
     min-width: 44px;
     font-weight: 600;
-    border-bottom: 2px solid transparent;
+    padding-inline: 0.65em;
   }
   button[aria-pressed="true"] {
-    border-color: currentColor;
-    color: var(--red);
+    color: var(--rust-deep);
   }
   small {
     margin-left: auto;
@@ -115,7 +112,6 @@ const baseline = Math.round(km / (1 - reduction / 100));
   @media (max-width: 360px), (max-height: 600px) {
     .routes {
       font-size: 13px;
-      margin-bottom: 0.45em;
     }
     .result {
       margin-top: 0.35em;

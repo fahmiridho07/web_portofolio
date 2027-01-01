@@ -79,7 +79,6 @@ const initial = forecasts[1];
 <style>
   .forecast {
     max-width: 23rem;
-    margin: 0 0 0.85em;
     font-size: clamp(14px, 1.12vw, 17px);
     font-variant-numeric: tabular-nums;
   }
@@ -90,7 +89,7 @@ const initial = forecasts[1];
     gap: 0.6em;
   }
   .times {
-    border-bottom: 1px solid var(--line);
+    gap: 0.3em;
   }
   .times span,
   small {
@@ -107,9 +106,7 @@ const initial = forecasts[1];
     font-weight: 600;
   }
   .times [aria-pressed="true"] {
-    color: var(--red);
-    border-bottom: 2px solid currentColor;
-    padding-top: 2px;
+    color: var(--rust-deep);
   }
   [role="status"] {
     margin-top: 0.65em;
@@ -128,7 +125,6 @@ const initial = forecasts[1];
   @media (max-width: 360px), (max-height: 600px) {
     .forecast {
       font-size: 13px;
-      margin-bottom: 0.45em;
     }
     .times {
       gap: 0.2em;

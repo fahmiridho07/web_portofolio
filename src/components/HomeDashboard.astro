@@ -1,0 +1,139 @@
+<p class="desc">
+  I brought uptime, service targets and spending together so bank leaders could
+  spot problems that individual spreadsheets hid.
+</p>
+<div class="dashboard" data-dashboard>
+  <div class="row"><strong>99.9% uptime</strong><span>Sample data</span></div>
+  <div class="row result" role="status" aria-atomic="true">
+    <span class="initial">Everything looks good.</span>
+    <span class="finding"
+      ><strong>82%</strong> of requests on time · Target 95%</span
+    >
+  </div>
+  <div class="track" aria-hidden="true"></div>
+  <button type="button"
+    >Check service quality <span aria-hidden="true">→</span></button
+  >
+</div>
+<noscript
+  ><p>
+    Sample data: 99.9% uptime, but only 82% of requests met the 95% on-time
+    service target.
+  </p></noscript
+>
+
+<script>
+  const dashboard = document.querySelector<HTMLElement>("[data-dashboard]");
+  if (dashboard) {
+    const button = dashboard.querySelector("button")!;
+    button.addEventListener("click", () => {
+      const open = dashboard.toggleAttribute("data-revealed");
+      button.firstChild!.textContent = open
+        ? "Reset "
+        : "Check service quality ";
+      button.querySelector("span")!.textContent = open ? "↻" : "→";
+      dashboard.dispatchEvent(new Event("servicechange"));
+    });
+  }
+</script>
+
+<style>
+  .dashboard {
+    max-width: 22rem;
+    font-size: clamp(14px, 1.12vw, 17px);
+    font-variant-numeric: tabular-nums;
+  }
+  .row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .row:first-child strong::before {
+    content: "";
+    display: inline-block;
+    width: 0.6em;
+    height: 0.6em;
+    border-radius: 50%;
+    margin-right: 0.45em;
+    background: #28786a;
+  }
+  .row:first-child span {
+    font-size: 0.86em;
+  }
+  .result {
+    display: grid;
+    margin-block: 0.2em 0.55em;
+  }
+  .result span {
+    grid-area: 1 / 1;
+  }
+  .finding strong {
+    color: var(--rust-deep);
+  }
+  .finding,
+  [data-revealed] .initial {
+    visibility: hidden;
+  }
+  [data-revealed] .finding {
+    visibility: visible;
+  }
+  .track {
+    position: relative;
+    height: 4px;
+    background: var(--line);
+    border-radius: 4px;
+  }
+  .track::before,
+  .track::after {
+    content: "";
+    position: absolute;
+    inset: 0 18% 0 0;
+    background: #ce720c;
+    border-radius: inherit;
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .track::after {
+    inset: -3px auto -3px 95%;
+    width: 2px;
+    background: currentColor;
+  }
+  [data-revealed] .track::before,
+  [data-revealed] .track::after {
+    transform: scaleX(1);
+  }
+  button {
+    min-height: 44px;
+    min-width: 6em;
+    text-align: left;
+    font-weight: 650;
+    color: var(--rust-deep);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .track::before {
+      transition: transform 240ms ease;
+    }
+    [data-revealed] .track::before {
+      transition: transform 600ms cubic-bezier(0.22, 0.7, 0.22, 1);
+    }
+    [data-revealed] .finding,
+    .initial {
+      animation: appear 220ms ease-out;
+    }
+    [data-revealed] .finding {
+      animation-delay: 420ms;
+      animation-fill-mode: backwards;
+    }
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: translateY(3px);
+      }
+    }
+  }
+  @media (scripting: none) {
+    .dashboard {
+      display: none;
+    }
+  }
+</style>

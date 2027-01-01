@@ -1,0 +1,42 @@
+---
+import { signature } from "../lib/miniatures/signature.js";
+---
+
+<svg class="still closing-letter" viewBox="0 0 400 400" aria-hidden="true">
+  <g transform="rotate(-5 200 200)" stroke-linejoin="round">
+    <path fill="#e5ad74" d="M30 161 200 42 370 161V345H30Z"></path>
+    <rect x="46" y="79" width="308" height="238" rx="8" fill="#fffdf3"></rect>
+    <g
+      transform="translate(80 94)"
+      stroke="#b9351d"
+      stroke-width="4"
+      stroke-linecap="round"
+      fill="none"
+    >
+      {signature.map((d) => <path d={d} />)}
+    </g>
+    <path
+      fill="#ffebc9"
+      stroke="#edbd88"
+      stroke-width="3"
+      d="M30 161 200 238 370 161V338Q370 347 361 347H39Q30 347 30 338Z"></path>
+    <path
+      fill="none"
+      stroke="#edbd88"
+      stroke-width="3"
+      d="M33 344 159 220M367 344 241 220"></path>
+    <circle
+      cx="200"
+      cy="244"
+      r="43"
+      fill="#fff5df"
+      stroke="#edbd88"
+      stroke-width="3"></circle>
+    <path
+      fill="none"
+      stroke="#c63e21"
+      stroke-width="6"
+      d="M174 234h21v18h-21zM205 234h21v18h-21zM195 238h10M186 240v6M217 240v6"
+    ></path>
+  </g>
+</svg>
