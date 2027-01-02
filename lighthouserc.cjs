@@ -23,7 +23,7 @@ module.exports = {
     },
     assert: {
       assertions: {
-        // The homepage check verifies each cold run, including outliers.
+        // The separate performance check enforces every run on each route.
         "categories:performance": ["warn", { minScore: 0.90 }],
         "categories:accessibility": ["warn", { minScore: 0.98 }],
         "categories:best-practices": ["warn", { minScore: 0.95 }],

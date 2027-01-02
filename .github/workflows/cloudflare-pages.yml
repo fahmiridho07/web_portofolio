@@ -20,6 +20,7 @@ concurrency:
 jobs:
   validate-and-deploy:
     name: Validate and deploy
+    needs: lighthouse
     runs-on: ubuntu-latest
 
     steps:
@@ -76,8 +77,16 @@ jobs:
       - name: Build static site
         run: npm run build
 
+      # Resolve runner image I/O and font discovery before measuring the page.
+      # No site requests, browser profiles or navigation results are reused.
+      - name: Prepare the runner's Chrome installation and system fonts
+        run: |
+          google-chrome --version
+          dpkg --verify google-chrome-stable
+          fc-cache --force
+
       - name: Run Lighthouse CI
         run: npx --yes @lhci/cli@0.14.0 autorun
 
-      - name: Check every mobile homepage run
+      - name: Check every mobile performance run
         run: node scripts/check-home-performance.mjs
