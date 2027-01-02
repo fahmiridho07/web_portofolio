@@ -140,17 +140,15 @@ export function createStage(
   const images = new Map();
   // Decode once, outside the scroll handler. The original hero remains
   // visible on slow connections and in browsers without AVIF support.
-  let strip, decodedAt;
+  let strip, decodedAt, progress = 0;
   flightSheet?.then((sheet) => {
     if (!sheet || ready || !layer.isConnected) return;
+    // Reuse the last measured frame. Reading scrollY after inserting the
+    // decoded sheet can force layout while the hero is still loading.
+    if (progress >= 0.75) return;
     strip = sheet;
-    strip.alt = "";
-    strip.hidden = true;
-    strip.className = "weather-flight";
-    layer.append(strip);
-    if (scrollY < innerHeight * 0.75)
-      decodedAt = scrollY > innerHeight * 0.12 ? performance.now() : -Infinity;
-    request();
+    decodedAt = progress > 0.12 ? performance.now() : -Infinity;
+    if (progress > 0) request();
   });
   function preview(poses) {
     if (strip) strip.hidden = !poses.some((pose) => pose.frameIndex > 0);
@@ -169,6 +167,11 @@ export function createStage(
       const flying = frameIndex > 0;
       const image = flying ? strip : images.get(kind);
       if (flying) {
+        if (!strip.parentNode) {
+          strip.alt = "";
+          strip.className = "weather-flight";
+          layer.append(strip);
+        }
         images.get(kind).hidden = true;
         const col = frameIndex % columns;
         const row = Math.floor(frameIndex / columns);
@@ -242,6 +245,7 @@ export function createStage(
       return decodedAt;
     },
     draw(frame, scroll) {
+      progress = scroll / frame.h;
       if (scroll > 0 && !intent.signal.aborted) activate();
       if (!ready) preview(frame.poses);
       if (busy) pending = frame;
