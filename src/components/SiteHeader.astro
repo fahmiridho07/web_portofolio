@@ -1,4 +1,5 @@
 ---
+import Arrow from "./Arrow.astro";
 import { profile } from "@data/profile";
 const linkedin = profile.links.find((link) => link.label === "LinkedIn");
 ---
@@ -19,7 +20,13 @@ const linkedin = profile.links.find((link) => link.label === "LinkedIn");
         aria-current={Astro.url.pathname === "/projects/" ? "page" : undefined}
         >Projects</a
       >
-      {linkedin && <a href={linkedin.href}>{linkedin.label} ↗</a>}
+      {
+        linkedin && (
+          <a href={linkedin.href}>
+            {linkedin.label} <Arrow />
+          </a>
+        )
+      }
       <a class="pill" href={profile.contactHref}>Say hello</a>
     </nav>
   </div>

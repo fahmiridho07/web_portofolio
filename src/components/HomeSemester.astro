@@ -1,4 +1,5 @@
 ---
+import Arrow from "./Arrow.astro";
 import { courses } from "../lib/miniatures/semester.js";
 const credits = courses.reduce((sum, course) => sum + course.credits, 0);
 ---
@@ -22,7 +23,8 @@ const credits = courses.reduce((sum, course) => sum + course.credits, 0);
     }
   </div>
   <button type="button"
-    >Release a grade <span aria-hidden="true">→</span></button
+    >Release a grade <span aria-hidden="true"><Arrow direction="right" /></span
+    ></button
   >
   <span class="announcement" role="status" aria-atomic="true"></span>
 </div>
@@ -53,7 +55,7 @@ const credits = courses.reduce((sum, course) => sum + course.credits, 0);
       button.firstChild!.textContent = complete
         ? "Start over "
         : "Release a grade ";
-      button.querySelector("span")!.textContent = complete ? "↻" : "→";
+      button.querySelector("span")!.toggleAttribute("data-reset", complete);
       const result = count
         ? grades[count - 1].parentElement!.textContent
         : "Semester reset";

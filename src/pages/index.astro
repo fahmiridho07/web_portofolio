@@ -1,4 +1,5 @@
 ---
+import Arrow from "../components/Arrow.astro";
 import { profile } from "@data/profile";
 import { pageSeo } from "@data/seo";
 import { sceneFor } from "@data/scenes";
@@ -97,12 +98,14 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
               sizes="(max-width: 600px), (max-aspect-ratio: 4/5) min(33vw, 24svh), min(26vw, 35svh)"
               srcset={posterSources(scene)}
             />
-            <span>{label} ↗</span>
+            <span>
+              {label} <Arrow />
+            </span>
           </a>
         ))
       }
       <a class="pill" href={projects.length ? "#work" : "/projects/"}
-        >Explore my work ↓</a
+        >Explore my work <Arrow direction="down" /></a
       >
     </section>
     {
@@ -174,12 +177,13 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
                 <div class="project-links">
                   <a href={"/projects/" + data.slug + "/"}>
                     {scene === "computer"
-                      ? "Explore the four views ↗"
-                      : "Read case study ↗"}
+                      ? "Explore the four views"
+                      : "Read case study"}{" "}
+                    <Arrow />
                   </a>
                   {i === projects.length - 1 && (
                     <a href="/projects/">
-                      Explore all {allProjects.length} projects ↗
+                      Explore all {allProjects.length} projects <Arrow />
                     </a>
                   )}
                 </div>
@@ -198,11 +202,15 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
             I’m always curious about what other people are building. What are
             you working on?
           </p>
-          <a class="pill contact-email" href={profile.emailHref}>Say hello ↗</a>
+          <a class="pill contact-email" href={profile.emailHref}
+            >Say hello <Arrow /></a
+          >
           <div class="actions">
             {
               profile.links.map((link) => (
-                <a href={link.href}>{link.label} ↗</a>
+                <a href={link.href}>
+                  {link.label} <Arrow />
+                </a>
               ))
             }
           </div>
