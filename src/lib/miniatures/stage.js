@@ -62,6 +62,12 @@ export function createStage(
     }
     transferred = true;
     try {
+      // Keep worker startup and module compilation off the first wheel frame.
+      worker = new Worker(new URL("./render.worker.js", import.meta.url), {
+        type: "module",
+      });
+      worker.onerror = dispose;
+      worker.onmessage = receive;
       const canvas = art.transferControlToOffscreen();
       worker.postMessage({ canvas, lengths }, [canvas]);
     } catch (error) {
@@ -97,17 +103,6 @@ export function createStage(
       return;
     clearTimeout(prewarm);
     intent.abort();
-    try {
-      worker = new Worker(new URL("./render.worker.js", import.meta.url), {
-        type: "module",
-      });
-    } catch (error) {
-      console.warn("Using static project artwork", error);
-      queueMicrotask(dispose);
-      return;
-    }
-    worker.onerror = dispose;
-    worker.onmessage = receive;
     for (const type of ["wheel", "touchmove", "scroll"]) {
       window.addEventListener(type, schedule, {
         passive: true,
@@ -140,20 +135,18 @@ export function createStage(
   const images = new Map();
   // Decode once, outside the scroll handler. The original hero remains
   // visible on slow connections and in browsers without AVIF support.
-  let strip, decodedAt;
+  let strip, viewport, decodedAt, progress = 0;
   flightSheet?.then((sheet) => {
     if (!sheet || ready || !layer.isConnected) return;
+    // Reuse the last measured frame. Reading scrollY after inserting the
+    // decoded sheet can force layout while the hero is still loading.
+    if (progress >= 0.75) return;
     strip = sheet;
-    strip.alt = "";
-    strip.hidden = true;
-    strip.className = "weather-flight";
-    layer.append(strip);
-    if (scrollY < innerHeight * 0.75)
-      decodedAt = scrollY > innerHeight * 0.12 ? performance.now() : -Infinity;
-    request();
+    decodedAt = progress > 0.12 ? performance.now() : -Infinity;
+    if (progress > 0) request();
   });
   function preview(poses) {
-    if (strip) strip.hidden = !poses.some((pose) => pose.frameIndex > 0);
+    if (viewport) viewport.hidden = !poses.some((pose) => pose.frameIndex > 0);
     for (const [kind, image] of images)
       image.hidden = !poses.some(
         (pose) => pose.kind === kind && !pose.frameIndex,
@@ -167,13 +160,23 @@ export function createStage(
         images.set(kind, image);
       }
       const flying = frameIndex > 0;
-      const image = flying ? strip : images.get(kind);
+      let image = images.get(kind);
       if (flying) {
-        images.get(kind).hidden = true;
+        if (!viewport) {
+          strip.alt = "";
+          viewport = document.createElement("div");
+          viewport.className = "weather-flight";
+          strip.style.width = columns * 224 + "px";
+          strip.style.height = rows * 224 + "px";
+          viewport.append(strip);
+          layer.append(viewport);
+        }
+        image.hidden = true;
+        image = viewport;
         const col = frameIndex % columns;
         const row = Math.floor(frameIndex / columns);
-        image.style.objectPosition =
-          (100 * col) / (columns - 1) + "% " + (100 * row) / (rows - 1) + "%";
+        strip.style.transform =
+          "translate3d(" + -224 * col + "px," + -224 * row + "px,0)";
       }
       const scale =
         (size * (kind === "weather" ? 6.47 : 5.7)) / (flying ? 224 : 256);
@@ -229,7 +232,7 @@ export function createStage(
       timer = setTimeout(() => {
         layer.remove();
         images.clear();
-        strip = undefined;
+        strip = viewport = undefined;
       }, 160);
     }
     if (pending) {
@@ -242,6 +245,7 @@ export function createStage(
       return decodedAt;
     },
     draw(frame, scroll) {
+      progress = scroll / frame.h;
       if (scroll > 0 && !intent.signal.aborted) activate();
       if (!ready) preview(frame.poses);
       if (busy) pending = frame;

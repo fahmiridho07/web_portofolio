@@ -77,6 +77,14 @@
           schedule();
           return;
         }
+        // Give the browser a paint boundary between loading the module
+        // and measuring the animated layout. Never wait on a hidden tab.
+        if (offscreen && !location.hash && !document.hidden) {
+          await new Promise<void>((resolve) => {
+            requestAnimationFrame(() => window.setTimeout(resolve, 0));
+          });
+          if (key !== generation || !root.isConnected) return;
+        }
         stop = mount(root, renderer, flight);
         root.classList.remove("preparing");
         intent.abort();

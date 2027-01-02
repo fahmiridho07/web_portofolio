@@ -1,3 +1,7 @@
+---
+import Arrow from "./Arrow.astro";
+---
+
 <p class="desc">
   I brought uptime, service targets and spending together so bank leaders could
   spot problems that individual spreadsheets hid.
@@ -12,7 +16,9 @@
   </div>
   <div class="track" aria-hidden="true"></div>
   <button type="button"
-    >Check service quality <span aria-hidden="true">→</span></button
+    >Check service quality <span aria-hidden="true"
+      ><Arrow direction="right" /></span
+    ></button
   >
 </div>
 <noscript
@@ -31,7 +37,7 @@
       button.firstChild!.textContent = open
         ? "Reset "
         : "Check service quality ";
-      button.querySelector("span")!.textContent = open ? "↻" : "→";
+      button.querySelector("span")!.toggleAttribute("data-reset", open);
       dashboard.dispatchEvent(new Event("servicechange"));
     });
   }

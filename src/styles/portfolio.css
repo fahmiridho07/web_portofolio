@@ -76,6 +76,15 @@ body:not(:has(.journey)) .mast {
   transform: translateX(-50%);
   bottom: 1.8svh;
 }
+.journey .pill {
+  gap: 0.28em;
+}
+.showcase button [data-reset] svg {
+  display: none;
+}
+.showcase button [data-reset]::after {
+  content: "↻";
+}
 .model-preview,
 .journey #art {
   transition: opacity 140ms ease-out;
@@ -98,7 +107,13 @@ body:not(:has(.journey)) .mast {
   height: 224px;
   top: -112px;
   left: -112px;
-  object-fit: none;
+  position: absolute;
+  overflow: hidden;
+  contain: paint;
+}
+.model-preview .weather-flight img {
+  inset: 0;
+  will-change: transform;
 }
 .animated :is(.pin img, .still),
 .animated .exhibit img {
@@ -319,6 +334,7 @@ html:has(.journey .chapter:target) {
   font-size: clamp(14px, 1.14vw, 18px);
 }
 .project-links a {
+  gap: 0.2em;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
