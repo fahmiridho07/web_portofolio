@@ -52,30 +52,6 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
 ---
 
 <BaseLayout {...pageSeo.home}>
-  <script is:inline slot="head">
-    // Let the opening frames download alongside CSS without delaying the hero.
-    if (
-      !location.hash &&
-      !navigator.connection?.saveData &&
-      !/2g/.test(navigator.connection?.effectiveType) &&
-      (navigator.deviceMemory ?? 8) > 2 &&
-      window.WebGL2RenderingContext &&
-      window.Worker &&
-      window.OffscreenCanvas &&
-      HTMLCanvasElement.prototype.transferControlToOffscreen
-    ) {
-      const link = document.createElement("link");
-      link.rel = "preload";
-      link.as = "image";
-      link.type = "image/avif";
-      link.media =
-        "(prefers-reduced-motion: no-preference) and (min-height: 390px) and ((width > 600px) or (height >= 568px))";
-      link.fetchPriority = "low";
-      link.href = "/miniatures/weather-flight.avif";
-      link.id = "opening-frames";
-      document.head.append(link);
-    }
-  </script>
   <Motion />
   <div class="journey" data-motion="home">
     <div id="world" aria-hidden="true">

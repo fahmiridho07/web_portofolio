@@ -59,12 +59,14 @@
       if (!enabled) return;
       try {
         let flight;
-        const preload =
-          document.querySelector<HTMLLinkElement>("#opening-frames");
-        if (offscreen && preload) {
+        if (
+          offscreen &&
+          !location.hash &&
+          !/2g/.test(device.connection?.effectiveType ?? "")
+        ) {
           const sheet = new Image();
           sheet.fetchPriority = "low";
-          sheet.src = preload.href;
+          sheet.src = "/miniatures/weather-flight.avif";
           flight = sheet.decode().then(
             () => sheet,
             () => undefined,
