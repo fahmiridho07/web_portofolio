@@ -223,7 +223,6 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const journey = document.querySelector(".journey")!;
     for (const chapter of journey.querySelectorAll<HTMLElement>(".showcase")) {
-      const frame = chapter.firstElementChild!;
       const controls = chapter.querySelector("button")?.parentElement;
       if (!controls) continue;
 
@@ -239,19 +238,17 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
           events.abort();
         }
       };
-      // In the scroll scene the frame fills one viewport. Static layouts can
-      // be taller, so only the controls need to be in view there.
-      // Allow the last bit of the scroll-driven entrance to settle while
-      // the controls are already fully readable on tall phones.
-      const frameThreshold = 0.84;
+      // The text frame stays fixed. Observe its scrolling chapter instead
+      // so each hint still waits until its own miniature has arrived.
+      const chapterThreshold = 0.8;
       const controlThreshold = 0.95;
       let settled = false,
         visible = false;
       const observer = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
-            if (entry.target === frame)
-              settled = entry.intersectionRatio >= frameThreshold;
+            if (entry.target === chapter)
+              settled = entry.intersectionRatio >= chapterThreshold;
             else visible = entry.intersectionRatio >= controlThreshold;
           }
           if (
@@ -274,9 +271,9 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
             timer = window.setTimeout(stop, 1050);
           }, 340);
         },
-        { threshold: [frameThreshold, controlThreshold] },
+        { threshold: [chapterThreshold, controlThreshold] },
       );
-      observer.observe(frame);
+      observer.observe(chapter);
       observer.observe(controls);
       for (const type of ["click", "focusin"]) {
         controls.addEventListener(

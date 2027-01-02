@@ -236,7 +236,7 @@ export function mount(root, localRenderer, flightSheet) {
     events.abort();
     root.classList.remove("animated");
     for (const a of pages) {
-      a.copy?.removeAttribute("style");
+      a.copy?.style.removeProperty("translate");
       a.copy?.classList.remove("in-view", "has-entered");
     }
     if (!isCase) {
@@ -435,23 +435,18 @@ export function mount(root, localRenderer, flightSheet) {
     let color = colors[0];
     for (let [i, a] of pages.entries()) {
       const y = (scroll - a.top) / H;
-      // A handoff spans one viewport. Keep the two halves in sync even
-      // when scrolling backwards, jumping to an anchor or skipping frames.
+      // Keep the vertical position fixed in CSS. On desktop retain the
+      // sideways clearance for miniatures crossing between columns.
       const next = pages[i + 1];
-      const exit = next ? (scroll - next.top + H) / H : 0;
       const active = scroll >= a.start && (!next || scroll < next.start);
       if (active) a.copy.classList.add("has-entered");
-      a.copy.classList.toggle("in-view", still || active);
+      a.copy.classList.toggle("in-view", active);
       const side = i % 2 ? -1 : 1;
-      const offset = clamp(-y) - clamp(exit);
-      const drift =
-        Math.min(32, H * 0.04) * (ramp(-y, 0.08, 0.62) - ramp(exit, 0.1, 0.58));
-      const clearance = mob
+      const exit = next ? (scroll - next.top + H) / H : 0;
+      const clearance = mob || still
         ? 0
-          : -side * W * 0.055 * ramp(Math.abs(offset), 0.16, 0.46);
-      a.copy.style.transform = still
-        ? "none"
-        : "translate(" + clearance + "px," + (drift - H * offset) + "px)";
+        : -side * W * 0.055 * ramp(Math.max(-y, exit), 0.16, 0.46);
+      a.copy.style.translate = clearance ? clearance + "px" : "";
 
       const v = still ? Math.round(y) : (visualScroll - a.top) / H;
       const leaving = next ? (visualScroll - next.top + H) / H : 0;

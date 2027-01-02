@@ -285,8 +285,11 @@ h1 svg {
   width: 38vw;
   pointer-events: auto;
 }
+.journey.animated .chapter > div {
+  position: fixed;
+  inset: 0;
+}
 .animated .copy {
-  will-change: transform;
   opacity: 0;
   pointer-events: none;
 }
