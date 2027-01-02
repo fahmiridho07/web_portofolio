@@ -22,11 +22,13 @@ export function createStage(art, isCase, dispose, localRenderer, onReady) {
   const waiting = new AbortController();
   let startup, checkFrame, lastInput = -Infinity;
   let transferred = false, initialized = false;
-  // Give the hero time to paint, then use reading time to prepare 3D.
-  // An immediate gesture still gets priority over GPU initialization.
-  const prewarm = setTimeout(() => {
-    if (!document.hidden) activate();
-  }, 450);
+  // Reserve automatic GPU preparation for desktop. On phones the poster
+  // follows the first swipe while the worker loads on interaction.
+  const prewarm = matchMedia("(max-width:600px),(max-aspect-ratio:4/5)").matches
+    ? undefined
+    : setTimeout(() => {
+        if (!document.hidden) activate();
+      }, 450);
   function startGPU() {
     if (transferred) {
       if (initialized) beginDrawing();
