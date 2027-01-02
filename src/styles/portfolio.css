@@ -64,6 +64,12 @@ body:not(:has(.journey)) .mast {
 #intro {
   padding-top: 15.5svh;
 }
+.journey.animated #intro:not([inert]) {
+  will-change: opacity;
+}
+.journey.animated #portrait {
+  will-change: transform;
+}
 #portrait img {
   height: auto;
 }
@@ -140,6 +146,14 @@ html:has(.journey .chapter:target) {
       transparent min(17.1vw, 24.1svh)
     ),
     linear-gradient(#fff9ee, #fff0d6 55%, #ffd19b);
+}
+/* Skip distant chapters during startup. Release containment before the
+   first entrance so the copy can travel outside its section on exit. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .journey .chapter ~ .chapter:not(:target):not(:has(.has-entered)) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 100svh;
+  }
 }
 .journey:not(.animated) .chapter {
   height: auto;

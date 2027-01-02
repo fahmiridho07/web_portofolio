@@ -52,6 +52,7 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
 ---
 
 <BaseLayout {...pageSeo.home}>
+  <Motion />
   <div class="journey" data-motion="home">
     <div id="world" aria-hidden="true">
       <canvas id="sky"></canvas><div id="portrait">
@@ -217,7 +218,6 @@ const chapterId = (i: number) => (i === 0 ? "work" : "work-" + i);
         </div>
       </div>
     </section>
-    <Motion />
   </div>
   <script>
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");

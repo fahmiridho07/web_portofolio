@@ -1,4 +1,7 @@
 <script>
+  // Bundle the small poster engine with startup. WebGL stays lazy.
+  import { mount } from "../lib/miniatures/engine.js";
+
   function setupMotion() {
     const root = document.querySelector<HTMLElement>("[data-motion]");
     if (!root) return;
@@ -45,10 +48,16 @@
       stop?.();
       stop = undefined;
       if (!root) return;
-      root.classList.toggle("preparing", home && eligible());
-      if (!eligible()) return;
+      const enabled = eligible();
+      // The bundled poster engine mounts after one paint. Avoid laying out
+      // every chapter a third time just for that frame. Reserve the track
+      // when waiting for a renderer or restoring a fragment position.
+      root.classList.toggle(
+        "preparing",
+        home && enabled && (!offscreen || !!location.hash),
+      );
+      if (!enabled) return;
       try {
-        // Decode in parallel with the engine without delaying the first frame.
         let flight;
         if (
           offscreen &&
@@ -63,7 +72,6 @@
             () => undefined,
           );
         }
-        const { mount } = await import("../lib/miniatures/engine.js");
         const renderer = offscreen
           ? undefined
           : (await import("../lib/miniatures/renderer.js")).createRenderer;
