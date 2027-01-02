@@ -1,4 +1,5 @@
 import { createStage } from "./stage.js";
+import { frameCount, weatherFlight } from "./flight.js";
 const pi = Math.PI,
   Tau = pi * 2,
   { sin, cos } = Math,
@@ -6,7 +7,7 @@ const pi = Math.PI,
   mix = (x, y, t) => x + (y - x) * t,
   ease = (t) => clamp(t) ** 2 * (3 - 2 * clamp(t)),
   ramp = (t, a, b) => ease((t - a) / (b - a));
-export function mount(root, localRenderer) {
+export function mount(root, localRenderer, flightSheet) {
   const $ = (s) => root.querySelector(s),
     reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const isCase = root.dataset.motion === "case",
@@ -17,7 +18,7 @@ export function mount(root, localRenderer) {
     revealedAt = scrollY === 0 ? -Infinity : performance.now();
     warm();
     request();
-  });
+  }, flightSheet, request);
   const pages = [...(isCase ? [root] : root.querySelectorAll(".chapter"))].map(
     (el) => ({
       el,
@@ -423,8 +424,7 @@ export function mount(root, localRenderer) {
       heroHidden = p >= 0.78;
     }
     mast.classList.toggle("moving", !still && q > 0.08);
-    // Hold the poster camera during the crossfade, then ease the actual
-    // scene into the current scroll pose, even if the user stopped mid-flight.
+    // Match the exact preview camera while the WebGL layer fades in.
     const reveal = localRenderer
       ? 1
       : revealedAt === undefined
@@ -448,7 +448,7 @@ export function mount(root, localRenderer) {
         Math.min(32, H * 0.04) * (ramp(-y, 0.08, 0.62) - ramp(exit, 0.1, 0.58));
       const clearance = mob
         ? 0
-        : -side * W * 0.045 * ramp(Math.abs(offset), 0.16, 0.48);
+          : -side * W * 0.055 * ramp(Math.abs(offset), 0.16, 0.46);
       a.copy.style.transform = still
         ? "none"
         : "translate(" + clearance + "px," + (drift - H * offset) + "px)";
@@ -457,13 +457,20 @@ export function mount(root, localRenderer) {
       const leaving = next ? (visualScroll - next.top + H) / H : 0;
       const travel = visualScroll / heroHeight;
       const lead = a.poster;
+      const opening = i === 0 && lead ? weatherFlight(travel) : null;
       const intro = lead ? 1 - ramp(travel, 0.045, i === 0 ? 0.99 : 0.55) : 0;
       const enter = 1 + v;
-      const arrive =
-        i === 0
-          ? ramp(travel, 0.02, 0.9)
-          : ramp(enter, mob ? 0.24 : 0.21, a.scene === "mail" ? 0.92 : 0.84);
-      const depart = ramp(leaving, 0.08, mob ? 0.69 : 0.72);
+      // Grow the next project before the copy switches at 48%. Keep the
+      // opening flight and the letter's slower reveal on their own timing.
+      const project = i > 0 && a.scene !== "mail";
+      const arrive = opening
+        ? opening.arrive
+        : project
+          ? ramp(enter, 0.075, mob ? 0.71 : 0.69)
+          : ramp(enter, mob ? 0.24 : 0.21, 0.92);
+      const depart = next?.scene === "mail"
+        ? ramp(leaving, 0.08, mob ? 0.69 : 0.72)
+        : ramp(leaving, mob ? 0.1 : 0.16, mob ? 0.73 : 0.74);
       // Only one interval blends at a time. Match Three's linear-light mix
       // without loading the rendering library on the UI thread.
       if (i > 0 && enter > 0.08) {
@@ -484,22 +491,19 @@ export function mount(root, localRenderer) {
         yaw = -0.45,
         roll = 0;
       const away = 1 - arrive;
-      // Pass through the space between columns on wide screens. On phones
-      // the two objects share the upper half, moving past each other sideways.
-      const lift = mob ? 0.14 : 0.36;
-      const shift = side * W * (mob ? 0.44 : -0.224);
-
-      if (i === 0 && lead) {
+      if (opening) {
         const flight = sin(pi * arrive);
+        const liftOff = sin(pi * ramp(travel, 0, 0.48));
         x = mix(a.pinX, x, mob ? 1 - (1 - arrive) ** 2 : arrive);
-        yy = mix(a.pinY, yy, arrive) + flight * H * (mob ? 0.08 : 0.05);
+        yy = mix(a.pinY, yy, arrive) + flight * H * (mob ? 0.08 : 0.05)
+          - liftOff * H * (mob ? 0.035 : 0.05);
         size =
           mix(a.pinSize, size * 0.84, arrive) *
-          (1 + flight * (mob ? 0.12 : 0.38));
-        yaw = -0.39 + sin(arrive * Tau) * 0.38;
-        angle = 0.31 + flight * 0.26;
+          (1 + flight * (mob ? 0.12 : 0.38) + liftOff * 0.09);
+        yaw = opening.yaw;
+        angle = opening.angle;
         roll = 0.018 * intro;
-        u = still ? 1 : 1 - ramp(travel, 0.015, 0.44) + ramp(travel, 0.44, 0.96);
+        u = still ? 1 : opening.rain;
       } else if (lead && intro > 0) {
         x = a.pinX + W * 0.22 * (1 - intro);
         yy = a.pinY - H * 0.18 * (1 - intro);
@@ -509,12 +513,36 @@ export function mount(root, localRenderer) {
         u = 1;
       } else {
         size *= arrive;
-        x += shift * away;
-        yy += H * lift * away;
+        if (project) {
+          // Grow in the gap between text columns before moving sideways.
+          // On narrow screens enter from the opposite edge of the upper stage.
+          if (mob) {
+            x += side * W * 0.46 * (1 - ramp(enter, 0.14, 0.77));
+            yy += H * 0.065 * away;
+            if (a.scene === "town") {
+              // Keep the broad, tilted map above the outgoing dashboard
+              // label until its short-screen text has finished fading.
+              const compact = H <= 610;
+              const settle = ramp(enter, 0.54, 0.84);
+              size *= mix(compact ? 0.74 : 0.86, 1, settle);
+              yy -= H * (compact ? 0.075 : 0.045) * (1 - settle);
+            }
+          } else {
+            const cross = ramp(enter, 0.38, 0.78);
+            x -= side * W * 0.265 * (1 - cross);
+            yy += H * 0.32 * away;
+            // Limit the width only while crossing between the two columns.
+            const gap = a.scene === "town" ? 0.029 : 0.034;
+            size = Math.min(size, W * mix(gap, 0.099, ramp(enter, 0.46, 0.82)));
+          }
+        } else {
+          x += side * W * (mob ? 0.44 : -0.224) * away;
+          yy += H * (mob ? 0.14 : 0.36) * away;
+        }
         switch (a.scene) {
           case "semester":
             // The books slide into their stack, then lift out together.
-            u = ramp(enter, 0.3, 0.98);
+            u = ramp(enter, 0.11, 0.91);
             yaw += 0.55 * away;
             roll = -0.12 * sin(pi * arrive) + 0.16 * depart;
             break;
@@ -526,14 +554,14 @@ export function mount(root, localRenderer) {
             }
             yaw = -0.39 - 0.74 * away;
             angle += 0.16 * away;
-            u = ramp(enter, 0.39, 0.98);
+            u = ramp(enter, 0.15, 0.95);
             yy += H * (mob ? -0.018 : 0.04) * sin(pi * arrive);
             break;
           case "town":
             // Lower the map into perspective, then follow the route.
             angle = 1.04 + 0.24 * away + 0.19 * depart;
             yaw = 0.36 - 0.59 * ramp(v, -0.34, 0.38);
-            u = ramp(enter, 0.42, 1);
+            u = ramp(enter, 0.18, 1);
             break;
           case "mail":
             // Glide in seal-first, with a shallow arc to finish.
@@ -555,20 +583,29 @@ export function mount(root, localRenderer) {
       roll -= side * (0.37 * depart + 0.14 * sin(pi * arrive));
       size *= 1 - ramp(depart, 0.32, 1);
       const args = a.animate(u, now, p);
+      let frameIndex = 0;
+      if (opening && reveal < 1 && stage.flightStart !== undefined) {
+        // A late decode should catch up over several frames instead of
+        // snapping directly from the resting camera to a side view.
+        const catchUp = ramp(now - stage.flightStart, 0, 140);
+        frameIndex = Math.round(clamp(travel) * catchUp * (frameCount - 1));
+        if (catchUp < 1) request();
+      }
       angle += my * 0.19;
       yaw += mx * 0.38;
       if (lead && reveal < 1) {
-        angle = mix(a.scene === "weather" ? 0.31 : 0.32, angle, reveal);
-        yaw = mix(-0.39, yaw, reveal);
-        if (a.scene === "weather") {
-          args[0] = mix(1.2, args[0], reveal);
-          args[1] = mix(1, args[1], reveal);
-          args[2] = mix(1, args[2], reveal);
+        const preview = opening && weatherFlight(frameIndex / (frameCount - 1));
+        angle = mix(preview?.angle ?? 0.32, angle, reveal);
+        yaw = mix(preview?.yaw ?? -0.39, yaw, reveal);
+        if (preview) {
+          args[0] = mix(1.2 * preview.rain, args[0], reveal);
+          args[1] = mix(preview.rain, args[1], reveal);
+          args[2] = mix(preview.rain, args[2], reveal);
         }
       }
       poses.push({
         kind: a.scene, size: Math.max(size, 0.01), x, y: yy,
-        angle, yaw, roll, args,
+        angle, yaw, roll, args, frameIndex,
       });
     }
     document.body.style.backgroundColor = color;

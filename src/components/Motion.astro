@@ -11,7 +11,7 @@
           )
         : null;
     const device = navigator as Navigator & {
-      connection?: { saveData?: boolean };
+      connection?: { saveData?: boolean; effectiveType?: string };
       deviceMemory?: number;
     };
     let stop: (() => void) | undefined;
@@ -48,6 +48,21 @@
       root.classList.toggle("preparing", home && eligible());
       if (!eligible()) return;
       try {
+        // Decode in parallel with the engine without delaying the first frame.
+        let flight;
+        if (
+          offscreen &&
+          !location.hash &&
+          !/2g/.test(device.connection?.effectiveType ?? "")
+        ) {
+          const sheet = new Image();
+          sheet.fetchPriority = "low";
+          sheet.src = "/miniatures/weather-flight.avif";
+          flight = sheet.decode().then(
+            () => sheet,
+            () => undefined,
+          );
+        }
         const { mount } = await import("../lib/miniatures/engine.js");
         const renderer = offscreen
           ? undefined
@@ -62,7 +77,7 @@
           schedule();
           return;
         }
-        stop = mount(root, renderer);
+        stop = mount(root, renderer, flight);
         root.classList.remove("preparing");
         intent.abort();
       } catch (error) {

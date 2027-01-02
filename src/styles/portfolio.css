@@ -93,6 +93,13 @@ body:not(:has(.journey)) .mast {
   top: -128px;
   left: -128px;
 }
+.model-preview .weather-flight {
+  width: 224px;
+  height: 224px;
+  top: -112px;
+  left: -112px;
+  object-fit: none;
+}
 .animated :is(.pin img, .still),
 .animated .exhibit img {
   visibility: hidden;
