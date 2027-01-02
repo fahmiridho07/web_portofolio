@@ -48,8 +48,15 @@
       stop?.();
       stop = undefined;
       if (!root) return;
-      root.classList.toggle("preparing", home && eligible());
-      if (!eligible()) return;
+      const enabled = eligible();
+      // The bundled poster engine mounts after one paint. Avoid laying out
+      // every chapter a third time just for that frame. Reserve the track
+      // when waiting for a renderer or restoring a fragment position.
+      root.classList.toggle(
+        "preparing",
+        home && enabled && (!offscreen || !!location.hash),
+      );
+      if (!enabled) return;
       try {
         let flight;
         const preload =
