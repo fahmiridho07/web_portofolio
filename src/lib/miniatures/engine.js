@@ -236,7 +236,7 @@ export function mount(root, localRenderer) {
     root.classList.remove("animated");
     for (const a of pages) {
       a.copy?.removeAttribute("style");
-      a.copy?.classList.remove("in-view");
+      a.copy?.classList.remove("in-view", "has-entered");
     }
     if (!isCase) {
       hero.removeAttribute("style");
@@ -440,6 +440,7 @@ export function mount(root, localRenderer) {
       const next = pages[i + 1];
       const exit = next ? (scroll - next.top + H) / H : 0;
       const active = scroll >= a.start && (!next || scroll < next.start);
+      if (active) a.copy.classList.add("has-entered");
       a.copy.classList.toggle("in-view", still || active);
       const side = i % 2 ? -1 : 1;
       const offset = clamp(-y) - clamp(exit);

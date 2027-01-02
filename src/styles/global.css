@@ -289,6 +289,9 @@ h1 svg {
   will-change: transform;
   opacity: 0;
   pointer-events: none;
+}
+/* A chapter can fade out only after it has actually been on screen. */
+.animated .copy.has-entered {
   transition: opacity 120ms ease-out;
 }
 .animated .copy.in-view {
