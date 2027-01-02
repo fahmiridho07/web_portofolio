@@ -57,7 +57,7 @@ Browsers without canvas transfer use the same renderer on the main thread after 
 
 Plus Jakarta Sans and Caveat are self-hosted from Fontsource. The signature and captions use only weight 650. The static Caveat file preserves Latin coverage and default shaping. To refresh it, use FontTools to instantiate the Latin WOFF2 at wght=650 and subset with the original Unicode map and default layout features. Keep the upstream license alongside it. Keep the Latin WOFF2 imports in the layout and global stylesheet aligned so the browser reuses both preloads. The two transparent WebP portrait sizes share a 3:4 aspect ratio.
 
-CI runs three cold mobile tests per URL. `node scripts/check-home-performance.mjs` checks each homepage result in `.lighthouseci` against the 90-point budget and reports LCP, TBT and CLS.
+CI runs three cold mobile tests per URL. `node scripts/check-home-performance.mjs` checks every result in `.lighthouseci` against the 90-point budget, rejects incomplete sets, and reports homepage LCP, TBT, CLS and main-thread work.
 
 ## Develop
 

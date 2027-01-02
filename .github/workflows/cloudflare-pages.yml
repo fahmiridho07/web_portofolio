@@ -20,6 +20,7 @@ concurrency:
 jobs:
   validate-and-deploy:
     name: Validate and deploy
+    needs: lighthouse
     runs-on: ubuntu-latest
 
     steps:
@@ -79,5 +80,5 @@ jobs:
       - name: Run Lighthouse CI
         run: npx --yes @lhci/cli@0.14.0 autorun
 
-      - name: Check every mobile homepage run
+      - name: Check every mobile performance run
         run: node scripts/check-home-performance.mjs

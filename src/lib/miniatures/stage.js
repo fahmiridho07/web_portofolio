@@ -1,6 +1,16 @@
 import { signature } from "./signature.js";
 import { columns, rows } from "./flight.js";
 
+// Only the renderer draws the closing signature. Keep SVG measurement
+// out of the initial poster layout and off the active scroll path.
+function signatureLengths() {
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  return signature.map((d) => {
+    path.setAttribute("d", d);
+    return path.getTotalLength();
+  });
+}
+
 export function createStage(
   art,
   isCase,
@@ -10,18 +20,8 @@ export function createStage(
   flightSheet,
   request,
 ) {
-  // SVG path measurement is a DOM API. The worker only needs the lengths.
-  const lengths = isCase
-    ? []
-    : signature.map((d) => {
-        const path = document.createElementNS(
-          "http://www.w3.org/2000/svg",
-          "path",
-        );
-        path.setAttribute("d", d);
-        return path.getTotalLength();
-      });
-  if (localRenderer) return localRenderer(art, isCase, lengths);
+  if (localRenderer)
+    return localRenderer(art, isCase, isCase ? [] : signatureLengths());
 
   let worker;
   const intent = new AbortController();
@@ -69,7 +69,7 @@ export function createStage(
       worker.onerror = dispose;
       worker.onmessage = receive;
       const canvas = art.transferControlToOffscreen();
-      worker.postMessage({ canvas, lengths }, [canvas]);
+      worker.postMessage({ canvas, lengths: signatureLengths() }, [canvas]);
     } catch (error) {
       console.warn("Using static project artwork", error);
       dispose();
