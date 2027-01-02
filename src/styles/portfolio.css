@@ -64,6 +64,12 @@ body:not(:has(.journey)) .mast {
 #intro {
   padding-top: 15.5svh;
 }
+.journey.animated #intro:not([inert]) {
+  will-change: opacity;
+}
+.journey.animated #portrait {
+  will-change: transform;
+}
 #portrait img {
   height: auto;
 }

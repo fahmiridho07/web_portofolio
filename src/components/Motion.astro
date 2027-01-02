@@ -1,4 +1,7 @@
 <script>
+  // Bundle the small poster engine with startup. WebGL stays lazy.
+  import { mount } from "../lib/miniatures/engine.js";
+
   function setupMotion() {
     const root = document.querySelector<HTMLElement>("[data-motion]");
     if (!root) return;
@@ -48,22 +51,18 @@
       root.classList.toggle("preparing", home && eligible());
       if (!eligible()) return;
       try {
-        // Decode in parallel with the engine without delaying the first frame.
         let flight;
-        if (
-          offscreen &&
-          !location.hash &&
-          !/2g/.test(device.connection?.effectiveType ?? "")
-        ) {
+        const preload =
+          document.querySelector<HTMLLinkElement>("#opening-frames");
+        if (offscreen && preload) {
           const sheet = new Image();
           sheet.fetchPriority = "low";
-          sheet.src = "/miniatures/weather-flight.avif";
+          sheet.src = preload.href;
           flight = sheet.decode().then(
             () => sheet,
             () => undefined,
           );
         }
-        const { mount } = await import("../lib/miniatures/engine.js");
         const renderer = offscreen
           ? undefined
           : (await import("../lib/miniatures/renderer.js")).createRenderer;

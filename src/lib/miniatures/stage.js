@@ -142,6 +142,14 @@ export function createStage(
     // decoded sheet can force layout while the hero is still loading.
     if (progress >= 0.75) return;
     strip = sheet;
+    strip.alt = "";
+    viewport = document.createElement("div");
+    viewport.className = "weather-flight";
+    strip.style.width = columns * 224 + "px";
+    strip.style.height = rows * 224 + "px";
+    viewport.hidden = true;
+    viewport.append(strip);
+    layer.append(viewport);
     decodedAt = progress > 0.12 ? performance.now() : -Infinity;
     if (progress > 0) request();
   });
@@ -162,15 +170,6 @@ export function createStage(
       const flying = frameIndex > 0;
       let image = images.get(kind);
       if (flying) {
-        if (!viewport) {
-          strip.alt = "";
-          viewport = document.createElement("div");
-          viewport.className = "weather-flight";
-          strip.style.width = columns * 224 + "px";
-          strip.style.height = rows * 224 + "px";
-          viewport.append(strip);
-          layer.append(viewport);
-        }
         image.hidden = true;
         image = viewport;
         const col = frameIndex % columns;
