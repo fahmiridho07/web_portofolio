@@ -32,10 +32,30 @@ export function createRenderer(canvas, isCase, lengths) {
           !isCase && (kind === "town" || kind === "computer"),
         );
       }
-      model.mount.visible = false;
+      // Hidden groups still incur matrix updates when attached to the scene.
+      scene.remove(model.mount);
       models.set(kind, model);
     }
     return models.get(kind);
+  }
+
+  const active = new Set();
+  function warm(kind, upload = false) {
+    if (models.has(kind)) return;
+    const { mount } = prepare(kind);
+    if (!upload) return;
+    // Use the display shader variants. Three uses different color conversion
+    // for render targets. A one-pixel scissor bounds the temporary draw.
+    for (const group of active) group.visible = false;
+    scene.add(mount);
+    renderer.setScissor(0, 0, 1, 1);
+    renderer.setScissorTest(true);
+    renderer.render(scene, cam);
+    renderer.setScissorTest(false);
+    scene.remove(mount);
+    for (const group of active) group.visible = true;
+    // Restore the current pose in the same task, before the worker presents.
+    renderer.render(scene, cam);
   }
 
   function draw({ w, h, d, poses }) {
@@ -53,10 +73,18 @@ export function createRenderer(canvas, isCase, lengths) {
       cam.position.z = w * 5;
       cam.updateProjectionMatrix();
     }
-    for (const { mount } of models.values()) mount.visible = false;
+    for (const group of active) {
+      if (!poses.some(({ kind }) => models.get(kind)?.mount === group)) {
+        scene.remove(group);
+        active.delete(group);
+      }
+    }
     for (const { kind, size, x, y, angle, yaw, roll, args } of poses) {
       const { mount, animate } = prepare(kind);
-      mount.visible = true;
+      if (!active.has(mount)) {
+        scene.add(mount);
+        active.add(mount);
+      }
       mount.scale.setScalar(size);
       mount.position.set(x - w / 2, h / 2 - y, 0);
       mount.rotation.set(angle, yaw, roll);
@@ -66,8 +94,11 @@ export function createRenderer(canvas, isCase, lengths) {
   }
   return {
     draw,
-    prepare,
+    prepare: isCase ? prepare : warm,
     dispose() {
+      for (const { mount } of models.values()) {
+        if (!mount.parent) scene.add(mount);
+      }
       release();
       renderer.dispose();
     },

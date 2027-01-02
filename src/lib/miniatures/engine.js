@@ -11,7 +11,13 @@ export function mount(root, localRenderer) {
     reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const isCase = root.dataset.motion === "case",
     art = $("canvas#art") || $("canvas");
-  const stage = createStage(art, isCase, dispose, localRenderer, warm);
+  let revealedAt;
+  const stage = createStage(art, isCase, dispose, localRenderer, () => {
+    // At rest the hero is already in its poster pose.
+    revealedAt = scrollY === 0 ? -Infinity : performance.now();
+    warm();
+    request();
+  });
   const pages = [...(isCase ? [root] : root.querySelectorAll(".chapter"))].map(
     (el) => ({
       el,
@@ -197,19 +203,19 @@ export function mount(root, localRenderer) {
   // one at a time during idle periods, with a synchronous path for anchor jumps.
   let idle;
   function warm() {
-    if (destroyed || idle !== undefined || !window.requestIdleCallback || document.hidden || isCase)
+    if (destroyed || idle !== undefined || !window.requestIdleCallback ||
+        document.hidden || isCase || (!localRenderer && revealedAt === undefined))
       return;
     const next = pages.find((page) => !page.animate);
     if (!next) return;
     idle = requestIdleCallback((deadline) => {
       idle = undefined;
       if (destroyed || document.hidden) return;
-      if (deadline.timeRemaining() > 6) {
-        if (!next.animate) {
-          prepare(next);
-          stage.prepare(next.scene);
-        }
-      }
+      // A pending draw takes priority. Only mark the chapter prepared once
+      // the renderer accepts it, otherwise the next idle callback retries it.
+      if (!raf && deadline.timeRemaining() > 6 && !next.animate &&
+          stage.prepare(next.scene, !mobile.matches && !localRenderer) !== false)
+        prepare(next);
       warm();
     });
   }
@@ -270,7 +276,7 @@ export function mount(root, localRenderer) {
     dx = 0,
     dy = 0;
   function request() {
-    if (!destroyed && !raf && !document.hidden)
+    if (W && !destroyed && !raf && !document.hidden)
       raf = requestAnimationFrame(render);
   }
   function disk(x, y, r, col) {
@@ -279,10 +285,15 @@ export function mount(root, localRenderer) {
     g.fillStyle = col;
     g.fill();
   }
-  let skyClear = false;
+  let skyClear = false, lastSky;
   function sun(q, closing) {
     const clear = q >= 0.78 && !closing;
     if (skyClear && clear) return;
+    // Damping the model and animating a forecast can request frames while
+    // the sunset is stationary. Keep the existing canvas in those frames.
+    if (lastSky && lastSky.q === q && lastSky.closing === closing &&
+        lastSky.mx === mx && lastSky.my === my) return;
+    lastSky = { q, closing, mx, my };
     skyClear = clear;
     const mob = mobile.matches,
       travel = closing ? 0 : ramp(q, 0, 0.96);
@@ -354,15 +365,19 @@ export function mount(root, localRenderer) {
       disk(0, 0, r, f);
       g.clip();
       g.fillStyle = "#fff6d642";
+      // Submit the parallel stripes together, keeping their exact spacing.
+      g.beginPath();
+      const thickness = Math.max(0.6, r / 290);
       for (let i = -50; i < 51; i++)
-        g.fillRect(-r, (r * i) / 50, 2 * r, Math.max(0.6, r / 290));
+        g.rect(-r, (r * i) / 50, 2 * r, thickness);
+      g.fill();
       g.restore();
     }
   }
   let lastFrame = 0,
     visualScroll,
     ratio;
-  function render(now) {
+  function render(now, scroll = scrollY) {
     raf = 0;
     if (destroyed) return;
     if (isCase) return caseFrame(now);
@@ -379,7 +394,6 @@ export function mount(root, localRenderer) {
       my += (dy - my) * follow;
       if (Math.abs(mx - dx) + Math.abs(my - dy) > 0.003) request();
     }
-    const scroll = scrollY;
     // Smooth discrete wheel notches on the artwork only. Native scrolling,
     // focus and controls always track the real viewport without a delay.
     if (still || visualScroll === undefined || Math.abs(scroll - visualScroll) > H * 0.7)
@@ -405,10 +419,18 @@ export function mount(root, localRenderer) {
       person.style.opacity = 1 - ramp(p, 0.12, 0.58);
       hero.style.opacity = still ? 1 : 1 - ramp(p, 0.025, 0.27);
       hero.style.pointerEvents = "none";
-      hero.inert = p > 0.29;
+      if (hero.inert !== (p > 0.29)) hero.inert = p > 0.29;
       heroHidden = p >= 0.78;
     }
     mast.classList.toggle("moving", !still && q > 0.08);
+    // Hold the poster camera during the crossfade, then ease the actual
+    // scene into the current scroll pose, even if the user stopped mid-flight.
+    const reveal = localRenderer
+      ? 1
+      : revealedAt === undefined
+        ? 0
+        : ramp(now - revealedAt, 120, 540);
+    if (revealedAt !== undefined && reveal < 1) request();
     const poses = [];
     let color = colors[0];
     for (let [i, a] of pages.entries()) {
@@ -525,20 +547,31 @@ export function mount(root, localRenderer) {
       }
       // Keep the silhouette readable through the first half of the arc.
       // On phones the outgoing model clears the stage horizontally.
-      yy -= H * ((mob ? 0.19 : 0.61) * depart + 0.055 * sin(pi * depart));
-      x += side * W * (mob ? 0.58 : 0.28) * depart;
-      yaw += side * depart * (mob ? 0.83 : 1.28);
-      angle += depart * 0.32;
-      roll -= side * (0.3 * depart + 0.14 * sin(pi * arrive));
+      yy -= H * ((mob ? 0.22 : 0.74) * depart + 0.055 * sin(pi * depart));
+      x += side * W * (mob ? 0.58 : 0.32) * depart;
+      yaw += side * depart * (mob ? 1.1 : 1.6);
+      angle += depart * (mob ? 0.36 : 0.48);
+      roll -= side * (0.37 * depart + 0.14 * sin(pi * arrive));
       size *= 1 - ramp(depart, 0.32, 1);
+      const args = a.animate(u, now, p);
+      angle += my * 0.19;
+      yaw += mx * 0.38;
+      if (lead && reveal < 1) {
+        angle = mix(a.scene === "weather" ? 0.31 : 0.32, angle, reveal);
+        yaw = mix(-0.39, yaw, reveal);
+        if (a.scene === "weather") {
+          args[0] = mix(1.2, args[0], reveal);
+          args[1] = mix(1, args[1], reveal);
+          args[2] = mix(1, args[2], reveal);
+        }
+      }
       poses.push({
         kind: a.scene, size: Math.max(size, 0.01), x, y: yy,
-        angle: angle + my * 0.19, yaw: yaw + mx * 0.38, roll,
-        args: a.animate(u, now, p),
+        angle, yaw, roll, args,
       });
     }
     document.body.style.backgroundColor = color;
-    stage.draw({ w: W, h: H, d: ratio, poses });
+    stage.draw({ w: W, h: H, d: ratio, poses }, scroll);
   }
   function resize() {
     const width = art.clientWidth,
@@ -585,11 +618,22 @@ export function mount(root, localRenderer) {
       sky.width = W * Math.min(1.25, d);
       sky.height = H * Math.min(1.25, d);
       skyClear = false;
+      lastSky = undefined;
     }
     request();
   }
 
-  const sizing = new ResizeObserver(resize);
+  // Let the browser lay out the animated chapters before measuring them.
+  // Render the first poster frame before paint so there is no empty frame.
+  const sizing = new ResizeObserver(() => {
+    const first = !W;
+    const initialScroll = first && !isCase ? scrollY : 0;
+    resize();
+    if (first && W && !isCase && !document.hidden) {
+      cancelAnimationFrame(raf);
+      render(performance.now(), initialScroll);
+    }
+  });
   sizing.observe(art);
   if (!isCase) sizing.observe(root);
   events.signal.addEventListener("abort", () => sizing.disconnect());
@@ -607,7 +651,7 @@ export function mount(root, localRenderer) {
   if (!isCase) {
     on(window, "scroll", request);
     on(window, "pointermove", (e) => {
-      if (e.pointerType === "mouse") {
+      if (W && e.pointerType === "mouse") {
         dx = e.clientX / W - 0.5;
         dy = e.clientY / H - 0.5;
         request();
@@ -630,7 +674,7 @@ export function mount(root, localRenderer) {
   // The poster layout reserves each chapter's scroll position. The user
   // may already have scrolled away from the URL fragment during startup.
   root.classList.add("animated");
-  resize();
+  if (isCase) resize();
   if (localRenderer) warm();
   return dispose;
 }
