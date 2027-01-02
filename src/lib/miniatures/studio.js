@@ -9,7 +9,12 @@ const pi = Math.PI,
   mix = (x, y, t) => x + (y - x) * t,
   ease = (t) => clamp(t) ** 2 * (3 - 2 * clamp(t)),
   ramp = (t, a, b) => ease((t - a) / (b - a));
-export function studio() {
+function textureCanvas() {
+  return typeof document === "undefined"
+    ? new OffscreenCanvas(1, 1)
+    : document.createElement("canvas");
+}
+export function studio(strokeLengths) {
   const scene = new T.Scene(),
     cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
   cam.position.z = 80;
@@ -86,7 +91,7 @@ export function studio() {
     a.path = path;
     return a;
   }
-  const shade = document.createElement("canvas");
+  const shade = textureCanvas();
   shade.width = shade.height = 128;
   const ctx = shade.getContext("2d"),
     f = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -124,7 +129,7 @@ export function studio() {
     color = "#332824",
     bg = "transparent",
   ) {
-    let can = document.createElement("canvas");
+    let can = textureCanvas();
     can.width = 512;
     can.height = 128;
     let b = can.getContext("2d");
@@ -581,7 +586,7 @@ export function studio() {
     box(note, 3.62, 1.94, 0.08, 0xfffdf5, 0, 0, 0, 0.04);
     // Draw into a small texture so the ink stays smooth even when the full
     // viewport renderer runs without multisampling.
-    const canvas = document.createElement("canvas");
+    const canvas = textureCanvas();
     canvas.width = 480;
     canvas.height = 176;
     const pen = canvas.getContext("2d");
@@ -597,10 +602,8 @@ export function studio() {
       new T.MeshBasicMaterial({ map: ink, transparent: true, depthWrite: false }),
       0, 0.382, 0.05);
     let length = 0;
-    const strokes = signature.map((d) => {
-      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      path.setAttribute("d", d);
-      const distance = path.getTotalLength();
+    const strokes = signature.map((d, i) => {
+      const distance = strokeLengths[i];
       length += distance;
       return { path: new Path2D(d), start: length - distance, distance };
     });

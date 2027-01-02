@@ -16,34 +16,74 @@
     };
     let stop: (() => void) | undefined;
     let generation = 0;
+    const home = root.dataset.motion === "home";
+    const offscreen =
+      home &&
+      typeof Worker === "function" &&
+      typeof OffscreenCanvas === "function" &&
+      typeof HTMLCanvasElement.prototype.transferControlToOffscreen ===
+        "function";
+    let idle: number | undefined;
+    let timer: number | undefined;
+    let lastScroll = -Infinity;
+    const cancelWarmup = () => {
+      if (idle !== undefined) cancelIdleCallback(idle);
+      clearTimeout(timer);
+    };
+    function eligible() {
+      return (
+        !reduced.matches &&
+        !compact?.matches &&
+        !device.connection?.saveData &&
+        (device.deviceMemory ?? 8) > 2 &&
+        !!window.WebGL2RenderingContext
+      );
+    }
     async function start() {
+      cancelWarmup();
       const key = ++generation;
       stop?.();
       stop = undefined;
-      if (
-        !root ||
-        reduced.matches ||
-        compact?.matches ||
-        device.connection?.saveData ||
-        (device.deviceMemory ?? 8) <= 2 ||
-        !window.WebGL2RenderingContext
-      )
-        return;
+      if (!root) return;
+      root.classList.toggle("preparing", home && eligible());
+      if (!eligible()) return;
       try {
         const { mount } = await import("../lib/miniatures/engine.js");
+        const renderer = offscreen
+          ? undefined
+          : (await import("../lib/miniatures/renderer.js")).createRenderer;
         if (key !== generation || !root.isConnected) return;
-        stop = mount(root);
+        if (
+          home &&
+          !offscreen &&
+          !intent.signal.aborted &&
+          (document.hidden || performance.now() - lastScroll < 150)
+        ) {
+          schedule();
+          return;
+        }
+        stop = mount(root, renderer);
+        root.classList.remove("preparing");
+        intent.abort();
       } catch (error) {
+        if (key !== generation) return;
+        intent.abort();
+        root.classList.remove("preparing");
         console.warn("Using static project artwork", error);
       }
     }
-    // Keep the static poster until interaction. Only the home scroll track
-    // needs immediate layout restoration on a deep link or history traversal.
-    const home = root.dataset.motion === "home";
     const intent = new AbortController();
+    function schedule() {
+      cancelWarmup();
+      if (!eligible() || document.hidden) return;
+      timer = window.setTimeout(() => {
+        if (typeof window.requestIdleCallback === "function")
+          idle = requestIdleCallback(start, { timeout: 600 });
+        else void start();
+      }, 180);
+    }
     const activate = (event?: Event) => {
       // Browsers can send stationary pointer and scroll events on first paint.
-      if (event?.type === "scroll" && scrollY === 0) return;
       if (
         event instanceof MouseEvent &&
         event.type === "pointermove" &&
@@ -51,19 +91,53 @@
         !event.movementY
       )
         return;
+      if (home && !offscreen) {
+        if (timer === undefined) schedule();
+        return;
+      }
       if (!home && root.getBoundingClientRect().bottom <= 0) return;
       intent.abort();
       void start();
     };
-    if (home && (location.hash || scrollY > 0)) activate();
-    else
+    if (offscreen) void start();
+    else if (home) {
+      root.classList.toggle("preparing", eligible());
+      const signal = intent.signal;
+      window.addEventListener(
+        "scroll",
+        () => {
+          lastScroll = performance.now();
+          schedule();
+        },
+        { signal, passive: true },
+      );
+      document.addEventListener(
+        "visibilitychange",
+        () => {
+          if (timer !== undefined) schedule();
+        },
+        { signal },
+      );
+      if (location.hash) void start();
+      else {
+        // Read the restored position after layout, not directly after
+        // changing chapter heights, which would force synchronous layout.
+        window.addEventListener(
+          "pageshow",
+          () => {
+            if (scrollY > 0 && timer === undefined) void start();
+          },
+          { once: true, signal },
+        );
+      }
+    }
+    if (!offscreen)
       for (const event of [
         "pointermove",
         "pointerdown",
         "touchstart",
         "keydown",
         "wheel",
-        ...(home ? ["scroll"] : []),
       ]) {
         window.addEventListener(event, activate, {
           signal: intent.signal,
@@ -75,6 +149,7 @@
     window.addEventListener("pagehide", (event) => {
       if (event.persisted) return;
       generation++;
+      cancelWarmup();
       intent.abort();
       reduced.removeEventListener("change", start);
       compact?.removeEventListener("change", start);

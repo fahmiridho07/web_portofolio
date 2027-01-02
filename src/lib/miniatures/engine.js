@@ -1,6 +1,4 @@
-import { studio } from "./studio.js";
-import { buildWeather } from "./weather.js";
-import * as T from "three";
+import { createStage } from "./stage.js";
 const pi = Math.PI,
   Tau = pi * 2,
   { sin, cos } = Math,
@@ -8,30 +6,14 @@ const pi = Math.PI,
   mix = (x, y, t) => x + (y - x) * t,
   ease = (t) => clamp(t) ** 2 * (3 - 2 * clamp(t)),
   ramp = (t, a, b) => ease((t - a) / (b - a));
-export function mount(root) {
+export function mount(root, localRenderer) {
   const $ = (s) => root.querySelector(s),
     reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const isCase = root.dataset.motion === "case",
     art = $("canvas#art") || $("canvas");
-  // Multisampling a full viewport is expensive even when only a small
-  // miniature is visible. Keep it on the smaller case-study canvases.
-  const antialias = isCase;
-  const gl = art.getContext("webgl2", {
-    alpha: true,
-    antialias,
-    powerPreference: "low-power",
-  });
-  if (!gl) return;
-  const renderer = new T.WebGLRenderer({
-    canvas: art,
-    context: gl,
-    antialias,
-    alpha: true,
-  });
-  const { scene, cam, create, release, parts } = studio();
+  const stage = createStage(art, isCase, dispose, localRenderer, warm);
   const pages = [...(isCase ? [root] : root.querySelectorAll(".chapter"))].map(
     (el) => ({
-      mount: null,
       el,
       scene: el.dataset.scene,
       copy: el.querySelector(".copy"),
@@ -43,10 +25,8 @@ export function mount(root) {
     if (page) page.poster = pin.querySelector("img");
   }
   function prepare(page) {
-    if (page.mount) return;
+    if (page.animate) return;
     if (page.scene === "weather") {
-      page.mount = parts.group();
-      const update = buildWeather(parts, page.mount);
       const selectedRain = () =>
         Number(
           page.el.querySelector('[data-rain][aria-pressed="true"]')?.dataset
@@ -77,16 +57,14 @@ export function mount(root) {
         }
         // Keep the rainy hero poster intact when scrolling back from a dry forecast.
         const blend = ramp(progress, 0.12, 0.55);
-        update(
+        return [
           mix(1.2, rain, blend) * u,
           u + phase * blend,
           mix(1, open, blend) * u,
-        );
+        ];
       };
     } else if (page.scene === "computer" && !isCase) {
       const controls = page.el.querySelector("[data-dashboard]");
-      const model = create("computer", true);
-      page.mount = model.mount;
       const readTarget = () => Number(controls.hasAttribute("data-revealed"));
       let level = readTarget(),
         cueStart,
@@ -115,12 +93,10 @@ export function mount(root) {
             request();
           } else cueStart = undefined;
         }
-        model.animate(u, level, pulse);
+        return [u, level, pulse];
       };
     } else if (page.scene === "semester" && !isCase) {
       const controls = page.el.querySelector("[data-semester]");
-      const model = create("semester");
-      page.mount = model.mount;
       const grades = Array.from(
         controls.querySelectorAll("[data-grade]"),
         (_, i) => Number(i < Number(controls.dataset.count)),
@@ -151,12 +127,10 @@ export function mount(root) {
           if (stroke < 1) request();
           else change = null;
         }
-        model.animate(u, grades, writing, stroke);
+        return [u, grades, writing, stroke];
       };
     } else if (page.scene === "town" && !isCase) {
       const controls = page.el.querySelector("[data-routes]");
-      const town = create("town", true);
-      page.mount = town.mount;
       const counter = controls.querySelector("[data-counter]");
       const distances = [...controls.querySelectorAll("[data-km]")].map(
         (button) => Number(button.dataset.km),
@@ -207,35 +181,33 @@ export function mount(root) {
             request();
           }
         }
-        town.animate(u, plan, progress, opacity);
+        return [u, plan, progress, opacity];
       };
     } else if (page.scene === "mail" && !isCase) {
-      const model = create("mail");
-      page.mount = model.mount;
       let arrived;
       page.animate = (u, now) => {
         if (u >= 0.8) arrived ??= now;
         const elapsed = arrived === undefined ? 0 : now - arrived;
         if (arrived !== undefined && elapsed < 1600) request();
-        model.animate(u, elapsed);
+        return [u, elapsed];
       };
-    } else Object.assign(page, create(page.scene));
+    } else page.animate = (u) => [u];
   }
   // Build only the visible models on the first frame. Prepare later chapters
   // one at a time during idle periods, with a synchronous path for anchor jumps.
   let idle;
   function warm() {
-    if (destroyed || !window.requestIdleCallback || document.hidden || isCase)
+    if (destroyed || idle !== undefined || !window.requestIdleCallback || document.hidden || isCase)
       return;
-    const next = pages.find((page) => !page.mount);
+    const next = pages.find((page) => !page.animate);
     if (!next) return;
     idle = requestIdleCallback((deadline) => {
       idle = undefined;
       if (destroyed || document.hidden) return;
       if (deadline.timeRemaining() > 6) {
-        if (!next.mount) {
+        if (!next.animate) {
           prepare(next);
-          next.mount.visible = false;
+          stage.prepare(next.scene);
         }
       }
       warm();
@@ -267,22 +239,17 @@ export function mount(root) {
       document.body.style.removeProperty("background-color");
       document.querySelector(".mast")?.classList.remove("moving");
     }
-    release();
-    renderer.dispose();
+    stage.dispose();
   }
   function caseFrame(now) {
     const a = pages[0],
       u = ramp(now - start, 0, 1350);
-    prepare(a);
-    a.mount.visible = true;
-    a.mount.scale.setScalar(Math.min(W, H) / 5.7);
-    a.mount.rotation.set(
-      a.scene === "town" ? 0.74 : 0.34,
-      (a.scene === "town" ? 0.52 : -0.4) + (1 - u) * 0.85,
-      0.03,
-    );
-    a.animate(u);
-    renderer.render(scene, cam);
+    stage.draw({ w: W, h: H, d: ratio, poses: [{
+      kind: a.scene, size: Math.min(W, H) / 5.7, x: W / 2, y: H / 2,
+      angle: a.scene === "town" ? 0.74 : 0.34,
+      yaw: (a.scene === "town" ? 0.52 : -0.4) + (1 - u) * 0.85,
+      roll: 0.03, args: [u],
+    }] });
     if (u < 1) request();
   }
   const mobile = matchMedia("(max-width:600px),(max-aspect-ratio:4/5)");
@@ -291,10 +258,7 @@ export function mount(root) {
     hero = $("#intro"),
     person = $("#portrait"),
     mast = document.querySelector(".mast");
-  const colors = ["#fff2dc", "#e5f0ec", "#ffe8cf", "#fff5e3"].map(
-    (hex) => new T.Color(hex),
-  );
-  const color = new T.Color();
+  const colors = ["#fff2dc", "#e5f0ec", "#ffe8cf", "#fff5e3"];
   let heroHeight,
     heroHidden = false;
   let W,
@@ -396,6 +360,7 @@ export function mount(root) {
     }
   }
   let lastFrame = 0,
+    visualScroll,
     ratio;
   function render(now) {
     raf = 0;
@@ -415,6 +380,14 @@ export function mount(root) {
       if (Math.abs(mx - dx) + Math.abs(my - dy) > 0.003) request();
     }
     const scroll = scrollY;
+    // Smooth discrete wheel notches on the artwork only. Native scrolling,
+    // focus and controls always track the real viewport without a delay.
+    if (still || visualScroll === undefined || Math.abs(scroll - visualScroll) > H * 0.7)
+      visualScroll = scroll;
+    const dt = Math.min(40, elapsed);
+    visualScroll += (scroll - visualScroll) * (1 - Math.exp(-dt / 48));
+    if (Math.abs(scroll - visualScroll) < 0.5) visualScroll = scroll;
+    else request();
     const q = scroll / heroHeight,
       p = still ? Math.round(q) : q;
     const closing = ramp(1 + (scroll - pages.at(-1).top) / H, 0.38, 1);
@@ -436,7 +409,8 @@ export function mount(root) {
       heroHidden = p >= 0.78;
     }
     mast.classList.toggle("moving", !still && q > 0.08);
-    color.copy(colors[0]);
+    const poses = [];
+    let color = colors[0];
     for (let [i, a] of pages.entries()) {
       const y = (scroll - a.top) / H;
       // A handoff spans one viewport. Keep the two halves in sync even
@@ -456,23 +430,28 @@ export function mount(root) {
         ? "none"
         : "translate(" + clearance + "px," + (drift - H * offset) + "px)";
 
-      const v = still ? Math.round(y) : y;
+      const v = still ? Math.round(y) : (visualScroll - a.top) / H;
+      const leaving = next ? (visualScroll - next.top + H) / H : 0;
+      const travel = visualScroll / heroHeight;
       const lead = a.poster;
-      const intro = lead ? 1 - ramp(p, 0.045, i === 0 ? 0.99 : 0.55) : 0;
+      const intro = lead ? 1 - ramp(travel, 0.045, i === 0 ? 0.99 : 0.55) : 0;
       const enter = 1 + v;
       const arrive =
         i === 0
-          ? ramp(p, 0.02, 0.9)
-          : ramp(enter, mob ? 0.22 : 0.34, a.scene === "mail" ? 0.88 : 0.81);
-      const depart = mob ? ramp(exit, 0.22, 0.65) : ramp(exit, 0.16, 0.62);
-      if (i > 0) color.lerp(colors[i % colors.length], ramp(enter, 0.08, 0.88));
-      const visible = (arrive > 0 && depart < 1) || intro > 0;
-      if (!visible) {
-        if (a.mount) a.mount.visible = false;
-        continue;
+          ? ramp(travel, 0.02, 0.9)
+          : ramp(enter, mob ? 0.24 : 0.21, a.scene === "mail" ? 0.92 : 0.84);
+      const depart = ramp(leaving, 0.08, mob ? 0.69 : 0.72);
+      // Only one interval blends at a time. Match Three's linear-light mix
+      // without loading the rendering library on the UI thread.
+      if (i > 0 && enter > 0.08) {
+        const nextColor = colors[i % colors.length];
+        const amount = ramp(enter, 0.08, 0.88);
+        color = amount === 1 ? nextColor :
+          "color-mix(in srgb-linear, " + color + ", " + nextColor + " " + amount * 100 + "%)";
       }
+      const visible = (arrive > 0 && depart < 1) || intro > 0;
+      if (!visible) continue;
       prepare(a);
-      a.mount.visible = true;
       let x = (mob ? 0.5 : 0.5 + side * 0.224) * W;
       let yy = H * (mob ? 0.286 : 0.514);
       let size = Math.min(W * (mob ? 0.154 : 0.099), H * (mob ? 0.082 : 0.112));
@@ -484,8 +463,8 @@ export function mount(root) {
       const away = 1 - arrive;
       // Pass through the space between columns on wide screens. On phones
       // the two objects share the upper half, moving past each other sideways.
-      const lift = mob ? 0.09 : 0.27;
-      const shift = side * W * (mob ? 0.33 : -0.224);
+      const lift = mob ? 0.14 : 0.36;
+      const shift = side * W * (mob ? 0.44 : -0.224);
 
       if (i === 0 && lead) {
         const flight = sin(pi * arrive);
@@ -497,7 +476,7 @@ export function mount(root) {
         yaw = -0.39 + sin(arrive * Tau) * 0.38;
         angle = 0.31 + flight * 0.26;
         roll = 0.018 * intro;
-        u = still ? 1 : 1 - ramp(p, 0.015, 0.44) + ramp(p, 0.44, 0.96);
+        u = still ? 1 : 1 - ramp(travel, 0.015, 0.44) + ramp(travel, 0.44, 0.96);
       } else if (lead && intro > 0) {
         x = a.pinX + W * 0.22 * (1 - intro);
         yy = a.pinY - H * 0.18 * (1 - intro);
@@ -507,7 +486,7 @@ export function mount(root) {
         u = 1;
       } else {
         size *= arrive;
-        x += shift * (mob ? away : 1 - ramp(enter, 0.44, 0.72));
+        x += shift * away;
         yy += H * lift * away;
         switch (a.scene) {
           case "semester":
@@ -515,7 +494,6 @@ export function mount(root) {
             u = ramp(enter, 0.3, 0.98);
             yaw += 0.55 * away;
             roll = -0.12 * sin(pi * arrive) + 0.16 * depart;
-            yy -= H * lift * depart * 0.3;
             break;
           case "computer":
             // Turn the monitor face-on before the bars rise.
@@ -523,10 +501,10 @@ export function mount(root) {
               size *= 0.73;
               yy -= H * 0.035;
             }
-            yaw = -0.39 - 0.54 * away + depart * 0.65;
+            yaw = -0.39 - 0.74 * away;
             angle += 0.16 * away;
             u = ramp(enter, 0.39, 0.98);
-            yy += H * 0.04 * sin(pi * arrive);
+            yy += H * (mob ? -0.018 : 0.04) * sin(pi * arrive);
             break;
           case "town":
             // Lower the map into perspective, then follow the route.
@@ -545,17 +523,22 @@ export function mount(root) {
             break;
         }
       }
-      yy -= H * lift * depart;
-      x += shift * (mob ? depart : ramp(exit, 0.22, 0.52));
-      size *= 1 - depart;
-      a.mount.scale.setScalar(Math.max(size, 0.01));
-      a.mount.position.set(x - W / 2, H / 2 - yy, 0);
-      a.mount.rotation.order = "XYZ";
-      a.mount.rotation.set(angle + my * 0.19, yaw + mx * 0.38, roll);
-      a.animate(u, now, p);
+      // Keep the silhouette readable through the first half of the arc.
+      // On phones the outgoing model clears the stage horizontally.
+      yy -= H * ((mob ? 0.19 : 0.61) * depart + 0.055 * sin(pi * depart));
+      x += side * W * (mob ? 0.58 : 0.28) * depart;
+      yaw += side * depart * (mob ? 0.83 : 1.28);
+      angle += depart * 0.32;
+      roll -= side * (0.3 * depart + 0.14 * sin(pi * arrive));
+      size *= 1 - ramp(depart, 0.32, 1);
+      poses.push({
+        kind: a.scene, size: Math.max(size, 0.01), x, y: yy,
+        angle: angle + my * 0.19, yaw: yaw + mx * 0.38, roll,
+        args: a.animate(u, now, p),
+      });
     }
-    document.body.style.backgroundColor = "#" + color.getHexString();
-    renderer.render(scene, cam);
+    document.body.style.backgroundColor = color;
+    stage.draw({ w: W, h: H, d: ratio, poses });
   }
   function resize() {
     const width = art.clientWidth,
@@ -603,15 +586,6 @@ export function mount(root) {
       sky.height = H * Math.min(1.25, d);
       skyClear = false;
     }
-    renderer.setDrawingBufferSize(W, H, ratio);
-    cam.left = -W / 2;
-    cam.right = W / 2;
-    cam.top = H / 2;
-    cam.bottom = -H / 2;
-    cam.near = 0.1;
-    cam.far = 12 * W;
-    cam.position.z = W * 5;
-    cam.updateProjectionMatrix();
     request();
   }
 
@@ -653,13 +627,10 @@ export function mount(root) {
       });
     }
   }
-  // The static layout is shorter. Preserve deep links when switching to the scroll scene.
-  const target =
-    !isCase && pages.find(({ el }) => "#" + el.id === location.hash);
+  // The poster layout reserves each chapter's scroll position. The user
+  // may already have scrolled away from the URL fragment during startup.
   root.classList.add("animated");
-  if (target)
-    window.scrollTo({ top: target.el.offsetTop, behavior: "instant" });
   resize();
-  warm();
+  if (localRenderer) warm();
   return dispose;
 }

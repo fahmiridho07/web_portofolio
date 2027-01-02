@@ -49,7 +49,7 @@ Active Fraud Detection figures come from a source-hashed research summary in `sr
 
 ## Homepage performance
 
-The browser handles page navigation with native view transitions where supported. The initial page renders HTML and WebP artwork without initializing WebGL. Animated chapters measure their layout on resize, before any per-frame style writes.
+The browser handles page navigation with native view transitions where supported. On browsers with OffscreenCanvas, homepage posters follow the same position, scale and roll as the 3D models from the first scroll. A worker loads after interaction and waits for a pause in scrolling to initialize WebGL. It draws the latest pose before the posters fade out. Browsers without canvas transfer use the same renderer on the main thread after scrolling pauses. The Little Weather Station case study loads its model when the visitor approaches or focuses the forecast controls. Animated chapters measure their layout on resize, before any per-frame style writes.
 
 Plus Jakarta Sans and Caveat are self-hosted from Fontsource. The signature and captions use only weight 650. The static Caveat file preserves Latin coverage and default shaping. To refresh it, use FontTools to instantiate the Latin WOFF2 at wght=650 and subset with the original Unicode map and default layout features. Keep the upstream license alongside it. Keep the Latin WOFF2 imports in the layout and global stylesheet aligned so the browser reuses both preloads. The two transparent WebP portrait sizes share a 3:4 aspect ratio.
 
