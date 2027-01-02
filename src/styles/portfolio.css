@@ -147,6 +147,14 @@ html:has(.journey .chapter:target) {
     ),
     linear-gradient(#fff9ee, #fff0d6 55%, #ffd19b);
 }
+/* Skip distant chapters during startup. Release containment before the
+   first entrance so the copy can travel outside its section on exit. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .journey .chapter ~ .chapter:not(:target):not(:has(.has-entered)) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 100svh;
+  }
+}
 .journey:not(.animated) .chapter {
   height: auto;
   padding: max(88px, 10svh) 0;
