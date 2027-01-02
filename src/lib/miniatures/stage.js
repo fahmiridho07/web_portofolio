@@ -20,9 +20,19 @@ export function createStage(art, isCase, dispose, localRenderer, onReady) {
   // Preparing the worker script is safe during a gesture. Context creation
   // and shader compilation can still stall the browser's shared GPU process.
   const waiting = new AbortController();
-  let startup, checkFrame;
+  let startup, checkFrame, lastInput = -Infinity;
+  let transferred = false, initialized = false;
+  // Give the hero time to paint, then use reading time to prepare 3D.
+  // An immediate gesture still gets priority over GPU initialization.
+  const prewarm = setTimeout(() => {
+    if (!document.hidden) activate();
+  }, 450);
   function startGPU() {
-    waiting.abort();
+    if (transferred) {
+      if (initialized) beginDrawing();
+      return;
+    }
+    transferred = true;
     try {
       const canvas = art.transferControlToOffscreen();
       worker.postMessage({ canvas, lengths }, [canvas]);
@@ -32,6 +42,7 @@ export function createStage(art, isCase, dispose, localRenderer, onReady) {
     }
   }
   function schedule() {
+    lastInput = performance.now();
     clearTimeout(startup);
     cancelAnimationFrame(checkFrame);
     // A busy compositor can delay scroll events beyond the timer. Let
@@ -45,6 +56,7 @@ export function createStage(art, isCase, dispose, localRenderer, onReady) {
   function activate(event) {
     if (event?.type === "pointermove" && !event.movementX && !event.movementY)
       return;
+    clearTimeout(prewarm);
     intent.abort();
     try {
       worker = new Worker(new URL("./render.worker.js", import.meta.url), {
@@ -65,7 +77,7 @@ export function createStage(art, isCase, dispose, localRenderer, onReady) {
     }
     schedule();
   }
-  if (location.hash || scrollY > 0) activate();
+  if (location.hash) activate();
   else
     for (const type of [
       "pointermove",
@@ -107,7 +119,7 @@ export function createStage(art, isCase, dispose, localRenderer, onReady) {
         "px," +
         y +
         "px,0) rotate(" +
-        -roll +
+        ((kind === "weather" ? 0.018 : 0) - roll) +
         "rad) scale(" +
         scale +
         ")";
@@ -123,8 +135,27 @@ export function createStage(art, isCase, dispose, localRenderer, onReady) {
     busy = true;
     worker.postMessage(frame);
   }
+  function beginDrawing() {
+    waiting.abort();
+    busy = false;
+    if (pending) {
+      send(pending);
+      pending = undefined;
+    }
+  }
   function receive({ data }) {
     if (data === "lost") return dispose();
+    if (data === "initialized") {
+      // Context creation can finish well after the initial idle check.
+      // Keep the expensive first shader draw out of a newly started swipe.
+      initialized = true;
+      if (performance.now() - lastInput >= 160) {
+        clearTimeout(startup);
+        cancelAnimationFrame(checkFrame);
+        beginDrawing();
+      }
+      return;
+    }
     busy = false;
     if (!ready && data === "drawn" && !pending) {
       ready = true;
@@ -142,15 +173,20 @@ export function createStage(art, isCase, dispose, localRenderer, onReady) {
     }
   }
   return {
-    draw(frame) {
+    draw(frame, scroll) {
+      if (scroll > 0 && !intent.signal.aborted) activate();
       if (!ready) preview(frame.poses);
       if (busy) pending = frame;
       else send(frame);
     },
-    prepare(kind) {
-      if (ready && !busy) worker.postMessage({ prepare: kind });
+    prepare(kind, upload) {
+      if (!ready || busy) return false;
+      busy = true;
+      worker.postMessage({ prepare: kind, upload });
+      return true;
     },
     dispose() {
+      clearTimeout(prewarm);
       waiting.abort();
       cancelAnimationFrame(checkFrame);
       clearTimeout(startup);

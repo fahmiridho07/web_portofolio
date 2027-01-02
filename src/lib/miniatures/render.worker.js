@@ -9,7 +9,8 @@ self.onmessage = ({ data }) => {
     renderer = createRenderer(data.canvas, false, data.lengths);
     self.postMessage("initialized");
   } else if (data.prepare) {
-    renderer.prepare(data.prepare);
+    renderer.prepare(data.prepare, data.upload);
+    self.postMessage("prepared");
   } else {
     renderer.draw(data);
     self.postMessage("drawn");
